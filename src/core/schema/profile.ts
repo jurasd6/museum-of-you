@@ -1,13 +1,17 @@
 import { z } from 'zod'
 import { age, amount, day, key, label, unit, version } from './common'
 
-const frequency = z.strictObject({ value: amount, unit, per: z.enum(['day', 'week', 'month', 'year']) })
+export const DaysPerWeekSchema = z.int().min(1).max(7)
+const frequency = z.strictObject({
+  value: amount, unit, per: z.enum(['day', 'week', 'month', 'year']),
+  daysPerWeek: DaysPerWeekSchema.optional(),
+}).refine(f => f.daysPerWeek === undefined || f.per === 'day', 'profile.frequency.invalidDaysPerWeek')
 const record = { schemaVersion: version, id: key, activity: key, frequency }
 
 function timeline<T extends typeof day | typeof age>(at: T) {
   const endpoints = z.strictObject({ start: at, end: at })
   return z.strictObject({
-    start: at.optional(), end: at.optional(),
+    start: z.optional(at), end: z.optional(at),
     breaks: z.array(endpoints).max(256),
     intensity: z.array(endpoints.extend({ multiplier: amount })).max(256),
   })
@@ -48,11 +52,31 @@ export const HabitSchema = z.strictObject({ schemaVersion: version, id: key, act
 export const MemorySchema = z.strictObject({ schemaVersion: version, id: key, title: label, date: day.optional(), localPhotoId: key.optional() })
 export const AchievementSchema = z.strictObject({ schemaVersion: version, id: key, title: label, date: day.optional() })
 
-const ageAnswer = z.union([age, z.strictObject({ min: age, max: age }).refine(r => r.min <= r.max)])
+export const InterestSchema = z.enum(['books', 'film', 'music', 'gaming', 'sport', 'science', 'design', 'travel', 'cooking', 'nature'])
+export const MAX_INTERESTS = 5
+export const InterestsSchema = z.array(InterestSchema).max(MAX_INTERESTS)
+  .refine(items => new Set(items).size === items.length, 'quick.interests.duplicate')
+export const TravelSchema = z.enum(['rarely', 'few-per-year', 'often', 'very-often'])
+export const QuickStyleSchema = z.literal('modern-gallery')
+export const birthYearRange = { min: 1920, max: 2020, step: 1 } as const
+export const AgeAnswerSchema = z.union([
+  age,
+  z.strictObject({ min: age, max: age.optional() }).refine(r => r.max === undefined || r.min <= r.max),
+  z.strictObject({ birthYear: z.int().min(birthYearRange.min).max(birthYearRange.max) }),
+])
+const overlaps = z.strictObject({ screenDuringWorkStudy: z.boolean().optional(), musicInBackground: z.boolean().optional() })
 export const ProfileInputSchema = z.strictObject({
-  schemaVersion: version, asOf: day, age: ageAnswer.optional(),
+  schemaVersion: version, asOf: day, age: AgeAnswerSchema.optional(),
+  interests: InterestsSchema.optional(), travel: TravelSchema.optional(), style: QuickStyleSchema.optional(),
+  overlaps: overlaps.optional(),
   activities: z.array(ActivityRecordSchema).max(256),
 }).refine(p => new Set(p.activities.map(a => a.id)).size === p.activities.length, 'Powtórzony identyfikator aktywności')
+  .refine(p => typeof p.age !== 'object' || !('birthYear' in p.age) || p.age.birthYear <= Number(p.asOf.slice(0, 4)),
+    'quick.age.futureBirthYear')
+  .refine(p => p.overlaps?.screenDuringWorkStudy === undefined || p.activities.some(a => a.activity === 'screen'),
+    'quick.screen.missingActivity')
+  .refine(p => p.overlaps?.musicInBackground === undefined || p.activities.some(a => a.activity === 'music'),
+    'quick.music.missingActivity')
 export const UserProfileSchema = z.strictObject({
   schemaVersion: version, id: key, alias: label.optional(), answers: ProfileInputSchema,
   periods: z.array(LifePeriodSchema), habits: z.array(HabitSchema),
