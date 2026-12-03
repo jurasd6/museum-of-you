@@ -1,0 +1,16 @@
+import { z } from 'zod'
+
+export const version = z.literal(1)
+export const key = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$/)
+export const label = z.string().trim().min(1).max(160)
+export const day = z.iso.date()
+export const amount = z.number().nonnegative()
+export const age = z.number().min(0).max(130)
+export const seed = z.int().min(0).max(0xffffffff)
+export const unit = z.enum(['count', 'hour', 'day', 'year', 'minute', 'km', 'page', 'step', 'litre'])
+export const roomKind = z.enum(['atrium', 'time', 'habits', 'digital', 'future', 'scale'])
+export const privacy = z.enum(['private', 'public'])
+export const position = z.tuple([z.number(), z.number(), z.number()])
+export const point = z.tuple([z.number(), z.number()])
+export const size = z.tuple([z.number().positive(), z.number().positive(), z.number().positive()])
+export const rect = z.strictObject({ x: z.number(), z: z.number(), width: z.number().positive(), depth: z.number().positive() })
