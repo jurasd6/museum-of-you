@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { canBalance } from '../../statistics/disjoint'
 import { age, amount, key } from './common'
 import { InterestsSchema } from './profile'
 import { StatisticSchema } from './statistics'
@@ -43,7 +44,7 @@ const week = z.strictObject({
   activities: z.array(z.strictObject({ activity: key, hoursPerWeek: amount, kind })).max(256),
   ...timeContext, additive: z.boolean(), exceedsWeek: z.boolean(), declaredSum: amount,
   unallocatedHours: z.number().optional(),
-}).refine(w => w.additive === (w.omitted.length === 0 && w.relations.every(r => r.status === 'excluded')) &&
+}).refine(w => w.additive === canBalance(w.activities.map(a => ({ activity: a.activity, hours: a.hoursPerWeek })), w.omitted, w.relations) &&
   w.exceedsWeek === (w.declaredSum > 168) &&
   (w.additive ? w.unallocatedHours === 168 - w.declaredSum : w.unallocatedHours === undefined))
 const glass = z.strictObject({
@@ -52,8 +53,8 @@ const glass = z.strictObject({
   })).max(256), ...timeContext, balanced: z.boolean(), exceedsDay: z.boolean(), hoursPerDay: amount,
   rest: z.strictObject({ hoursPerDay: z.number().min(0).max(24), share: fraction }).optional(),
 }).refine(h => h.balanced === (h.rest !== undefined) &&
-  (!h.balanced || (h.activities.length > 0 && !h.exceedsDay && !h.omitted.length &&
-    h.relations.every(r => r.status === 'excluded'))))
+  (!h.balanced || (!h.exceedsDay &&
+    canBalance(h.activities.map(a => ({ activity: a.activity, hours: a.hoursPerDay })), h.omitted, h.relations))))
 const future = z.strictObject({ type: z.literal('future-scenario'), activity: key, rate: StatisticSchema,
   years: z.literal([1, 5, 10, 20, 50]), slider: z.strictObject({ min: amount, max: amount, step: z.number().positive() })
     .refine(s => s.max > s.min && s.step <= s.max - s.min),

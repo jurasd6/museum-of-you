@@ -1,60 +1,344 @@
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { ArrowLeft, SlidersHorizontal } from 'lucide-react'
+import type { MuseumSettings } from '../app/settingsStore'
+import { useSettingsStore } from '../app/settingsStore'
+import { useAppStore } from '../app/store'
+import type { Exhibit, MuseumLayout } from '../core/schema'
+import { resolveMaybeTranslation } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
+import { ExhibitPanel } from './ExhibitPanel'
+import { MuseumHud } from './MuseumHud'
+import { MuseumMap } from './MuseumMap'
+import { MuseumMenu } from './MuseumMenu'
+import { TextCatalog } from './TextCatalog'
+import { buildPreviewLayout } from './previewLayout'
 
-interface MuseumViewProps {
+/**
+ * Kontrakt integracyjny dla E1-06 (`MuseumView` <-> `<MuseumScene>`).
+ * Scena 3D przekazywana jest jako `children` (slot), a stan zwiedzania
+ * i sterowania przepływa przez poniższe propsy i callbacki.
+ */
+export interface MuseumViewProps {
   museumTitle?: string
+  layout?: MuseumLayout
+  /** Slot na <MuseumScene>; gdy pominięty, renderuje pusty canvas dev. */
+  children?: ReactNode
+  /** Identyfikator eksponatu w zasięgu celownika (<= 3.5 m) lub null. */
+  nearestExhibitId?: string | null
+  /** Opcjonalny kontrolowany identyfikator aktualnie otwartego eksponatu. */
+  inspectedExhibitId?: string | null
+  /** Aktualna sala gracza (Room.id z MuseumLayout.rooms). */
+  currentRoomId?: string | null
+  /** Pozycja gracza w świecie [x, y, z] do znacznika na mapie 2D. */
+  playerPosition?: [number, number, number]
+  /** Kierunek patrzenia gracza w radianach (yaw, 0 = -Z). */
+  playerHeading?: number
+  /** Ustawienia z store (czułość myszy, jakość grafiki, reducedMotion). */
+  settings?: MuseumSettings
+  /** Wywoływane przy naciśnięciu [E] lub przycisku Inspect na eksponacie. */
+  onInspect?: (exhibitId: string) => void
+  /** Opcjonalne zamknięcie kontrolowanego panelu eksponatu. */
+  onCloseInspect?: () => void
+  /** Callback powrotu do atrium (teleporacja na spawn atrium po stronie sceny). */
+  returnToAtrium?: () => void
+  /** Callback przejścia/teleportacji do wybranej sali (room.entrance po stronie sceny). */
+  travelTo?: (roomId: string) => void
+  /** Opcjonalny callback aktualizacji ustawień (domyślnie używa useSettingsStore). */
+  onUpdateSettings?: (patch: Partial<MuseumSettings>) => void
+  /** Powrót do onboardingu z zachowaniem danych (profileToQuickAnswers). */
   onEditAnswers: () => void
+  /** Wyjście na stronę główną. */
   onExitHome: () => void
+  /** Opcjonalny czas zaniku pomocy sterowania na HUD (ms). */
+  controlsFadeMs?: number
+}
+
+type OverlayMode = 'none' | 'menu' | 'map' | 'catalog'
+
+function hasWebGlSupport(): boolean {
+  if (typeof document === 'undefined') return false
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+class CanvasErrorBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback
+    return this.props.children
+  }
+}
+
+function EmptyDevCanvas() {
+  const webGl = useMemo(() => hasWebGlSupport(), [])
+  const fallback = (
+    <div
+      data-testid="museum-empty-canvas"
+      className="h-full w-full bg-[var(--color-bg-canvas)]"
+    />
+  )
+
+  if (!webGl) return fallback
+
+  return (
+    <CanvasErrorBoundary fallback={fallback}>
+      <div data-testid="museum-empty-canvas" className="h-full w-full">
+        <Canvas frameloop="demand" camera={{ position: [0, 1.7, 5] }}>
+          <color attach="background" args={['#eeeae1']} />
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial color="#eeeae1" toneMapped={false} />
+          </mesh>
+        </Canvas>
+      </div>
+    </CanvasErrorBoundary>
+  )
+}
+
+function releasePointerLock() {
+  if (typeof document !== 'undefined' && document.pointerLockElement) {
+    document.exitPointerLock?.()
+  }
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  )
 }
 
 export function MuseumView({
   museumTitle,
+  layout: providedLayout,
+  children,
+  nearestExhibitId = null,
+  inspectedExhibitId,
+  currentRoomId,
+  playerPosition,
+  playerHeading = 0,
+  settings: providedSettings,
+  onInspect,
+  onCloseInspect,
+  returnToAtrium,
+  travelTo,
+  onUpdateSettings,
   onEditAnswers,
   onExitHome,
+  controlsFadeMs,
 }: MuseumViewProps) {
-  const { t } = useTranslation()
-  const displayTitle = museumTitle?.trim() || t('app.untitledMuseum')
+  const { locale, t } = useTranslation()
+  const profile = useAppStore(state => state.profile)
+  const storeSettings = useSettingsStore()
+
+  const settings: MuseumSettings = providedSettings ?? {
+    mouseSensitivity: storeSettings.mouseSensitivity,
+    graphicsQuality: storeSettings.graphicsQuality,
+    reducedMotion: storeSettings.reducedMotion,
+  }
+  const updateSettings = onUpdateSettings ?? storeSettings.updateSettings
+
+  const layout = useMemo(
+    () => providedLayout ?? buildPreviewLayout(profile),
+    [providedLayout, profile],
+  )
+
+  const [overlay, setOverlay] = useState<OverlayMode>('none')
+  const [internalExhibitId, setInternalExhibitId] = useState<string | null>(null)
+  const [localRoomId, setLocalRoomId] = useState<string | null>(null)
+
+  const effectiveRoomId =
+    currentRoomId ?? localRoomId ?? layout.rooms[0]?.id ?? null
+
+  const activeExhibitId =
+    inspectedExhibitId !== undefined ? inspectedExhibitId : internalExhibitId
+
+  const activeExhibit: Exhibit | null = useMemo(() => {
+    if (!activeExhibitId) return null
+    return layout.exhibits.find(e => e.id === activeExhibitId) ?? null
+  }, [activeExhibitId, layout.exhibits])
+
+  const nearestExhibit = useMemo(() => {
+    if (!nearestExhibitId) return null
+    return layout.exhibits.find(e => e.id === nearestExhibitId) ?? null
+  }, [nearestExhibitId, layout.exhibits])
+
+  const currentRoom = useMemo(() => {
+    if (!effectiveRoomId) return layout.rooms[0] ?? null
+    return layout.rooms.find(r => r.id === effectiveRoomId) ?? layout.rooms[0] ?? null
+  }, [effectiveRoomId, layout.rooms])
+
+  const currentRoomName = currentRoom ? t(`room.kind.${currentRoom.kind}`) : undefined
+
+  const nearestExhibitTitle = nearestExhibit
+    ? resolveMaybeTranslation(nearestExhibit.title, locale)
+    : null
+
+  const effectivePlayerPos: [number, number, number] =
+    playerPosition ?? currentRoom?.entrance ?? layout.spawn
+
+  const openOverlay = useCallback((mode: OverlayMode) => {
+    if (mode !== 'none') releasePointerLock()
+    setOverlay(mode)
+  }, [])
+
+  const handleClosePanel = useCallback(() => {
+    if (inspectedExhibitId === undefined) {
+      setInternalExhibitId(null)
+    }
+    onCloseInspect?.()
+  }, [inspectedExhibitId, onCloseInspect])
+
+  const handleInspectNearest = useCallback(() => {
+    if (!nearestExhibitId) return
+    releasePointerLock()
+    onInspect?.(nearestExhibitId)
+    if (inspectedExhibitId === undefined) {
+      setInternalExhibitId(nearestExhibitId)
+    }
+  }, [nearestExhibitId, inspectedExhibitId, onInspect])
+
+  const handleTravel = useCallback(
+    (roomId: string) => {
+      setLocalRoomId(roomId)
+      travelTo?.(roomId)
+      setOverlay('none')
+    },
+    [travelTo],
+  )
+
+  const handleReturnToAtrium = useCallback(() => {
+    const atrium = layout.rooms.find(r => r.kind === 'atrium') ?? layout.rooms[0]
+    if (atrium) setLocalRoomId(atrium.id)
+    returnToAtrium?.()
+    setOverlay('none')
+  }, [layout.rooms, returnToAtrium])
+
+  // Global keyboard shortcuts: E (inspect), M (map), Esc (menu when idle)
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isEditableTarget(event.target)) return
+
+      if (event.key === 'Escape') {
+        if (activeExhibit) return
+        if (overlay === 'none') {
+          event.preventDefault()
+          openOverlay('menu')
+        } else if (overlay === 'catalog') {
+          event.preventDefault()
+          setOverlay('none')
+        }
+        return
+      }
+
+      if ((event.key === 'm' || event.key === 'M') && !activeExhibit) {
+        event.preventDefault()
+        openOverlay(overlay === 'map' ? 'none' : 'map')
+        return
+      }
+
+      if (
+        (event.key === 'e' || event.key === 'E') &&
+        overlay === 'none' &&
+        !activeExhibit &&
+        nearestExhibitId
+      ) {
+        event.preventDefault()
+        handleInspectNearest()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [activeExhibit, handleInspectNearest, nearestExhibitId, openOverlay, overlay])
+
+  const hudVisible = overlay === 'none' && !activeExhibit
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[var(--color-bg-canvas)]">
-      <Canvas frameloop="demand" camera={{ position: [2, 2, 3] }}>
-        <color attach="background" args={['#eeeae1']} />
-        <mesh>
-          <boxGeometry />
-          <meshNormalMaterial />
-        </mesh>
-      </Canvas>
+    <div
+      data-testid="museum-view"
+      className="relative h-dvh w-full overflow-hidden bg-[var(--color-bg-canvas)]"
+    >
+      {/* 3D Scene slot (E1-06 injects <MuseumScene> here) */}
+      <div className="h-full w-full">{children ?? <EmptyDevCanvas />}</div>
 
-      {/* Minimal top-left overlay bar (Dark Glass HUD token) */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 p-4">
-        <div className="pointer-events-auto rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-[var(--color-hud-text-primary)] backdrop-blur-md">
-          <p className="text-xs font-medium tracking-wide">{displayTitle}</p>
-          <p className="text-[11px] text-[var(--color-hud-text-secondary)]">
-            {t('app.museum.placeholderDesc')}
-          </p>
+      {/* Discreet HUD while exploring */}
+      {hudVisible && (
+        <MuseumHud
+          {...(currentRoomName ? { currentRoomName } : {})}
+          nearestExhibitId={nearestExhibitId}
+          nearestExhibitTitle={nearestExhibitTitle}
+          reducedMotion={settings.reducedMotion}
+          {...(controlsFadeMs !== undefined ? { controlsFadeMs } : {})}
+          onInspectNearest={handleInspectNearest}
+          onOpenMap={() => openOverlay('map')}
+          onOpenMenu={() => openOverlay('menu')}
+        />
+      )}
+
+      {/* Contextual Exhibit Inspection Panel */}
+      <ExhibitPanel
+        exhibit={activeExhibit}
+        onClose={handleClosePanel}
+        onEditData={() => onEditAnswers()}
+      />
+
+      {/* 2D Map (M) */}
+      <MuseumMap
+        open={overlay === 'map'}
+        layout={layout}
+        currentRoomId={effectiveRoomId}
+        playerPosition={effectivePlayerPos}
+        playerHeading={playerHeading}
+        onTravel={handleTravel}
+        onClose={() => setOverlay('none')}
+      />
+
+      {/* Esc Pause & Settings Menu */}
+      <MuseumMenu
+        open={overlay === 'menu'}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        onResume={() => setOverlay('none')}
+        onReturnToAtrium={handleReturnToAtrium}
+        onOpenMap={() => openOverlay('map')}
+        onOpenCatalog={() => openOverlay('catalog')}
+        onEditAnswers={onEditAnswers}
+        onExitHome={onExitHome}
+      />
+
+      {/* Accessible Text Catalog overlay */}
+      {overlay === 'catalog' && (
+        <div
+          data-testid="museum-catalog-overlay"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[var(--color-bg-canvas)]"
+        >
+          <TextCatalog
+            layout={layout}
+            {...(museumTitle ? { museumTitle } : {})}
+            onEditExhibit={() => onEditAnswers()}
+            onBack={() => setOverlay('none')}
+            onOpen3D={() => setOverlay('none')}
+            webGlAvailable
+          />
         </div>
-
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onEditAnswers}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-xs font-medium text-[var(--color-hud-text-primary)] backdrop-blur-md hover:bg-[var(--color-hud-bg-solid)]"
-          >
-            <SlidersHorizontal size={14} strokeWidth={1.5} aria-hidden="true" />
-            <span>{t('app.editAnswers')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onExitHome}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-xs font-medium text-[var(--color-hud-text-primary)] backdrop-blur-md hover:bg-[var(--color-hud-bg-solid)]"
-          >
-            <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />
-            <span>{t('app.exitHome')}</span>
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   )
 }

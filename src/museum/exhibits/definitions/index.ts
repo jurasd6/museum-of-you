@@ -7,7 +7,7 @@ export { OBJECT_WALL_STATISTIC_IDS, OBJECT_WALL_YEAR_STATISTIC_IDS, TIMELINE_STA
 export { selectPreferred } from './select'
 export { objectWallScale, defaultUnitsPerModel, representedCount, SINGLE_MAX, ONE_TO_ONE_MAX, GROUPS_OF_10_MAX, BLOCKS_OF_1000_MAX } from './scale'
 export type { ExhibitScale } from './scale'
-export { objectKindFor, objectKinds, objectWallCount, OBJECT_WALL_CLEARANCE } from './object-wall'
+export { objectKindFor, objectKinds, objectWallAccepts, objectWallCount, OBJECT_WALL_CLEARANCE } from './object-wall'
 export type { ObjectKind } from './object-wall'
 
 /** Rejestr czystych definicji, stały porządek, indeksowany stabilnym `type`. */

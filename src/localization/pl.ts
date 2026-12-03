@@ -248,6 +248,21 @@ export const pl: Dictionary = {
     'Scenariusz ze zmienioną stawką (suwak) × lata × 365,25 — nie prognoza',
   'stat.method.comparison-ratio':
     'Porównanie = wartość ÷ wartość referencyjna (źródło przy referencji)',
+  'stat.method.extent-line': 'Długość rzędu bez odstępów = liczba × szerokość modelu; m ÷ 1000 → km',
+  'stat.method.extent-stack':
+    'Wysokość stosu bez odstępów i zagnieżdżania = liczba × wysokość modelu; m ÷ 1000 → km',
+  'stat.method.extent-volume':
+    'Suma objętości prostopadłościennych obwiedni = liczba × szerokość × wysokość × głębokość × 1000 l/m³; nie objętość materiału ani pojemność filiżanek',
+  'stat.method.convert-time':
+    'Czas w nowej jednostce = czas wejściowy × przelicznik; rok umowny = 365,25 dnia',
+  'stat.method.groups-of-ten':
+    'Równowartość grup po dziesięć jednostek = wartość ÷ 10 (także niepełne grupy)',
+  'stat.method.wall-of-days':
+    'Wiersz = rok życia. Pełne pola = różnica zaokrąglonych w dół skumulowanych granic dni (365,25 dnia/rok); partialDay to pozostały ułamek ostatniego dnia. Nie są to konkretne daty.',
+  'stat.method.life-timeline':
+    'Wiersze i oznaczenia obejmują przedziały [od, do). Daty rzutujemy na wiek: przyjęty wiek + (dzień zdarzenia − dzień odniesienia) ÷ 365,25. Bez początku nie rysujemy historii.',
+  'stat.method.hourglass':
+    'Udział = godziny aktywności w typowym tygodniu ÷ 168. Przy nakładaniu, niepewności lub przekroczeniu pokazujemy niezależne udziały, nie bilans.',
 
   // Statistics input keys (src/statistics/method-keys.md)
   'stat.input.declared': 'Wartość zadeklarowana',
@@ -278,6 +293,15 @@ export const pl: Dictionary = {
   'stat.input.value': 'Porównywana wartość',
   'stat.input.inputs.omitted': 'Pominięte wejścia',
   'stat.input.ratePrefix': 'Stawka: {label}',
+  'stat.input.collection.count': 'Liczba jednostek kolekcji przed zaokrągleniem',
+  'stat.input.museum-model.width-metres': 'Szerokość modelu muzealnego (m)',
+  'stat.input.museum-model.height-metres': 'Wysokość modelu muzealnego (m)',
+  'stat.input.museum-model.depth-metres': 'Głębokość modelu muzealnego (m)',
+  'stat.input.conversion.factor': 'Liczba jednostek wyjściowych na wejściową',
+  'stat.input.group.size': 'Umowna grupa wyświetlania: 10 jednostek wejściowych',
+  'stat.input.unknownStart': 'Identyfikatory rekordów bez znanego początku',
+  'stat.input.rest': 'Czas nieprzypisany do podanych aktywności',
+  'quick.collection-count.label': 'Podana liczba modeli',
 
   // Reference names (src/statistics/method-keys.md)
   'ref.earth-equator': 'Obwód Ziemi na równiku',
@@ -288,6 +312,15 @@ export const pl: Dictionary = {
   'ref.day': 'Doba (24 h)',
   'ref.year': 'Rok (365,25 dnia)',
   'ref.year-hours': 'Rok w godzinach (8 766 h)',
+  'ref.group-of-ten': 'Umowna grupa: 10 jednostek na grupę',
+  'ref.input-statistic': 'Przekazana statystyka',
+  'ref.liberty-torch': 'Statua Wolności od ziemi do końca pochodni',
+  'ref.liberty-hand': 'Długość dłoni Statuy Wolności',
+  'ref.goal-width': 'Odstęp między słupkami bramki',
+  'ref.crossbar': 'Wysokość do spodu poprzeczki',
+  'ref.metre-cube': 'Objętość sześcianu o boku 1 m',
+  'ref.juice-box': 'Przykładowy kartonik 200 ml (NIST)',
+  'ref.soda-can': 'Przykładowa puszka 355 ml (NIST)',
 
   // Units (Polish plural rules: one / few / many / other)
   'stat.unit.count.one': 'sztuka',
@@ -339,8 +372,78 @@ export const pl: Dictionary = {
   'room.kind.digital': 'Sala Cyfrowa',
   'room.kind.future': 'Sala Przyszłości',
   'room.kind.scale': 'The Scale Room',
+  'room.empty':
+    'Ta sala jest na razie pusta — gdy zechcesz, uzupełnij kilka odpowiedzi w konfiguracji, aby pojawiły się tu Twoje eksponaty.',
 
-  // Exhibit titles & descriptions
+  // Generator exhibit keys: exhibit.<type>.<statId>.title / .description
+  'exhibit.object-wall.coffee.total.title': 'Ściana filiżanek kawy',
+  'exhibit.object-wall.coffee.total.description':
+    'Twój nawyk kawy zamieniony w fizyczne modele przeskalowane na ścianę galerii.',
+  'exhibit.object-wall.coffee.year-total.title': 'Ściana filiżanek kawy / rok',
+  'exhibit.object-wall.coffee.year-total.description':
+    'Roczna ściana galerii pokazująca liczbę filiżanek kawy wypitych w ciągu roku.',
+  'exhibit.object-wall.tea.total.title': 'Ściana filiżanek herbaty',
+  'exhibit.object-wall.tea.total.description':
+    'Każdy wypity kubek herbaty pokazany na osobnej ścianie galerii.',
+  'exhibit.object-wall.tea.year-total.title': 'Ściana filiżanek herbaty / rok',
+  'exhibit.object-wall.tea.year-total.description':
+    'Jeden rok picia herbaty przedstawiony jako fizyczne modele na ścianie.',
+  'exhibit.object-wall.water.total.title': 'Ściana szklanek wody',
+  'exhibit.object-wall.water.total.description':
+    'Dzienne szklanki wody ustawione jako fizyczne obiekty w przestrzeni.',
+  'exhibit.object-wall.water.year-total.title': 'Ściana szklanek wody / rok',
+  'exhibit.object-wall.water.year-total.description':
+    'Pełny rok nawodnienia przełożony na fizyczne modele szklanek.',
+  'exhibit.object-wall.reading-pages.total.title': 'Ściana przeczytanych stron',
+  'exhibit.object-wall.reading-pages.total.description':
+    'Zgromadzone strony książek przedstawione w skali architektonicznej.',
+  'exhibit.object-wall.reading-pages.year-total.title': 'Ściana przeczytanych stron / rok',
+  'exhibit.object-wall.reading-pages.year-total.description':
+    'Roczny dorobek czytelniczy ułożony jako fizyczne tomy na ścianie galerii.',
+  'exhibit.object-wall.steps.total.title': 'Ściana kroków',
+  'exhibit.object-wall.steps.total.description':
+    'Codzienne kroki pogrupowane w czytelną fizyczną skalę.',
+  'exhibit.object-wall.steps.year-total.title': 'Ściana kroków / rok',
+  'exhibit.object-wall.steps.year-total.description':
+    'Roczna liczba codziennych kroków przedstawiona w skali architektonicznej.',
+  'exhibit.life-timeline.life.days.title': 'Oś życia',
+  'exhibit.life-timeline.life.days.description':
+    'Piesza oś na podłodze proporcjonalna do dni przeżytych do tej pory.',
+  'exhibit.monumental-counter.sleep.hours.title': 'Monolit snu',
+  'exhibit.monumental-counter.sleep.hours.description':
+    'Skumulowane godziny snu ustawione jako monumentalny licznik sali.',
+  'exhibit.monumental-counter.sleep.year-hours.title': 'Monolit snu / rok',
+  'exhibit.monumental-counter.sleep.year-hours.description':
+    'Godziny spędzone na śnie w ciągu jednego roku ujęte jako spokojny monolit.',
+  'exhibit.monumental-counter.work-study.hours.title': 'Monolit pracy i nauki',
+  'exhibit.monumental-counter.work-study.hours.description':
+    'Godziny poświęcone na pracę lub naukę w skali architektonicznej.',
+  'exhibit.monumental-counter.work-study.year-hours.title': 'Monolit pracy i nauki / rok',
+  'exhibit.monumental-counter.work-study.year-hours.description':
+    'Jeden rok pracy lub nauki pokazany jako monumentalny licznik.',
+  'exhibit.monumental-counter.work-study.workday-hours.title': 'Monolit dnia roboczego',
+  'exhibit.monumental-counter.work-study.workday-hours.description':
+    'Zadeklarowana długość typowego dnia pracy jako architektoniczny punkt odniesienia.',
+  'exhibit.monumental-counter.screen.hours.title': 'Monolit czasu ekranowego',
+  'exhibit.monumental-counter.screen.hours.description':
+    'Godziny spędzone przed ekranem przeniesione do przestrzeni fizycznej.',
+  'exhibit.monumental-counter.screen.year-hours.title': 'Monolit czasu ekranowego / rok',
+  'exhibit.monumental-counter.screen.year-hours.description':
+    'Jeden rok godzin przed ekranem przedstawiony jako pionowy monolit.',
+  'exhibit.monumental-counter.music.hours.title': 'Monolit słuchania muzyki',
+  'exhibit.monumental-counter.music.hours.description':
+    'Godziny słuchania muzyki ujęte jako monumentalny licznik.',
+  'exhibit.monumental-counter.music.year-hours.title': 'Monolit słuchania muzyki / rok',
+  'exhibit.monumental-counter.music.year-hours.description':
+    'Rok słuchania muzyki przełożony na monumentalną skalę galerii.',
+  'exhibit.monumental-counter.movement.hours.title': 'Monolit ruchu i sportu',
+  'exhibit.monumental-counter.movement.hours.description':
+    'Czas poświęcony na sport i ruch ustawiony w galerii.',
+  'exhibit.monumental-counter.movement.year-hours.title': 'Monolit ruchu i sportu / rok',
+  'exhibit.monumental-counter.movement.year-hours.description':
+    'Roczne godziny poświęcone na ruch i sport ujęte w formie monolitu.',
+
+  // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Ściana filiżanek kawy',
   'exhibit.object-wall.coffee.desc':
     'Twój nawyk kawy zamieniony w fizyczne modele przeskalowane na ścianę galerii.',
@@ -394,4 +497,39 @@ export const pl: Dictionary = {
   'catalog.back': 'Wstecz',
   'catalog.emptyRoom': 'Brak eksponatów w tej sali dla obecnych odpowiedzi.',
   'catalog.exhibitCount': 'Liczba eksponatów: {count}',
+
+  // HUD (docs/design/hud.md §1)
+  'hud.inspectPrompt': '[E] Zbadaj · {title}',
+  'hud.inspectDefault': '[E] Zbadaj',
+  'hud.controlsHelp': 'WASD Ruch · Shift Szybciej · E Zbadaj · M Mapa · F Foto · Esc Menu',
+  'hud.mapButton': 'Mapa',
+  'hud.menuButton': 'Menu',
+
+  // Esc Menu & Settings (docs/design/hud.md §4)
+  'menu.title': 'Menu muzeum',
+  'menu.close': 'Zamknij menu',
+  'menu.resume': 'Wznów zwiedzanie',
+  'menu.returnAtrium': 'Wróć do Atrium',
+  'menu.openMap': 'Mapa 2D',
+  'menu.openCatalog': 'Katalog tekstowy (Dostępność)',
+  'menu.editAnswers': 'Edytuj dane muzeum',
+  'menu.exitHome': 'Wyjdź na stronę główną',
+  'menu.settingsTitle': 'Ustawienia',
+  'settings.sensitivity': 'Czułość myszy / dotyku',
+  'settings.quality': 'Jakość grafiki',
+  'settings.quality.low': 'Niska',
+  'settings.quality.medium': 'Średnia',
+  'settings.quality.high': 'Wysoka',
+  'settings.reducedMotion': 'Ograniczony ruch',
+  'settings.reducedMotionDesc': 'Ogranicz przejścia i animacje eksponatów',
+  'settings.language': 'Język',
+
+  // 2D Map (docs/design/hud.md §5)
+  'map.title': 'Mapa muzeum',
+  'map.hint': 'Kliknij dowolną salę na planie lub liście, aby się tam przenieść.',
+  'map.close': 'Zamknij mapę',
+  'map.roomsListTitle': 'Sale',
+  'map.travelAction': 'Przejdź do: {room}',
+  'map.playerMarker': 'Twoja pozycja',
+  'map.empty': 'Układ sal nie jest jeszcze dostępny.',
 }

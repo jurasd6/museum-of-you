@@ -1,5 +1,6 @@
 import type { LifeStatistics, ProfileInput, Statistic } from '../core/schema'
 import { HOURS_PER_WEEK, weakest, type Kind } from './units'
+import { canBalance, RELATIONS } from './disjoint'
 
 export type OverlapStatus = 'declared' | 'excluded' | 'unknown'
 
@@ -27,14 +28,6 @@ export interface TypicalWeek {
   kind: Kind
 }
 
-/** Relacje, o które pyta Quick (§9, §16). Pozostałe pary czasów traktujemy jako rozłączne. */
-const RELATIONS: readonly { flag: keyof Overlaps; activities: readonly [string, string] }[] = [
-  { flag: 'screenDuringWorkStudy', activities: ['screen', 'work-study'] },
-  { flag: 'musicInBackground', activities: ['music', 'work-study'] },
-  { flag: 'musicInBackground', activities: ['music', 'screen'] },
-  { flag: 'musicInBackground', activities: ['music', 'movement'] },
-]
-
 function status(flag: boolean | undefined): OverlapStatus {
   return flag === undefined ? 'unknown' : flag ? 'declared' : 'excluded'
 }
@@ -51,7 +44,7 @@ export function typicalWeek(profile: ProfileInput, statistics: LifeStatistics): 
     if (rate === undefined || rate.unit !== 'hour') omitted.push(activity)
     else activities.push({ activity, hoursPerWeek: rate.value * 7, kind: weakest(rate.kind, 'calculated') })
   }
-  const present = new Set(timeActivities)
+  const present = new Set([...omitted, ...activities.filter(a => a.hoursPerWeek > 0).map(a => a.activity)])
   const overlaps: Overlaps = {
     ...(profile.overlaps?.screenDuringWorkStudy !== undefined && { screenDuringWorkStudy: profile.overlaps.screenDuringWorkStudy }),
     ...(profile.overlaps?.musicInBackground !== undefined && { musicInBackground: profile.overlaps.musicInBackground }),
@@ -59,7 +52,7 @@ export function typicalWeek(profile: ProfileInput, statistics: LifeStatistics): 
   const relations = RELATIONS.filter(r => r.activities.every(a => present.has(a)))
     .map(r => ({ activities: r.activities, flag: r.flag, status: status(overlaps[r.flag]) }))
   const declaredSum = activities.reduce((s, a) => s + a.hoursPerWeek, 0)
-  const additive = omitted.length === 0 && relations.every(r => r.status === 'excluded')
+  const additive = canBalance(activities.map(a => ({ activity: a.activity, hours: a.hoursPerWeek })), omitted, relations)
   return {
     hoursInWeek: HOURS_PER_WEEK, activities, omitted, overlaps, relations, declaredSum,
     exceedsWeek: declaredSum > HOURS_PER_WEEK, additive,
