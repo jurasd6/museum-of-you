@@ -84,16 +84,16 @@ describe('definicje eksponatów', () => {
     expect(counter!.select(onlyYear).map(s => s.id)).toEqual(['sleep.hours', 'work-study.hours', 'screen.year-hours'])
     expect(wall!.measure(stat('coffee.year-total', 700)).scale).toMatchObject({ mode: 'instances', fullModels: 700 })
     expect(objectKinds['coffee.total']).toBeDefined()
-    expect(wall!.measure(stat('water.year-total', 100)).scale).toMatchObject({ fullModels: 400 })
+    expect(wall!.measure(stat('water.year-total', 100)).scale).toMatchObject({ fullModels: 100, unitsPerModel: 1 })
   })
 
-  it('object-wall: skala w measure zgodna z liczbą, wiązanie wody (litr = 4 szklanki)', () => {
+  it('object-wall: skala w measure zgodna z liczbą, woda: 1 model = 1 szklanka', () => {
     const wall = exhibitDefinitions[0]!
     const m = wall.measure(stat('coffee.total', 5113.5))
     expect(m.scale).toMatchObject({ mode: 'groups', unitsPerModel: 10, fullModels: 511, remainder: 4 })
     expect(m.mount).toBe('wall')
     const water = wall.measure(stat('water.total', 1000.1))
-    expect(water.scale!.fullModels * water.scale!.unitsPerModel + water.scale!.remainder).toBe(4000)
+    expect(water.scale).toMatchObject({ mode: 'instances', unitsPerModel: 1, fullModels: 1000, remainder: 0 })
   })
 
   it('moduły siatki mają pole ≤ 0,012 m² (2000 modeli mieści się na jednej ścianie)', () => {

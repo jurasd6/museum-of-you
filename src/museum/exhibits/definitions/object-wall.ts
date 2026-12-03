@@ -9,14 +9,14 @@ export interface ObjectKind {
   readonly geometry: string
   /** Moduł siatki ściany [szerokość, wysokość] w metrach na jeden model. Pole ≤ 0,012 m² — 2000 modeli mieści się w 11 × 3 m. */
   readonly pitch: readonly [number, number]
-  /** Ile modeli przypada na jednostkę statystyki (woda: litr = 4 szklanki 0,25 l). */
+  /** Ile modeli przypada na jednostkę statystyki (obecnie wszędzie 1: woda to szklanki/dzień, unit count — Quick). */
   readonly objectsPerUnit: number
 }
 
 export const objectKinds: Readonly<Record<string, ObjectKind>> = {
   'coffee.total': { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1 },
   'tea.total': { geometry: 'teacup', pitch: [0.10, 0.11], objectsPerUnit: 1 },
-  'water.total': { geometry: 'glass', pitch: [0.09, 0.11], objectsPerUnit: 4 },
+  'water.total': { geometry: 'glass', pitch: [0.09, 0.11], objectsPerUnit: 1 },
   'reading-pages.total': { geometry: 'page', pitch: [0.08, 0.11], objectsPerUnit: 1 },
   'steps.total': { geometry: 'step', pitch: [0.09, 0.11], objectsPerUnit: 1 },
 }
