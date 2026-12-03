@@ -13,6 +13,8 @@ export interface DesktopControlsProps {
   readonly onNearestExhibitChange?: ((exhibitId: string | undefined) => void) | undefined
   readonly onPlayerChange?: ((state: PlayerState) => void) | undefined
   readonly onPointerLockChange?: ((locked: boolean) => void) | undefined
+  /** Gdy aplikacja pokazuje nakładkę (menu, mapa, panel): wejście zerowane, ruch i E wstrzymane, kamera stoi. */
+  readonly paused?: boolean | undefined
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -37,11 +39,13 @@ export function DesktopControls(props: DesktopControlsProps) {
   const locked = useRef(false)
   const nearest = useRef<string | undefined>(undefined)
   const sinceReport = useRef(0)
+  const reported = useRef<PlayerState | undefined>(undefined)
 
   useLayoutEffect(() => {
     camera.rotation.order = 'YXZ'
     player.current = spawn
     nearest.current = undefined
+    reported.current = undefined
     input.reset()
   }, [camera, player, spawn, input])
 
@@ -49,6 +53,7 @@ export function DesktopControls(props: DesktopControlsProps) {
     const canvas = gl.domElement
     const onKeyDown = (e: KeyboardEvent) => {
       if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return
+      if (latest.current.paused) return
       if (e.code === 'Escape') {
         if (!locked.current) latest.current.onExit?.()
         return
@@ -67,7 +72,7 @@ export function DesktopControls(props: DesktopControlsProps) {
     const onBlur = () => input.reset()
     const onVisibility = () => { if (document.hidden) input.reset() }
     const onClick = () => {
-      if (locked.current || typeof canvas.requestPointerLock !== 'function') return
+      if (latest.current.paused || locked.current || typeof canvas.requestPointerLock !== 'function') return
       try {
         const result = canvas.requestPointerLock() as unknown
         if (result instanceof Promise) result.catch(() => undefined)
@@ -93,6 +98,7 @@ export function DesktopControls(props: DesktopControlsProps) {
   }, [gl, input])
 
   useFrame((_, delta) => {
+    if (latest.current.paused) input.reset()
     const { movement, home } = input.sample(delta)
     const before = player.current
     const next = home ? spawn : stepPlayer(before, movement, delta, layout.collision, spawn).state
@@ -105,14 +111,17 @@ export function DesktopControls(props: DesktopControlsProps) {
       nearest.current = found
       latest.current.onNearestExhibitChange?.(found)
     }
-    if (movement.interact && found !== undefined) {
+    if (movement.interact && found !== undefined && !latest.current.paused) {
       latest.current.onInspect(found)
       if (document.pointerLockElement === gl.domElement) document.exitPointerLock()
     }
     sinceReport.current += delta
-    const moved = next.x !== before.x || next.z !== before.z || next.yaw !== before.yaw || next.pitch !== before.pitch
-    if (sinceReport.current >= PLAYER_CHANGE_INTERVAL && moved) {
+    // Raportujemy zmiany względem ostatniego raportu (także skok z mapy / teleport), nie względem poprzedniej klatki.
+    const last = reported.current
+    const changed = !last || next.x !== last.x || next.z !== last.z || next.yaw !== last.yaw || next.pitch !== last.pitch
+    if (sinceReport.current >= PLAYER_CHANGE_INTERVAL && changed) {
       sinceReport.current = 0
+      reported.current = next
       latest.current.onPlayerChange?.(next)
     }
   })

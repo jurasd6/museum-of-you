@@ -171,6 +171,19 @@ export const pl: Dictionary = {
   'building.enter': 'Wejdź do muzeum',
   'building.catalog': 'Otwórz katalog tekstowy',
   'building.editAnswers': 'Edytuj odpowiedzi',
+  'build.error.title': 'Nie udało się zbudować Twojego muzeum',
+  'build.error.generation':
+    'Generator muzeum nie zdołał rozmieścić wszystkich sal dla tych odpowiedzi. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj je lekko zmienić albo zbudować muzeum ponownie.',
+  'build.error.validation':
+    'Wygenerowane muzeum nie przeszło naszych kontroli spójności, więc go nie otworzyliśmy. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj zbudować je ponownie albo edytuj odpowiedzi.',
+  'build.error.unexpected':
+    'Podczas budowania muzeum wydarzyło się coś nieoczekiwanego. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj zbudować muzeum ponownie.',
+  'build.error.retry': 'Zbuduj ponownie',
+  'build.error.editAnswers': 'Edytuj odpowiedzi',
+  'museum.noWebGl.title': 'Widok 3D jest tu niedostępny',
+  'museum.noWebGl.body':
+    'Ta przeglądarka lub to urządzenie nie potrafi pokazać muzeum 3D (brak WebGL). Wszystko jest nadal dostępne jako tekst — otwórz katalog tekstowy, aby przeczytać każdą salę i eksponat.',
+  'museum.noWebGl.openCatalog': 'Otwórz katalog tekstowy',
 
   // Quick contract keys (src/core/quick.ts)
   'quick.name.label': 'Tytuł muzeum',

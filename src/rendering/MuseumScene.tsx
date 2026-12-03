@@ -48,6 +48,8 @@ export interface MuseumSceneProps {
   /** Esc przy zwolnionym kursorze (pierwszy Esc zwalnia Pointer Lock). */
   readonly onExit?: () => void
   readonly quality?: Quality
+  /** Aplikacja pokazuje nakładkę (menu, mapa, panel eksponatu): ruch i E wstrzymane. */
+  readonly paused?: boolean
   /** Najbliższy eksponat do podpowiedzi HUD (undefined = brak). Wywoływane tylko przy zmianie. */
   readonly onNearestExhibitChange?: (exhibitId: string | undefined) => void
   /** Stan gracza ~10 razy na sekundę, gdy się zmienia. */
@@ -80,7 +82,7 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
  * widoków, światło Modern Gallery i kontroler desktop (Pointer Lock, WASD, E, Home/R). Jakość: `low | medium | high`.
  */
 export function MuseumScene({
-  layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY,
+  layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady, className, style,
 }: MuseumSceneProps) {
   const preset = QUALITY_PRESETS[quality]
@@ -116,6 +118,7 @@ export function MuseumScene({
             onNearestExhibitChange={onNearestExhibitChange}
             onPlayerChange={onPlayerChange}
             onPointerLockChange={onPointerLockChange}
+            paused={paused}
           />
           <SceneBridge api={api} onReady={onReady} />
         </PlayerContext.Provider>
