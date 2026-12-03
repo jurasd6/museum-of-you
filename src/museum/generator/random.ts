@@ -1,6 +1,6 @@
 import type { ProfileInput } from '../../core/schema/profile'
 
-export const GENERATOR_VERSION = 1
+export const GENERATOR_VERSION = 2
 
 // Porządek kluczy jest niezależny od sposobu utworzenia obiektu.
 function canonicalJson(value: unknown): string {

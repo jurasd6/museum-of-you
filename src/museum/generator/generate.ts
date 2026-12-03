@@ -4,11 +4,14 @@ import { validateLayout } from '../layout'
 import type { RoomKind } from '../rooms'
 import { assembleLayout } from './assemble'
 import { planExhibits, type PlannedExhibit } from './exhibits'
-import { fallbackChoices, planMuseum, randomChoices, type Choices } from './plan'
+import { cachedFurnisher, type Furnisher } from './furnish'
+import { fallbackChoices, fitRoomPlans, planMuseum, randomChoices, roomPriority, type Choices } from './plan'
 import { GENERATOR_VERSION, createRandom } from './random'
 
 /** Sale pionowego wycinka (etap 1): atrium + Czas + Nawyki + Cyfrowa. */
 export const SLICE_ROOMS: readonly RoomKind[] = ['atrium', 'time', 'habits', 'digital']
+/** Sześć sal MVP (etap 2). */
+export const MVP_ROOMS: readonly RoomKind[] = ['atrium', 'time', 'habits', 'digital', 'future', 'scale']
 /** Maksymalna liczba deterministycznych prób przed układem awaryjnym (ARCHITECTURE §4). */
 export const MAX_ATTEMPTS = 8
 
@@ -48,12 +51,21 @@ export interface GenerationReport {
   readonly rejected: readonly (readonly string[])[]
 }
 
-function tryBuild(config: MuseumConfig, plansByRoom: (k: RoomKind) => readonly PlannedExhibit[], choices: Choices, fallback: boolean): { layout: MuseumLayout | null; issues: readonly string[] } {
-  const draft = planMuseum(config.rooms, plansByRoom, choices)
+interface BuildContext {
+  readonly config: MuseumConfig
+  readonly plansByRoom: (k: RoomKind) => readonly PlannedExhibit[]
+  /** Atrium, potem sale wg priorytetu (kolejność rozmieszczania). */
+  readonly order: readonly RoomKind[]
+  readonly omitted: (k: RoomKind) => number
+  readonly furnish: Furnisher
+}
+
+function tryBuild(ctx: BuildContext, choices: Choices, fallback: boolean): { layout: MuseumLayout | null; issues: readonly string[] } {
+  const draft = planMuseum(ctx.order, ctx.plansByRoom, choices, ctx.furnish)
   if (!draft) return { layout: null, issues: ['plan: nie udało się rozmieścić sal'] }
   let layout: MuseumLayout
   try {
-    layout = assembleLayout(config, draft, fallback)
+    layout = assembleLayout(ctx.config, draft, fallback, ctx.omitted)
   } catch (error) {
     return { layout: null, issues: [`assemble: ${error instanceof Error ? error.message : String(error)}`] }
   }
@@ -69,24 +81,30 @@ export function generateLayoutReport(input: MuseumConfig, options: GenerateOptio
   if (config.generatorVersion !== GENERATOR_VERSION) {
     throw new GenerationError('UNSUPPORTED_GENERATOR_VERSION', [`generatorVersion ${config.generatorVersion} ≠ ${GENERATOR_VERSION}`])
   }
-  const planned = planExhibits(config.statistics, config.rooms)
-  const plansByRoom = (kind: RoomKind) => planned.filter(p => p.roomKind === kind)
+  const planned = planExhibits(config)
+  const furnish = cachedFurnisher()
+  const fitted = new Map(config.rooms.map(kind => [kind, fitRoomPlans(kind, planned.filter(p => p.roomKind === kind), furnish)]))
+  const plansByRoom = (kind: RoomKind) => fitted.get(kind)?.plans ?? []
+  const context: BuildContext = {
+    config, plansByRoom, furnish, order: ['atrium', ...roomPriority(config.rooms, plansByRoom)],
+    omitted: kind => fitted.get(kind)?.omitted ?? 0,
+  }
   const random = createRandom(config.seed)
   const choices = randomChoices(random)
   const rejected: (readonly string[])[] = []
   const attempts = Math.max(0, Math.min(MAX_ATTEMPTS, options.maxAttempts ?? MAX_ATTEMPTS))
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const { layout, issues } = tryBuild(config, plansByRoom, choices, false)
+    const { layout, issues } = tryBuild(context, choices, false)
     if (layout) return { layout, attempt, rejected }
     rejected.push(issues)
   }
-  const { layout, issues } = tryBuild(config, plansByRoom, fallbackChoices, true)
+  const { layout, issues } = tryBuild(context, fallbackChoices, true)
   if (!layout) throw new GenerationError('FALLBACK_FAILED', issues)
   return { layout, attempt: -1, rejected }
 }
 
 /**
- * Museum Generation Engine v1 (§11): deterministyczny, zwalidowany MuseumLayout z konfiguracji.
+ * Museum Generation Engine v2 (§11, MVP): deterministyczny, zwalidowany MuseumLayout z konfiguracji (statystyki + opcjonalne `mvp`).
  * Do 8 prób z jednego strumienia `createRandom(seed)`, potem układ awaryjny „krzyż” (fallback=true).
  * Błąd fallbacku → GenerationError('FALLBACK_FAILED').
  */

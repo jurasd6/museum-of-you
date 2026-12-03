@@ -1,9 +1,15 @@
 import type { MuseumConfig, MuseumLayout } from '../../core/schema'
-import { PORTAL_HEIGHT, PORTAL_WIDTH, WALL_THICKNESS, oppositeFacing, portalBounds, type Rect, type Socket } from '../architecture'
-import { facingVector, interactionPoint, interiorOf, rectCenter, round4, roundRect, subtractIntervals } from '../layout'
+import { PORTAL_HEIGHT, PORTAL_WIDTH, WALL_THICKNESS, oppositeFacing, portalBounds, type Facing, type Rect, type Socket } from '../architecture'
+import { exhibitSolids, facingVector, interactionPoint, interiorOf, rectCenter, round4, roundRect, subtractIntervals } from '../layout'
 import { buildCollisionGrid } from '../physics'
+import type { RoomKind } from '../rooms'
 import { buildExhibit } from './exhibits'
+import { sculptureParameters } from './mvp'
 import type { Draft } from './plan'
+
+export const EMPTY_ROOM_NOTICE = 'room.notice.empty'
+/** Część instalacji pominięta, bo nie zmieściła się w największym szablonie sali. */
+export const PARTIAL_ROOM_NOTICE = 'room.notice.partial'
 
 /** Rozdzielczość siatki kolizji (m). */
 export const COLLISION_CELL = 0.5
@@ -84,8 +90,13 @@ export function buildWalls(modules: readonly { bounds: Rect; height: number }[],
 const at3 = (x: number, y: number, z: number): [number, number, number] => [round4(x), round4(y), round4(z)]
 const roundSocket = (s: Socket): Socket => ({ id: s.id, at: [round4(s.at[0]), round4(s.at[1])], facing: s.facing, width: s.width })
 
-/** Kroki §11.8–14: moduły, drzwi, ściany, eksponaty, światła, mapa, kolizje i spawn — serializowalny MuseumLayout. */
-export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boolean): MuseumLayout {
+/** `spawnYaw` = rotation.y kamery (przód −Z): 0 → N, π/2 → W, π → S, 3π/2 → E. */
+export function cameraYawFacing(f: Facing): number {
+  return ({ N: 0, W: 1, S: 2, E: 3 } as const)[f] * (Math.PI / 2)
+}
+
+/** Kroki §11.8–14: moduły, drzwi, ściany, eksponaty, rzeźba, światła, mapa, kolizje i spawn — serializowalny MuseumLayout. */
+export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boolean, omitted: (kind: RoomKind) => number = () => 0): MuseumLayout {
   const byId = new Map(draft.modules.map(m => [m.id, m]))
   const modules: MuseumLayout['modules'] = draft.modules.map(m => ({
     id: m.id, roomId: m.roomId, template: m.placed.template, bounds: roundRect(m.placed.bounds), height: m.placed.height,
@@ -117,7 +128,11 @@ export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boo
       const [vx, vz] = facingVector(oppositeFacing(r.doorSocket.facing))
       entrance = at3(r.doorSocket.at[0] + vx * ENTRANCE_DEPTH, 0, r.doorSocket.at[1] + vz * ENTRANCE_DEPTH)
     }
-    rooms.push({ schemaVersion: 1, id: r.kind, kind: r.kind, bounds, entrance, privacy: 'private' })
+    const notice = r.kind === 'atrium' ? undefined : r.exhibits.length === 0 ? EMPTY_ROOM_NOTICE : omitted(r.kind) > 0 ? PARTIAL_ROOM_NOTICE : undefined
+    rooms.push({
+      schemaVersion: 1, id: r.kind, kind: r.kind, bounds, entrance, privacy: 'private', titleKey: `room.kind.${r.kind}`,
+      ...(notice && { notice }),
+    })
     const h = main.placed.height
     const [cx, cz] = rectCenter(bounds)
     lights.push({ roomId: r.kind, type: 'ambient', position: at3(cx, h - 0.5, cz), ...LIGHT.ambient })
@@ -132,10 +147,14 @@ export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boo
     }
   }
 
-  const sculpture = roundRect({ x: acx - ATRIUM_SCULPTURE_SIZE / 2, z: acz - ATRIUM_SCULPTURE_SIZE / 2, width: ATRIUM_SCULPTURE_SIZE, depth: ATRIUM_SCULPTURE_SIZE })
+  const sculptureFootprint = roundRect({ x: acx - ATRIUM_SCULPTURE_SIZE / 2, z: acz - ATRIUM_SCULPTURE_SIZE / 2, width: ATRIUM_SCULPTURE_SIZE, depth: ATRIUM_SCULPTURE_SIZE })
+  const sculpture: NonNullable<MuseumLayout['sculpture']> = {
+    ...structuredClone(config.mvp?.sculpture ?? sculptureParameters(config.statistics, config.seed)),
+    position: at3(acx, 0, acz), footprint: sculptureFootprint,
+  }
   const collision = buildCollisionGrid({
     walkable: [...modules.map(m => interiorOf(m.bounds)), ...doors.map(d => d.bounds)],
-    solids: [...walls.map(w => w.bounds), ...exhibits.map(e => e.space.footprint), sculpture],
+    solids: [...walls.map(w => w.bounds), ...exhibits.flatMap(exhibitSolids), sculptureFootprint],
     cellSize: COLLISION_CELL,
   })
   const map: MuseumLayout['map'] = {
@@ -144,6 +163,6 @@ export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boo
   }
   return {
     schemaVersion: 1, generatorVersion: config.generatorVersion, seed: config.seed, style: config.style,
-    spawn, rooms, modules, walls, doors, exhibits, lights, map, collision, fallback,
+    spawn, spawnYaw: cameraYawFacing(oppositeFacing(draft.entranceSide)), sculpture, rooms, modules, walls, doors, exhibits, lights, map, collision, fallback,
   }
 }
