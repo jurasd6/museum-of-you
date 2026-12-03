@@ -24,5 +24,8 @@ Brak pnpm w środowisku; npm + `package-lock.json`.
 ## D-008 — Geometria proceduralna, bez zewnętrznych modeli w slice
 Eksponaty i architektura w etapie 1 z geometrii proceduralnej i materiałów kodowych (brak problemów licencyjnych, mały bundle). Modele glTF tylko z jasną licencją, od etapu 2.
 
+## D-010 — Worktree na agenta, main w głównym katalogu
+Główny katalog repo zawsze na `main` (edytuje Orchestrator: dokumenty koordynacyjne, merge). Każdy agent pracuje w `..\museum-of-you-wt\<task-id>` na gałęzi `agent/<rola>/<task-id>`. Role 3 i 18 (szkielet repo, E0-05) połączone na etap 0 — Architekt zna kontrakty, brak przekazania.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
