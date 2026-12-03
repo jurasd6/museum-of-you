@@ -24,4 +24,11 @@
 - E1-02 faza A zweryfikowana (87 testów, build) — czeka na poprawki (id z core, D-018, woda w szklankach); D-020.
 - E1-05 przyjęte (typecheck, lint, 31 testów, build, 3 e2e: desktop, pełny przebieg, mobile 390×844) i scalone (f98148a). Zależności: zustand, lucide-react, @fontsource-variable (OFL), RTL. Do poprawy w E1-06: na landingu teksty deweloperskie w slocie podglądu („Reserved for … in MVP”, podpis „Live preview”) oraz opisy przykładowych eksponatów muszą odpowiadać temu, co silnik faktycznie buduje.
 - E1-01 przyjęte (typecheck, lint, test, build; na main 54 testy) i scalone (3da18d3). calculateStatistics, typicalWeek (168 h z nakładaniem), futureScenario, porównania v0: 8 referencji ze źródłami (NASA, IFAB, World Athletics, World Aquatics, NIST). Klucze metod dla tłumaczeń: `src/statistics/method-keys.md` (Frontend w E1-06). Przyjęte: pasmo 65+ = dolna granica (estimate); flagi nakładania tylko w typicalWeek (rozszerzenie schematu dopiero, gdy będą potrzebne w layoucie).
+- Decyzje użytkownika na noc: D-021 (lokalnie, OpenCode tylko do prostych zadań, etap 2 od razu po etapie 1, „wymaga re-review” dla trudnych zadań na zapasie), D-022 (demo = fikcyjna osoba; WOW na desktopie przed mobile), D-023 (serwery tylko 127.0.0.1, bez admina). Nowi agenci domyślnie na Cursorze; Claude bezpośrednio jako zapas.
+- E1-02 przyjęte po poprawkach (id z core, D-018, woda w szklankach; 120 testów, build) i scalone (9d58f6c).
+- Powołany Agent 4 — Museum Generator (cursor / claude-opus-5-5 medium; pierwsza tura E1-03 jeszcze na claude opus — nie dało się przerwać; zapas: cursor gpt-6.2-astra → claude opus → cursor Auto), id `agent-f3eb03f9-91e3-4c36-a7be-888a948f0cf9` → E1-03.
+- Równolegle (Cursor): World → E1-04 (scena na fixture), Frontend → E1-10, Statistics → E1-09.
+
+## Pytania do użytkownika
+- (brak)
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
