@@ -29,10 +29,16 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu | 10 Frontend | E1-01, E1-03, E1-04, E1-05 | todo |
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |
-| E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | in-progress (`agent/statistics/E1-09`) |
+| E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
 | E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | in-progress (`agent/frontend/E1-10`) |
 
 Bramka zamknięcia etapu 1: DoD z ROADMAP, Orchestrator sam uruchamia `npm ci`, typecheck, lint, test, build, test:e2e i przechodzi slice w przeglądarce.
 
 ## Etap 2 — MVP (§54) · Etap 3 (§55) · Etap 4 (§56) · Etap 5 (§57)
 Rozpisuje Orchestrator po zamknięciu etapu 1. Znane: code-splitting bundla (1,14 MB, ostrzeżenie Vite) — Performance w etapie 2.
+
+Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
+
+| ID | Zadanie | Rola / agent | Zależy od | Status |
+|----|---------|------|-----------|--------|
+| E2-01 | Dane sal MVP: ściana dni, oś życia, klepsydra, zegary (Sala Czasu), scenariusze 1/5/10/20/50 z suwakiem (Sala Przyszłości), kandydaci Scale Room | 8 Statistics | E1-09 | in-progress (`agent/statistics/E2-01`) |

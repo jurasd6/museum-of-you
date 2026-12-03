@@ -28,6 +28,7 @@
 - E1-02 przyjęte po poprawkach (id z core, D-018, woda w szklankach; 120 testów, build) i scalone (9d58f6c).
 - Powołany Agent 4 — Museum Generator (cursor / claude-opus-5-5 medium; pierwsza tura E1-03 jeszcze na claude opus — nie dało się przerwać; zapas: cursor gpt-6.2-astra → claude opus → cursor Auto), id `agent-f3eb03f9-91e3-4c36-a7be-888a948f0cf9` → E1-03.
 - Równolegle (Cursor): World → E1-04 (scena na fixture), Frontend → E1-10, Statistics → E1-09.
+- E1-09 przyjęte (138 testów, build) i scalone (6e21563): roundForDisplay (5113,5 → ≈5114), collectionExtent, scaleStory, 7 nowych referencji (NPS — Statua Wolności, IFAB — bramka, NIST — objętości). Statistics → E2-01 (dane sal MVP, przygotowanie etapu 2).
 
 ## Pytania do użytkownika
 - (brak)
