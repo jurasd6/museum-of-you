@@ -15,7 +15,10 @@ function canonicalJson(value: unknown): string {
 
 export function seedFromProfile(profile: ProfileInput): number {
   const activities = [...profile.activities].sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  const input = canonicalJson({ ...profile, activities })
+  const input = canonicalJson({
+    ...profile, activities,
+    ...(profile.interests !== undefined && { interests: [...profile.interests].sort() }),
+  })
   let hash = 0x811c9dc5
   for (let i = 0; i < input.length; i++) {
     const code = input.charCodeAt(i)

@@ -49,12 +49,18 @@ Dostępni dostawcy: Claude (Pro), Codex (ChatGPT Plus), Antigravity (Gemini — 
 - Claude ma role 0, 4, 5, 7, 9 i jeden wspólny limit Claude Pro — nie uruchamiać ich równocześnie bez potrzeby. Codex: 3, 8, 12, 13, 15, 16, 17 — jeden limit ChatGPT Plus.
 - Role można łączyć (np. 5+9, 12+11), jeśli zmniejsza to koszty i konflikty plików. Decyzja Orchestratora, zapis w `docs/DECISIONS.md`.
 - **Modele zapasowe (obowiązkowe, decyzja użytkownika):** każdy agent ma `backupModels` z `automatic: true`, żeby praca szła dalej po wyczerpaniu limitu. Ustawiaj zaraz po create_agent przez `openbot.update_profile`. Łańcuchy (zawsze inny dostawca niż główny, bez Fable/Mythos):
-  - główny Claude Opus → codex `gpt-6.2-astra` → antigravity `gemini-4-hydrogen` → cursor `default[]`
-  - główny Claude Sonnet → codex `gpt-6.2-sol` → antigravity `gemini-4-hydrogen` → cursor `default[]`
-  - główny Codex Astra → claude `claude-opus-5-5` → antigravity `gemini-4-hydrogen` → cursor `default[]`
-  - główny Codex Sol → claude `claude-sonnet-5-5` → antigravity `gemini-4-hydrogen` → cursor `default[]`
-  - główny Gemini → cursor `default[]` → codex `gpt-6.2-sol` → claude `claude-sonnet-5-5`
-  - główny Cursor → antigravity `gemini-4-hydrogen` → codex `gpt-6.2-sol` → claude `claude-sonnet-5-5`
+  - **AKTUALIZACJA 2026-12-03: limity ChatGPT (codex) i Gemini (antigravity) wyczerpane.** Nie twórz agentów na `codex` ani `antigravity`. Zamienniki w Cursorze (ten sam model, inny dostawca):
+    - GPT-6.2-Astra → cursor `gpt-6.2-astra[context=272k,reasoning=medium,fast=false]`
+    - Gemini → cursor `gemini-4-hydrogen[context=300k,reasoning_effort=high]`
+    - Claude Opus → cursor `claude-opus-5-5[context=300k,effort=medium,fast=false]`
+    - Claude Sonnet → cursor `claude-sonnet-5-5[context=300k,reasoning_effort=high]`
+    - szybkie zadania → cursor `default[]` (Auto)
+    - W Cursorze są też modele Fable — ZAKAZANE.
+  - główny Claude Opus → cursor claude-opus-5-5 → cursor gpt-6.2-astra → cursor `default[]`
+  - główny Claude Sonnet → cursor claude-sonnet-5-5 → cursor gpt-6.2-astra → cursor `default[]`
+  - główny cursor gpt-6.2-astra → cursor claude-opus-5-5 (lub claude-sonnet-5-5) → claude (bezpośrednio) → cursor `default[]`
+  - główny cursor gemini-4-hydrogen → cursor `default[]` → cursor claude-sonnet-5-5 → claude `claude-sonnet-5-5`
+  - główny cursor `default[]` → cursor gemini-4-hydrogen → claude `claude-sonnet-5-5`
 - Nowych agentów tworzy Orchestrator (openbot.create_agent wg tabeli, sekcja „Museum of You”) albo prosi o to Tworzyciela.
 
 ## Własność katalogów (wstępna — Architect doprecyzuje)

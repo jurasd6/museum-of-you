@@ -11,4 +11,14 @@
   - Agent 1 — Museum Researcher, id `agent-780aec5a-731c-4631-8b95-b228324b6e9d` → E0-01 (w toku).
 - E0-01 zakończone i przyjęte: `docs/RESEARCH.md` (20 pozycji). Brak bezpośredniego odpowiednika głównej mechaniki; najbliżej The Memory Palace (3D pokoje wspomnień, bez statystyk i skali) i Intel Museum of Me (2011, nieaktywny). Bramka §5 zaliczona — implementacja etapu 1 może ruszyć po E0-03/E0-04.
 - E0-04 zakończone i scalone: `docs/design/` (design system, tokens.json, landing, onboarding Quick 9 kroków, HUD, art direction Modern Gallery). Fonty OFL self-hosted (Newsreader, Inter, JetBrains Mono), ikony lucide (ISC). Otwarte: podpięcie tokenów do Tailwinda (CSS variables — decyzja Frontend), wartości referencyjne porównań ze źródłem dostarczy Statistics (§10).
-- Czekam na: ARCHITECTURE + szkielet (E0-03/E0-05). Potem E0-06 (zadania etapu 1).
+- E0-03/E0-05 przyjęte po weryfikacji Orchestratora (typecheck, lint, test 7/7, build, e2e Chromium — zielone) i scalone (969907c). E0-06: zadania etapu 1 w TASKS, decyzje D-012…D-017.
+- **Etap 0 zamknięty.**
+
+## Etap 1 — start
+- E1-00 → Architect (kontrakt Quick + identyfikatory statystyk).
+- Powołany Agent 5+7+9 — Museum World (claude / claude-sonnet-5-5, high; zapas: codex gpt-6.2-sol → gemini → cursor Auto), id `agent-94ec6d76-e6b4-4cf5-a52c-00737b48d95c` → E1-02 (katalogi modułów, definicje eksponatów, fizyka).
+- Powołany Agent 10 — Museum Frontend (antigravity / gemini-4-hydrogen, medium; zapas: cursor Auto → codex gpt-6.2-sol → claude sonnet), id `agent-b983ab37-22d8-4467-a048-55d707efebf7` → E1-05 (landing, i18n, powłoka; onboarding po E1-00).
+- E1-00 przyjęte (weryfikacja: typecheck, lint, test 22/22) i scalone (8524f08). Decyzja D-018 (sumy bez znanego początku).
+- Powołany Agent 8 — Museum Statistics (codex / gpt-6.2-astra, medium; zapas: claude opus → gemini → cursor Auto), id `agent-246c80f8-f3ba-4c41-9b3e-6823cd0a8aa5` → E1-01.
+- Następny: po E1-02 Generator (4, Claude Opus) → E1-03.
+- Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.

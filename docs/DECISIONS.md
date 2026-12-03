@@ -48,5 +48,11 @@ React 19.3.1, R3F 9.8.2, Three 0.187.0, Vite 8.4.1, TS 6.0.3 (TS 7 poza zakresem
 ## D-017 — Identyfikatory statystyk slice'a
 Wspólny kontrakt ról 3/4/7/8 (stała w `src/core`, dodaje Architekt w E1-00). Sumy za życie: `coffee.total`, `tea.total`, `water.total`, `reading-pages.total`, `steps.total` (sztuki), `sleep.hours`, `work-study.hours`, `screen.hours`, `music.hours`, `movement.hours` (godziny), `life.days` (dni od urodzenia do asOf, zwykle estimate). Stawki dzienne: `<activity>.rate`. Pochodne: `<id>.years` itp. dopuszczalne, ale eksponaty slice'a wiążą się tylko z powyższymi. Brak danych → brak statystyki (nie zero).
 
+## D-018 — Sumy bez znanego początku aktywności
+Quick nie pyta o początek pracy/nauki, ekranu, muzyki i ruchu. Dla nich nie liczymy sumy za życie — statystyka `<activity>.year-hours` (godziny w roku przy obecnym tempie, kind `calculated`, 365,25 dnia). `<activity>.hours` tylko gdy początek jest znany. Wyjątek: `sleep.hours` jako `estimate` od urodzenia do asOf przy obecnej długości snu, z ujawnionym założeniem. Nawyki z polem „od wieku” (kawa, herbata, woda, strony, kroki): suma od podanego wieku; bez wieku startu — tylko `.rate` i `.year-total`. Eksponaty licznika wybierają `.hours`, a w razie braku `.year-hours`.
+
+## D-019 — Zmiana dostawców: koniec limitów codex i antigravity (2026-12-03, decyzja użytkownika)
+Limity ChatGPT (codex) i Gemini (antigravity) wyczerpane. Pracujemy na Claude i Cursorze (te same modele przez Cursor Pro). Przestawieni: Architect, Statistics → cursor gpt-6.2-astra; Frontend, Designer, Researcher → cursor gemini-4-hydrogen; Orchestrator, World → claude (zapasy w Cursorze). Nowi agenci tylko na `claude` lub `cursor`; id modeli i łańcuchy zapasowe w AGENTS.md („Modele zapasowe”). Modele Fable dostępne w Cursorze — ZAKAZANE (jak Fable/Mythos w Claude). Plan obsady: Generator (4) claude-opus-5-5; QA (16) i Reviewer (17) cursor gpt-6.2-astra. Limit Cursora też jest wspólny — nie uruchamiać wielu agentów Cursora naraz bez potrzeby.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
