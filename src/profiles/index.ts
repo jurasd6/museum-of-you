@@ -52,6 +52,9 @@ export function migrateSnapshot(raw: unknown) {
   version(record.config, 'generatorVersion', [GENERATOR_VERSION])
   version(record.config, 'schemaVersion', [1])
   const profile = migrateProfile(record.profile)
-  verifyChildren({ config: record.config, layout: record.layout })
-  return checked(MuseumSnapshotSchema, { ...record, profile })
+  verifyChildren({ config: record.config })
+  // A seed survives edits. It cannot certify that rooms, exhibits or collisions match the current config.
+  const authoritative: Record<string, unknown> = { ...record, profile }
+  delete authoritative.layout
+  return checked(MuseumSnapshotSchema, authoritative)
 }

@@ -12,6 +12,16 @@ function demo() {
   return { snap, pkg }
 }
 describe('public projection and approval', () => {
+  it('only offers and imports catalog-compatible id/unit pairs; litres never become glasses', async () => {
+    const { snap, pkg } = demo()
+    const water = { ...pkg.statistics.values[0]!, id: 'water.total', source: 'declared.water', unit: 'litre' as const }
+    snap.config.statistics.values = [water]
+    expect(shareChoices(snap)).toEqual([])
+    pkg.statistics.values = [water]
+    await expect(importShareFile(JSON.stringify(pkg))).rejects.toMatchObject({ code: 'invalid-schema' })
+    snap.config.statistics.values = [{ ...water, unit: 'count' }]
+    expect(shareChoices(snap)).toHaveLength(1)
+  })
   it('only exports exact approved data, including all formula inputs and public metadata', () => {
     const { pkg, snap } = demo()
     expect(pkg.statistics.values).toHaveLength(1)

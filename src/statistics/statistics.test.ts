@@ -143,12 +143,12 @@ describe('okresy, przerwy, intensywność, koniec', () => {
 })
 
 describe('nakładanie i tydzień 168 h', () => {
-  const heavy: QuickAnswers = { sleep: { value: 12 }, 'work-study': { value: 14, daysPerWeek: 7 }, screen: { value: 16, duringWorkStudy: false } }
+  const heavy: QuickAnswers = { 'work-study': { value: 14, daysPerWeek: 7 }, screen: { value: 16, duringWorkStudy: false } }
   it('bez nakładania suma > 168 jest wykryta i raportowana', () => {
     const p = quickAnswersToProfile(heavy, asOf)
     const w = typicalWeek(p, calculateStatistics(p))
-    expect(w.declaredSum).toBe(84 + 98 + 112)
-    expect(w).toMatchObject({ exceedsWeek: true, additive: true, unallocatedHours: 168 - 294, overlaps: { screenDuringWorkStudy: false } })
+    expect(w.declaredSum).toBe(98 + 112)
+    expect(w).toMatchObject({ exceedsWeek: true, additive: true, unallocatedHours: 168 - 210, overlaps: { screenDuringWorkStudy: false } })
   })
   it('zadeklarowane lub nieznane nakładanie → brak bilansu, przekroczenie nadal widoczne', () => {
     for (const duringWorkStudy of [true, undefined]) {

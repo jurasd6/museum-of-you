@@ -20,8 +20,7 @@ export function weakest(...kinds: Kind[]): Kind {
 
 /** Numer dnia UTC dla daty ISO YYYY-MM-DD. Bez zegara systemowego. */
 export function dayNumber(iso: string): number {
-  const [y, m, d] = iso.split('-').map(Number)
-  return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / 86_400_000
+  return Date.parse(`${iso}T00:00:00Z`) / 86_400_000
 }
 
 export function input(key: string, value: number | string, unit?: Unit): StatInput {
