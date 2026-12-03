@@ -7,6 +7,7 @@ import { DAYS_PER_YEAR, input, weakest, type StatInput, type Unit } from './unit
 export { resolveAge } from './age'
 export { typicalWeek, type TypicalWeek } from './week'
 export { REFERENCES, compareStatistic, compatibleReferences, type Reference } from './comparisons'
+export { collectionExtent, roundForDisplay, scaleStory, type Arrangement, type ObjectSize } from './scale'
 export { FUTURE_HORIZONS, futureScenario } from './future'
 export { DAYS_PER_YEAR, HOURS_PER_WEEK } from './units'
 

@@ -1,4 +1,5 @@
 import type { Statistic } from '../../core/schema'
+import { scaleId } from '../scale-id'
 import { input, weakest, type Unit } from '../units'
 import { REFERENCES, type Reference } from './references'
 
@@ -23,7 +24,7 @@ export function compareStatistic(statistic: Statistic, referenceId?: string): St
   if (ref === undefined) return undefined
   const kind = weakest(statistic.kind, 'calculated', ref.basis === 'convention' ? 'estimate' : 'calculated')
   return {
-    schemaVersion: 1, id: `${statistic.id}.vs.${ref.id}`, value: statistic.value / ref.value, unit: 'count', kind,
+    schemaVersion: 1, id: scaleId(statistic.id, `vs.${ref.id}`), value: statistic.value / ref.value, unit: 'count', kind,
     method: 'stat.method.comparison-ratio', source: `ref.${ref.id}`,
     inputs: [input('value', statistic.value, statistic.unit), input(`ref.${ref.id}`, ref.value, ref.unit)],
   }
