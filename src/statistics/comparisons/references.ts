@@ -14,11 +14,32 @@ export interface Reference {
 
 const VERIFIED = '2026-12-03'
 
+const liberty = { title: 'National Park Service — Statue Statistics',
+  url: 'https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm', verified: VERIFIED }
+const ifab = { title: 'IFAB — Law 1.10: Goals',
+  url: 'https://www.theifab.com/laws/latest/the-field-of-play/', verified: VERIFIED }
+const nist = { title: 'NIST — SI Units: Volume',
+  url: 'https://www.nist.gov/pml/owm/si-units-volume', verified: VERIFIED }
+
 /**
  * Biblioteka porównań v0 (§10). Każdą wartość sprawdzono w źródle w dniu `verified`.
  * Zmiana wartości wymaga ponownej weryfikacji i aktualizacji daty.
  */
 export const REFERENCES: readonly Reference[] = [
+  { id: 'liberty-torch', labelKey: 'ref.liberty-torch', value: 92.99 / 1000, unit: 'km', basis: 'fact',
+    source: { ...liberty, quote: `Ground to tip of torch 305'1" 92.99m` } },
+  { id: 'liberty-hand', labelKey: 'ref.liberty-hand', value: 5 / 1000, unit: 'km', basis: 'fact',
+    source: { ...liberty, quote: `Length of hand 16'5" 5.00m` } },
+  { id: 'goal-width', labelKey: 'ref.goal-width', value: 7.32 / 1000, unit: 'km', basis: 'fact',
+    source: { ...ifab, quote: 'The distance between the inside of the posts is 7.32 m (8 yds)' } },
+  { id: 'crossbar', labelKey: 'ref.crossbar', value: 2.44 / 1000, unit: 'km', basis: 'fact',
+    source: { ...ifab, quote: 'the distance from the lower edge of the crossbar to the ground is 2.44 m (8 ft).' } },
+  { id: 'metre-cube', labelKey: 'ref.metre-cube', value: 1000, unit: 'litre', basis: 'fact',
+    source: { ...nist, quote: '1000 L = 1 m³' } },
+  { id: 'juice-box', labelKey: 'ref.juice-box', value: 0.2, unit: 'litre', basis: 'fact',
+    source: { ...nist, quote: '200 mL Juice Box' }, note: 'Example capacity in the NIST table; not a universal carton size.' },
+  { id: 'soda-can', labelKey: 'ref.soda-can', value: 0.355, unit: 'litre', basis: 'fact',
+    source: { ...nist, quote: '355 mL Soda Pop Can' }, note: 'Example capacity in the NIST table; not a universal can size.' },
   {
     id: 'earth-equator', value: 2 * Math.PI * 6378.137, unit: 'km', labelKey: 'ref.earth-equator', basis: 'calculated',
     source: { title: 'NASA NSSDCA — Earth Fact Sheet', url: 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html',
@@ -56,7 +77,7 @@ export const REFERENCES: readonly Reference[] = [
     id: 'day', value: 24, unit: 'hour', labelKey: 'ref.day', basis: 'fact',
     source: { title: 'NIST SP 811, Chapter 5 — Units outside the SI (Table 6)',
       url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si',
-      quote: 'day—time d 1 d = 24 h = 86 400 s', verified: VERIFIED },
+      quote: 'hour—time h 1 h = 60 min = 3600 s … day—time d 1 d = 24 h = 86 400s', verified: VERIFIED },
   },
   {
     id: 'year', value: 365.25, unit: 'day', labelKey: 'ref.year', basis: 'convention',
