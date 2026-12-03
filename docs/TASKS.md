@@ -7,7 +7,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`. Edytuje tylk
 | ID | Zadanie | Rola | Zależy od | Status |
 |----|---------|------|-----------|--------|
 | E0-01 | Research konkurencji i oryginalności (§5) → `docs/RESEARCH.md` z tabelą konkurencji | 1 | — | in-progress |
-| E0-02 | Zakres MVP i vertical slice, priorytety, decyzje produktowe → `docs/ROADMAP.md` | 0 | — | todo |
+| E0-02 | Zakres MVP i vertical slice, priorytety, decyzje produktowe → `docs/ROADMAP.md` | 0 | — | done |
 | E0-03 | Architektura, struktura `src/`, wersjonowane schematy danych (§42–43), interfejsy modułów, kontrakt generator ↔ renderer → `docs/ARCHITECTURE.md` | 3 | E0-02 | todo |
 | E0-04 | UX onboardingu Quick Museum, landing, HUD, design system v0 (§7, §8, §44) → `docs/design/` | 2 | E0-02 | todo |
 | E0-05 | Weryfikacja kompatybilności bibliotek (React, Vite, R3F, Drei, Rapier, Dexie, Zod) i szkielet repo (Vite + TS strict + Tailwind + Vitest + Playwright) | 18 lub 3 | E0-03 | todo |
