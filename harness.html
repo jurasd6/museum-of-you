@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Harness DEV-ONLY sceny 3D (npm run dev → /harness.html). Nie jest wejściem produkcyjnego builda (vite build bierze tylko index.html). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Museum of You — scene harness (dev)</title>
+    <style>
+      html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #c8c2b8; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/rendering/harness/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { spawnState, type PlayerState } from '../camera'
+import { DesktopControls } from '../controls/desktop/DesktopControls'
+import type { MuseumLayout } from '../core/schema'
+import type { ExhibitLabels } from '../museum/exhibits/views'
+import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
+import { Architecture } from './Architecture'
+import { AtriumSculpture } from './AtriumSculpture'
+import { Exhibits } from './Exhibits'
+import { PlayerContext } from './player-context'
+import { DEFAULT_QUALITY, QUALITY_PRESETS, type Quality } from './quality'
+import { SceneLighting } from './SceneLighting'
+
+export type { Quality } from './quality'
+export type { ExhibitLabel, ExhibitLabels } from '../museum/exhibits/views'
+
+/** Statystyki ostatniej klatki (`renderer.info`). */
+export interface RenderStats {
+  readonly drawCalls: number
+  readonly triangles: number
+  readonly geometries: number
+  readonly textures: number
+}
+
+/** Uchwyt do sterowania sceną z aplikacji (HUD, mapa, testy). */
+export interface MuseumSceneApi {
+  /** Powrót do atrium: `layout.spawn`. */
+  returnToAtrium: () => void
+  /** Ustawia gracza (np. skok do sali z mapy); pozycja musi być wolna — inaczej kontroler zresetuje do spawnu. */
+  teleport: (x: number, z: number, yaw?: number) => void
+  getPlayer: () => PlayerState
+  getRenderStats: () => RenderStats
+  /** Zwalnia kursor (Pointer Lock), np. gdy aplikacja otwiera panel. */
+  releasePointer: () => void
+}
+
+export interface MuseumSceneProps {
+  /** Jedyne źródło świata: serializowalny rzut muzeum. */
+  readonly layout: MuseumLayout
+  /** Teksty tabliczek 3D (gotowe stringi od aplikacji). */
+  readonly labels: ExhibitLabels
+  /** E przy najbliższym eksponacie w zasięgu i polu widzenia. Kursor zostaje zwolniony. */
+  readonly onInspect: (exhibitId: string) => void
+  /** Esc przy zwolnionym kursorze (pierwszy Esc zwalnia Pointer Lock). */
+  readonly onExit?: () => void
+  readonly quality?: Quality
+  /** Najbliższy eksponat do podpowiedzi HUD (undefined = brak). Wywoływane tylko przy zmianie. */
+  readonly onNearestExhibitChange?: (exhibitId: string | undefined) => void
+  /** Stan gracza ~10 razy na sekundę, gdy się zmienia. */
+  readonly onPlayerChange?: (state: PlayerState) => void
+  readonly onPointerLockChange?: (locked: boolean) => void
+  readonly onReady?: (api: MuseumSceneApi) => void
+  readonly className?: string
+  readonly style?: CSSProperties
+}
+
+function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderStats' | 'releasePointer'>; onReady: ((api: MuseumSceneApi) => void) | undefined }) {
+  const gl = useThree(state => state.gl)
+  useEffect(() => {
+    onReady?.({
+      ...api,
+      getRenderStats: () => ({
+        drawCalls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+        geometries: gl.info.memory.geometries,
+        textures: gl.info.memory.textures,
+      }),
+      releasePointer: () => { if (document.pointerLockElement === gl.domElement) document.exitPointerLock() },
+    })
+  }, [api, gl, onReady])
+  return null
+}
+
+/**
+ * Zwiedzalne muzeum 3D w pierwszej osobie, odtwarzane wyłącznie z `MuseumLayout`: architektura, eksponaty z rejestru
+ * widoków, światło Modern Gallery i kontroler desktop (Pointer Lock, WASD, E, Home/R). Jakość: `low | medium | high`.
+ */
+export function MuseumScene({
+  layout, labels, onInspect, onExit, quality = DEFAULT_QUALITY,
+  onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady, className, style,
+}: MuseumSceneProps) {
+  const preset = QUALITY_PRESETS[quality]
+  const player = useRef<PlayerState>(spawnState(layout))
+  const api = useMemo(() => ({
+    returnToAtrium: () => { player.current = spawnState(layout) },
+    teleport: (x: number, z: number, yaw?: number) => { player.current = { x, z, yaw: yaw ?? player.current.yaw, pitch: 0 } },
+    getPlayer: () => player.current,
+  }), [layout])
+  useEffect(() => () => disposeMaterials(), [])
+
+  return (
+    <div className={className} style={{ position: 'relative', width: '100%', height: '100%', ...style }}>
+      <Canvas
+        key={quality}
+        shadows={preset.shadows ? 'percentage' : false}
+        dpr={[...preset.dpr]}
+        gl={{ antialias: preset.antialias, powerPreference: 'high-performance' }}
+        camera={{ fov: 70, near: 0.05, far: 200 }}
+        style={{ touchAction: 'none' }}
+      >
+        <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
+        <PlayerContext.Provider value={player}>
+          <Architecture layout={layout} />
+          <AtriumSculpture layout={layout} />
+          <Exhibits exhibits={layout.exhibits} labels={labels} />
+          <SceneLighting layout={layout} preset={preset} />
+          <DesktopControls
+            layout={layout}
+            onInspect={onInspect}
+            onExit={onExit}
+            onNearestExhibitChange={onNearestExhibitChange}
+            onPlayerChange={onPlayerChange}
+            onPointerLockChange={onPointerLockChange}
+          />
+          <SceneBridge api={api} onReady={onReady} />
+        </PlayerContext.Provider>
+      </Canvas>
+    </div>
+  )
+}
