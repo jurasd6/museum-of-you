@@ -54,3 +54,43 @@ Przy kilku rekordach tej samej aktywności klucze mają prefiks ID rekordu, np. 
 ## Nazwy referencji (`ref.<id>`)
 
 `ref.earth-equator` obwód Ziemi na równiku / Earth's equatorial circumference; `ref.earth-moon` średnia odległość Ziemia–Księżyc / mean Earth–Moon distance; `ref.marathon` maraton / marathon; `ref.football-pitch-min` minimalna długość boiska (mecze międzynarodowe) / minimum international pitch length; `ref.olympic-pool-min` minimalny basen olimpijski / minimum Olympic pool; `ref.day` doba / day; `ref.year` rok (365,25 dnia) / year (365.25 days); `ref.year-hours` rok w godzinach / year in hours.
+
+## Tabliczka i Scale Room
+
+| Klucz | PL | EN |
+|---|---|---|
+| `stat.method.extent-line` | Długość rzędu bez odstępów = liczba × szerokość modelu; m ÷ 1000 → km | Gapless line length = count × model width; m ÷ 1000 → km |
+| `stat.method.extent-stack` | Wysokość stosu bez odstępów i zagnieżdżania = liczba × wysokość modelu; m ÷ 1000 → km | Stack height without gaps or nesting = count × model height; m ÷ 1000 → km |
+| `stat.method.extent-volume` | Suma objętości prostopadłościennych obwiedni = liczba × szerokość × wysokość × głębokość × 1000 l/m³; nie objętość materiału ani pojemność filiżanek | Sum of model bounding boxes = count × width × height × depth × 1000 L/m³; not material volume or cup capacity |
+| `stat.method.convert-time` | Czas w nowej jednostce = czas wejściowy × przelicznik; rok umowny = 365,25 dnia | Converted time = input duration × conversion factor; conventional year = 365.25 days |
+| `stat.method.groups-of-ten` | Równowartość grup po dziesięć jednostek = wartość ÷ 10 (także niepełne grupy) | Equivalent groups of ten units = value ÷ 10 (including fractional groups) |
+| `collection.count` | Liczba jednostek kolekcji przed zaokrągleniem | Collection units before display rounding |
+| `museum-model.width-metres`, `museum-model.height-metres`, `museum-model.depth-metres` | Szerokość, wysokość, głębokość modelu muzealnego w metrach; nie pomiar przedmiotu | Museum model width, height, depth in metres; not measurements of the real object |
+| `conversion.factor` | Liczba jednostek wyjściowych na wejściową | Output units per input unit |
+| `group.size`, `ref.group-of-ten` | Umowna grupa wyświetlania: 10 jednostek wejściowych, bez założeń fizycznych | Display convention: 10 input units per group; no physical assumption |
+| `declared.collection-count`, `ref.input-statistic` | Podana liczba modeli / przekazana statystyka | Supplied model count / input statistic |
+| `ref.liberty-torch` | Statua Wolności od ziemi do końca pochodni | Statue of Liberty from ground to torch tip |
+| `ref.liberty-hand` | Długość dłoni Statuy Wolności | Length of the Statue of Liberty’s hand |
+| `ref.goal-width`, `ref.crossbar` | Odstęp między słupkami bramki / wysokość do spodu poprzeczki | Inside goal width / height to underside of crossbar |
+| `ref.metre-cube` | Objętość sześcianu o boku 1 m | Volume of a cube with 1 m sides |
+| `ref.juice-box`, `ref.soda-can` | Przykładowy kartonik 200 ml / puszka 355 ml według NIST | Example 200 mL juice box / 355 mL soda can from NIST |
+
+`scaleStory` dobiera najbliższą referencję według ilorazu skal. Dla kolekcji z wymiarami
+domyślnie pokazuje rząd. Bez fizycznej referencji ani wymiarów pokazuje grupy po dziesięć,
+nie zgaduje długości kroku ani rozmiaru przedmiotu. Statystyka stawki nadal dotyczy tego
+samego okresu; tabliczka zachowuje opis okresu źródłowego.
+
+## Sala Czasu i wybór instalacji MVP
+
+| Klucz lub pole | PL | EN |
+|---|---|---|
+| `stat.method.wall-of-days` | Wiersz = rok życia. Pełne pola = różnica zaokrąglonych w dół skumulowanych granic dni (365,25 dnia/rok); `partialDay` to pozostały ułamek ostatniego dnia. Nie są to konkretne daty. | One row per year of age. Whole cells = difference of floored cumulative day boundaries (365.25 days/year); `partialDay` is the remaining fraction. These are not calendar dates. |
+| `stat.method.life-timeline` | Wiersze i oznaczenia obejmują przedziały [od, do). Daty rzutujemy na wiek: przyjęty wiek + (dzień zdarzenia − dzień odniesienia) ÷ 365,25. Bez początku nie rysujemy historii. | Rows and markers use half-open age intervals. A dated event maps to assumed age + (event day − reference day) ÷ 365.25. No history is drawn for an unknown start. |
+| `unknownStart` | Identyfikatory rekordów bez znanego początku | Record IDs without a known start |
+| `stat.method.hourglass` | Udział = godziny aktywności w typowym tygodniu ÷ 168. Przy nakładaniu, niepewności lub przekroczeniu pokazujemy niezależne udziały, nie bilans. | Share = activity hours in a typical week ÷ 168. Overlap, uncertainty or excess yields independent shares, not a budget. |
+| `rest` | Czas nieprzypisany do podanych aktywności, nie „czas wolny”; tylko dla niesprzecznego, sumowalnego zestawu. | Time not allocated to the supplied activities, not “leisure”; only for a consistent additive set. |
+| `period: activity-total / typical-year` | Suma za znany okres aktywności / zastępnik za typowy rok. Ranking dotyczy liczby przedstawianych jednostek, nie znaczenia życiowego. | Total for the known activity period / typical-year fallback. Ranking compares the number of units to depict, not life importance. |
+
+`activityClocks` zachowuje źródło, metodę i jednostki statystyki `.rate`. Brak stawki nie daje zegara z zerem.
+`futureScenario` stosuje opisane wyżej metody `future-scenario` / `future-scenario-adjusted` dla wszystkich horyzontów i znanych stawek.
+Brak ekstrapolacji wieku końcowego. / Clocks retain the source daily rate; a missing rate is not zero. Scenarios never project an end age.

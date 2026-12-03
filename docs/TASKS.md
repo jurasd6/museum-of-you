@@ -22,15 +22,29 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 |----|---------|------|-----------|--------|
 | E1-00 | Kontrakt Quick: rozszerzenie ProfileInput (zainteresowania, podróże, nakładanie aktywności), katalog pytań Quick (`src/core/quick.ts`) + czysta funkcja odpowiedzi → ProfileInput, testy | 3 Architect | E0-05 | done (scalone 8524f08) |
 | E1-01 | S1 Life Statistics Engine (`src/statistics/`) + biblioteka porównań v0 ze źródłami | 8 Statistics | E1-00 | done (scalone 3da18d3) |
-| E1-02 | S3/S4 faza A: czyste katalogi modułów (`museum/architecture`, `rooms`), definicje 3 typów eksponatów (`museum/exhibits/definitions`), `movePlayer` (`museum/physics`) + testy | 5+7+9 World | E0-05 | in-progress |
-| E1-03 | S2 Generator: makeConfig, generateLayout, validateLayout, fallback, mapa, siatka kolizji | 4 Generator | E1-01 (typy), E1-02 | todo |
-| E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-03 | todo |
+| E1-02 | S3/S4 faza A: czyste katalogi modułów (`museum/architecture`, `rooms`), definicje 3 typów eksponatów (`museum/exhibits/definitions`), `movePlayer` (`museum/physics`) + testy | 5+7+9 World | E0-05 | done (scalone 9d58f6c) |
+| E1-03 | S2 Generator: makeConfig, generateLayout, validateLayout, fallback, mapa, siatka kolizji | 4 Generator | E1-01 (typy), E1-02 | done (scalone db2dd5b) |
+| E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-02 (fixture layoutu; generator podpinany po E1-03) | in-progress (`agent/world/E1-04`) |
 | E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 (onboarding) | done (scalone f98148a) |
 | E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu | 10 Frontend | E1-01, E1-03, E1-04, E1-05 | todo |
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |
+| E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
+| E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | done (scalone 38275a4) |
 
 Bramka zamknięcia etapu 1: DoD z ROADMAP, Orchestrator sam uruchamia `npm ci`, typecheck, lint, test, build, test:e2e i przechodzi slice w przeglądarce.
 
 ## Etap 2 — MVP (§54) · Etap 3 (§55) · Etap 4 (§56) · Etap 5 (§57)
 Rozpisuje Orchestrator po zamknięciu etapu 1. Znane: code-splitting bundla (1,14 MB, ostrzeżenie Vite) — Performance w etapie 2.
+
+Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
+
+| ID | Zadanie | Rola / agent | Zależy od | Status |
+|----|---------|------|-----------|--------|
+| E2-01 | Dane sal MVP: ściana dni, oś życia, klepsydra, zegary (Sala Czasu), scenariusze 1/5/10/20/50 z suwakiem (Sala Przyszłości), kandydaci Scale Room | 8 Statistics | E1-09 | done (scalone f96b082) |
+| E2-02 | HUD zwiedzania, menu Esc (ustawienia, powrót do atrium, edycja odpowiedzi), mapa 2D z teleportem do sal, kontener widoku muzeum, tłumaczenia metod MVP | 10 Frontend | E1-10 | in-progress (`agent/frontend/E2-02`) |
+| E2-03 | Storage & Sharing: Dexie (profile, migawki, usuwanie), plik .museum z limitami, share v0 (projekcja publiczna, fragment URL, limity D-014) | 8+13 Statistics | E1-00 | done (scalone d442db6) |
+| E2-04 | Kontrakt layoutu MVP: spawnYaw, rzeźba atrium z parametrami, notice/titleKey sali, obrys cokołu, `params` eksponatów (unia po typie) dla 17 typów, rejestr typów w ARCHITECTURE §5, konwencja yaw (D-025) | 3 Architect | E1-03 | in-progress (`agent/architect/E2-04`) |
+| E2-05 | Generator MVP: 6 sal (future, scale), rzeźba atrium, params nowych eksponatów, cokoły w kolizjach | 4 Generator | E2-04 | todo |
+| E2-06 | Specyfikacja wizualna sal i 17 instalacji MVP, choreografia Scale Room, kadry marketingowe → `docs/design/installations-mvp.md` | 2 Designer | E1-03 | in-progress (`agent/designer/E2-06`) |
+| R-01 | Niezależne review scalonych modułów: generator/layout, statistics, storage/sharing (bezpieczeństwo), physics → `docs/reviews/R-01.md` | 17 Reviewer | E1-03, E2-03 | in-progress (`agent/reviewer/R-01`) |

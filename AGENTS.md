@@ -25,6 +25,8 @@ Specyfikacja produktu (źródło prawdy): `docs/PRODUCT.md`. Numery § odnoszą 
 - **Darmowe modele OpenCode** (provider `opencode`, np. `opencode/big-pickle`) — tylko do prostych zadań (dokumentacja, tłumaczenia, drobne poprawki), gdy Claude i Cursor są na limicie. Trudne zadania czekają. Nie dodawać ich do automatycznych łańcuchów zapasowych.
 - **Po etapie 1 od razu etap 2 (MVP)** — bez czekania na użytkownika; rano użytkownik ocenia etap 1 i może zgłosić poprawki.
 - **Trudne zadania na modelu zapasowym — tak**, ale wynik musi przejść dokładne review mocnym modelem (claude-opus-5-5 lub gpt-6.2-astra), gdy wróci jego limit. Zapisuj takie zadania w `docs/TASKS.md` z dopiskiem „wymaga re-review”.
+- **Cursor jako główny dostawca:** Cursor Pro ma duże limity i wiele modeli — używaj go śmiało. Nowych agentów twórz domyślnie na Cursorze (claude-opus-5-5 / claude-sonnet-5-5 / gpt-6.2-astra / gemini-4-hydrogen w Cursorze). Claude bezpośrednio tylko dla Orchestratora i jako zapas.
+- **Od 2026-12-04 04:00 dostawca `claude` (subskrypcja Claude Pro) jest WYŁĄCZONY** — ani główny, ani zapasowy, także dla Orchestratora. Modele Claude w Cursorze (provider `cursor`) są dozwolone. Nowi agenci tylko na `cursor`, zapasy tylko z Cursora.
 - **Demo muzeum:** fikcyjna osoba, wyraźnie oznaczona jako przykład; żadnych danych użytkownika.
 - **Priorytet MVP przy braku czasu/limitów:** efekt WOW na komputerze (grafika, Scale Room, sale) przed telefonem; mobile na poziomie podstawowym, ale działający (§59).
 

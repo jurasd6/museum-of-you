@@ -24,4 +24,20 @@
 - E1-02 faza A zweryfikowana (87 testów, build) — czeka na poprawki (id z core, D-018, woda w szklankach); D-020.
 - E1-05 przyjęte (typecheck, lint, 31 testów, build, 3 e2e: desktop, pełny przebieg, mobile 390×844) i scalone (f98148a). Zależności: zustand, lucide-react, @fontsource-variable (OFL), RTL. Do poprawy w E1-06: na landingu teksty deweloperskie w slocie podglądu („Reserved for … in MVP”, podpis „Live preview”) oraz opisy przykładowych eksponatów muszą odpowiadać temu, co silnik faktycznie buduje.
 - E1-01 przyjęte (typecheck, lint, test, build; na main 54 testy) i scalone (3da18d3). calculateStatistics, typicalWeek (168 h z nakładaniem), futureScenario, porównania v0: 8 referencji ze źródłami (NASA, IFAB, World Athletics, World Aquatics, NIST). Klucze metod dla tłumaczeń: `src/statistics/method-keys.md` (Frontend w E1-06). Przyjęte: pasmo 65+ = dolna granica (estimate); flagi nakładania tylko w typicalWeek (rozszerzenie schematu dopiero, gdy będą potrzebne w layoucie).
+- Decyzje użytkownika na noc: D-021 (lokalnie, OpenCode tylko do prostych zadań, etap 2 od razu po etapie 1, „wymaga re-review” dla trudnych zadań na zapasie), D-022 (demo = fikcyjna osoba; WOW na desktopie przed mobile), D-023 (serwery tylko 127.0.0.1, bez admina). Nowi agenci domyślnie na Cursorze; Claude bezpośrednio jako zapas.
+- E1-02 przyjęte po poprawkach (id z core, D-018, woda w szklankach; 120 testów, build) i scalone (9d58f6c).
+- Powołany Agent 4 — Museum Generator (cursor / claude-opus-5-5 medium; pierwsza tura E1-03 jeszcze na claude opus — nie dało się przerwać; zapas: cursor gpt-6.2-astra → claude opus → cursor Auto), id `agent-f3eb03f9-91e3-4c36-a7be-888a948f0cf9` → E1-03.
+- Równolegle (Cursor): World → E1-04 (scena na fixture), Frontend → E1-10, Statistics → E1-09.
+- E1-09 przyjęte (138 testów, build) i scalone (6e21563): roundForDisplay (5113,5 → ≈5114), collectionExtent, scaleStory, 7 nowych referencji (NPS — Statua Wolności, IFAB — bramka, NIST — objętości). Statistics → E2-01 (dane sal MVP, przygotowanie etapu 2).
+- E2-01 przyjęte (155 testów, build) i scalone (f96b082): wallOfDays, lifeTimeline, hourglass (jawne przekroczenia i nakładanie), activityClocks, scaleCandidates, futureScenario 1/5/10/20/50 (zawsze estimate).
+- E1-10 przyjęte (na main 161 testów, build, 3 e2e) i scalone (38275a4): landing bez tekstów deweloperskich (rysunek SVG atrium, 3 przykłady z prawdziwego silnika), ExhibitPanel, TextCatalog, tłumaczenia metod EN/PL.
+- Nowe: Frontend → E2-02 (HUD, menu Esc, mapa), Statistics (+ rola 13, D-024) → E2-03 (zapis lokalny, .museum, link share).
+- E2-03 przyjęte (181 testów, build, e2e) i scalone (d442db6): Dexie (profile, migawki, usuwanie, quota), plik .museum (limit 5 MiB przed parsowaniem), share v0 (projekcja publiczna, URL ≤ 8192, dekompresja ≤ 64 KiB), kody błędów dla UI w `src/storage/API.md`. Zależności: dexie 4.4.7, fake-indexeddb 6.2.8 (dev), Apache-2.0.
+- **E1-03 Generator przyjęty** (na main 206 testów, build, 3 e2e) i scalony (db2dd5b): deterministyczny rzut z atrium-hubem, 600 layoutów testowych (200 seedów × 3 profile) poprawnych w 1. próbie, fallback „krzyż”, walidator (nakładanie, drzwi, BFS po grafie i siatce z promieniem gracza), ~3 ms/generacja. 3 fikcyjne profile w `src/museum/generator/fixtures` (demo: example-full, D-022). Generator zrobiony na claude-opus-5-5 (model główny) — bez potrzeby re-review modelem zapasowym; niezależne review w R-01.
+- Port e2e zależny od worktree (D-027) — usunięta kolizja portów między agentami.
+- Nowe: Architect → E2-04 (kontrakt layoutu MVP), Designer → E2-06 (specyfikacja instalacji MVP), Reviewer (nowy, cursor gpt-6.2-astra, id `agent-48ca66f8-04d8-49fe-91d8-dcbe5338f28b`) → R-01. World kończy E1-04 na prawdziwym generatorze, Frontend E2-02 z tłumaczeniami eksponatów. Generator czeka na E2-04 (→ E2-05).
+- Od 2026-12-04 04:00 dostawca claude wyłączony (D-026) — zapasy agentów przestawione na Cursor.
+
+## Pytania do użytkownika
+- (brak)
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
