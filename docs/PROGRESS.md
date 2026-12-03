@@ -43,6 +43,9 @@
 - E2-02 (HUD, menu, mapa) zgłoszone — Frontend kończy tłumaczenia eksponatów z generatora (niezgodność kluczy `.desc` vs `.description` zgłoszona).
 - R-01 (review) scalone (f7168be): 0 krytycznych, 7 ważnych, 2 drobne; testy reprodukujące jako `it.fails`. Poprawki: F-01 Statistics, F-02 Generator (w E2-05), F-03 World (w E1-04).
 - Nowe: Generator → E2-05 (generator MVP), Mobile (nowy agent 11, cursor gemini, id `agent-5e6c2b72-77e5-4c12-a3bd-9da50ff0a537`) → E2-07.
+- E2-02 przyjęte i scalone (8c0f857): HUD, menu Esc (ustawienia, powrót do atrium, edycja odpowiedzi), mapa SVG z teleportem, tłumaczenia kluczy eksponatów z generatora, testy na prawdziwym generateLayout.
+- F-01 przyjęte i scalone (8c0f857, b073713): W3–W7 (część share), D2 naprawione; reguła tygodnia/klepsydry wspólna dla silnika i schematu instalacji. Na main 253 testy + 2 oczekiwane porażki (W2 → Generator w E2-05, W7 → World w E1-04).
+- Frontend → E2-08 (UI zapisu, listy muzeów, eksportu/importu, udostępniania).
 
 ## Pytania do użytkownika
 - (brak)
