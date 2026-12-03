@@ -30,7 +30,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |
 | E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
-| E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | in-progress (`agent/frontend/E1-10`) |
+| E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | done (scalone 38275a4) |
 
 Bramka zamknięcia etapu 1: DoD z ROADMAP, Orchestrator sam uruchamia `npm ci`, typecheck, lint, test, build, test:e2e i przechodzi slice w przeglądarce.
 
@@ -41,4 +41,6 @@ Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
 
 | ID | Zadanie | Rola / agent | Zależy od | Status |
 |----|---------|------|-----------|--------|
-| E2-01 | Dane sal MVP: ściana dni, oś życia, klepsydra, zegary (Sala Czasu), scenariusze 1/5/10/20/50 z suwakiem (Sala Przyszłości), kandydaci Scale Room | 8 Statistics | E1-09 | in-progress (`agent/statistics/E2-01`) |
+| E2-01 | Dane sal MVP: ściana dni, oś życia, klepsydra, zegary (Sala Czasu), scenariusze 1/5/10/20/50 z suwakiem (Sala Przyszłości), kandydaci Scale Room | 8 Statistics | E1-09 | done (scalone f96b082) |
+| E2-02 | HUD zwiedzania, menu Esc (ustawienia, powrót do atrium, edycja odpowiedzi), mapa 2D z teleportem do sal, kontener widoku muzeum, tłumaczenia metod MVP | 10 Frontend | E1-10 | in-progress (`agent/frontend/E2-02`) |
+| E2-03 | Storage & Sharing: Dexie (profile, migawki, usuwanie), plik .museum z limitami, share v0 (projekcja publiczna, fragment URL, limity D-014) | 8+13 Statistics | E1-00 | in-progress (`agent/storage/E2-03`) |

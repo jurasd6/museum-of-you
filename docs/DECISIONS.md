@@ -71,5 +71,8 @@ Pytania wymagające decyzji użytkownika → `docs/PROGRESS.md`, nagłówek „P
 ## D-023 — Bez okien systemowych w nocy
 Serwery dev/preview/e2e wyłącznie na 127.0.0.1 (Playwright już tak działa: port 4176), nigdy `--host` bez adresu ani 0.0.0.0. Bez instalacji globalnych i poleceń administratora. Coś wymaga zgody systemowej → pominąć, wpisać w PROGRESS „Pytania do użytkownika”. Zasada nr 12 w AGENTS.md.
 
+## D-024 — Rola 13 łączona z 8 na MVP
+Storage & Sharing (src/storage, src/sharing, src/profiles) przejmuje agent Museum Statistics — zna schematy core i kontrakty statystyk (projekcja publiczna share wymaga wiedzy o inputs statystyk). Brak konfliktu plików z innymi agentami.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
