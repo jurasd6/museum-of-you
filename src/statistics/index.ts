@@ -67,7 +67,7 @@ function activityStatistics(activity: string, records: ActivityRecord[], age: Re
 
   const prefix = (i: number) => (single ? undefined : records[i]?.id)
   const ratePerDay = results.reduce((s, r) => s + r.current.perDay, 0)
-  const rateKind = weakest(...results.map(r => r.current.kind))
+  const rateKind = weakest(single ? 'fact' : 'calculated', ...results.map(r => r.current.kind))
   const rateInputs = results.flatMap((r, i) => prefixed(prefix(i), [...r.rate.inputs, ...r.current.inputs]))
   const rateMethod = single && results[0] ? results[0].rate.method : 'stat.method.rate-sum'
   out.push(stat(`${activity}.rate`, ratePerDay, unit, rateKind, rateMethod, source, rateInputs))
@@ -77,14 +77,15 @@ function activityStatistics(activity: string, records: ActivityRecord[], age: Re
   const totalId = measure === 'time' ? `${activity}.hours` : `${activity}.total`
   if (complete && totals.length > 0) {
     const value = totals.reduce((s, t) => s + (t?.value ?? 0), 0)
-    const kind = weakest(...totals.map(t => t?.kind ?? 'estimate'))
+    const kind = weakest(single ? 'fact' : 'calculated', ...totals.map(t => t?.kind ?? 'estimate'))
     const method = single && totals[0] ? totals[0].method : 'stat.method.sum-records'
     const inputs = totals.flatMap((t, i) => prefixed(prefix(i), t?.inputs ?? []))
     out.push(stat(totalId, value, unit, kind, method, source, inputs))
   }
 
   // D-018: czasy zawsze mają .year-hours; nawyki .year-total tylko bez sumy za życie.
-  const yearInputs = [input('rate', ratePerDay, unit), input('days-per-year', DAYS_PER_YEAR, 'day')]
+  const yearInputs = [input('rate', ratePerDay, unit), input('days-per-year', DAYS_PER_YEAR, 'day'),
+    ...(age?.bounds && rateKind === 'estimate' ? age.inputs : [])]
   const yearKind = weakest(rateKind, 'calculated')
   if (measure === 'time') {
     out.push(stat(`${activity}.year-hours`, ratePerDay * DAYS_PER_YEAR, unit, yearKind, 'stat.method.year-hours', source, yearInputs))

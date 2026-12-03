@@ -246,6 +246,18 @@ export const en = {
     'Scenario with an adjusted rate (slider) × years × 365.25 — not a forecast',
   'stat.method.comparison-ratio':
     'Comparison = value ÷ reference value (source shown with the reference)',
+  'stat.method.extent-line': 'Gapless line length = count × model width; m ÷ 1000 → km',
+  'stat.method.extent-stack': 'Stack height without gaps or nesting = count × model height; m ÷ 1000 → km',
+  'stat.method.extent-volume':
+    'Sum of model bounding boxes = count × width × height × depth × 1000 L/m³; not material volume or cup capacity',
+  'stat.method.convert-time': 'Converted time = input duration × conversion factor; conventional year = 365.25 days',
+  'stat.method.groups-of-ten': 'Equivalent groups of ten units = value ÷ 10 (including fractional groups)',
+  'stat.method.wall-of-days':
+    'One row per year of age. Whole cells = difference of floored cumulative day boundaries (365.25 days/year); partialDay is the remaining fraction. These are not calendar dates.',
+  'stat.method.life-timeline':
+    'Rows and markers use half-open age intervals. A dated event maps to assumed age + (event day − reference day) ÷ 365.25. No history is drawn for an unknown start.',
+  'stat.method.hourglass':
+    'Share = activity hours in a typical week ÷ 168. Overlap, uncertainty or excess yields independent shares, not a budget.',
 
   // Statistics input keys (src/statistics/method-keys.md)
   'stat.input.declared': 'Declared value',
@@ -276,6 +288,15 @@ export const en = {
   'stat.input.value': 'Compared value',
   'stat.input.inputs.omitted': 'Omitted inputs',
   'stat.input.ratePrefix': 'Rate: {label}',
+  'stat.input.collection.count': 'Collection units before display rounding',
+  'stat.input.museum-model.width-metres': 'Museum model width (m)',
+  'stat.input.museum-model.height-metres': 'Museum model height (m)',
+  'stat.input.museum-model.depth-metres': 'Museum model depth (m)',
+  'stat.input.conversion.factor': 'Output units per input unit',
+  'stat.input.group.size': 'Display convention: 10 input units per group',
+  'stat.input.unknownStart': 'Record IDs without a known start',
+  'stat.input.rest': 'Time not allocated to supplied activities',
+  'quick.collection-count.label': 'Supplied model count',
 
   // Reference names (src/statistics/method-keys.md)
   'ref.earth-equator': "Earth's equatorial circumference",
@@ -286,6 +307,15 @@ export const en = {
   'ref.day': 'Day (24 h)',
   'ref.year': 'Year (365.25 days)',
   'ref.year-hours': 'Year in hours (8,766 h)',
+  'ref.group-of-ten': 'Display convention: 10 units per group',
+  'ref.input-statistic': 'Input statistic',
+  'ref.liberty-torch': 'Statue of Liberty from ground to torch tip',
+  'ref.liberty-hand': "Length of the Statue of Liberty's hand",
+  'ref.goal-width': 'Inside goal width',
+  'ref.crossbar': 'Height to underside of crossbar',
+  'ref.metre-cube': 'Volume of a cube with 1 m sides',
+  'ref.juice-box': 'Example 200 mL juice box (NIST)',
+  'ref.soda-can': 'Example 355 mL soda can (NIST)',
 
   // Units (plural rules)
   'stat.unit.count.one': 'item',
@@ -337,8 +367,78 @@ export const en = {
   'room.kind.digital': 'Digital Hall',
   'room.kind.future': 'Hall of Future',
   'room.kind.scale': 'The Scale Room',
+  'room.empty':
+    'This room is quiet for now — add a few answers in onboarding when you feel ready to bring your exhibits here.',
 
-  // Exhibit titles & descriptions
+  // Generator exhibit keys: exhibit.<type>.<statId>.title / .description
+  'exhibit.object-wall.coffee.total.title': 'Coffee Cups Wall',
+  'exhibit.object-wall.coffee.total.description':
+    'Your coffee habit turned into physical models scaled to fit the gallery wall.',
+  'exhibit.object-wall.coffee.year-total.title': 'Coffee Cups / Year Wall',
+  'exhibit.object-wall.coffee.year-total.description':
+    'An annual gallery wall showing how many cups of coffee accumulate in a single year.',
+  'exhibit.object-wall.tea.total.title': 'Tea Cups Wall',
+  'exhibit.object-wall.tea.total.description':
+    'Every cup of tea represented on a dedicated gallery wall.',
+  'exhibit.object-wall.tea.year-total.title': 'Tea Cups / Year Wall',
+  'exhibit.object-wall.tea.year-total.description':
+    'One year of tea drinking arranged as physical ceramic instances.',
+  'exhibit.object-wall.water.total.title': 'Water Glasses Wall',
+  'exhibit.object-wall.water.total.description':
+    'Daily glasses of water arranged as physical architectural instances.',
+  'exhibit.object-wall.water.year-total.title': 'Water Glasses / Year Wall',
+  'exhibit.object-wall.water.year-total.description':
+    'A full year of hydration translated into physical glass models.',
+  'exhibit.object-wall.reading-pages.total.title': 'Pages Read Wall',
+  'exhibit.object-wall.reading-pages.total.description':
+    'Accumulated pages read translated into physical gallery volumes.',
+  'exhibit.object-wall.reading-pages.year-total.title': 'Pages Read / Year Wall',
+  'exhibit.object-wall.reading-pages.year-total.description':
+    'One year of reading arranged as physical books along the gallery wall.',
+  'exhibit.object-wall.steps.total.title': 'Steps Taken Wall',
+  'exhibit.object-wall.steps.total.description':
+    'Everyday steps grouped into a legible spatial scale.',
+  'exhibit.object-wall.steps.year-total.title': 'Steps Taken / Year Wall',
+  'exhibit.object-wall.steps.year-total.description':
+    'An annual count of daily steps represented at architectural scale.',
+  'exhibit.life-timeline.life.days.title': 'Life Timeline',
+  'exhibit.life-timeline.life.days.description':
+    'A walkable floor axis proportional to the days lived so far.',
+  'exhibit.monumental-counter.sleep.hours.title': 'Sleep Monument',
+  'exhibit.monumental-counter.sleep.hours.description':
+    'Cumulative sleep hours displayed as a monumental gallery counter.',
+  'exhibit.monumental-counter.sleep.year-hours.title': 'Sleep / Year Monument',
+  'exhibit.monumental-counter.sleep.year-hours.description':
+    'Hours spent sleeping over a single year rendered as a quiet monolith.',
+  'exhibit.monumental-counter.work-study.hours.title': 'Work & Study Monument',
+  'exhibit.monumental-counter.work-study.hours.description':
+    'Hours dedicated to work or study rendered at architectural scale.',
+  'exhibit.monumental-counter.work-study.year-hours.title': 'Work & Study / Year Monument',
+  'exhibit.monumental-counter.work-study.year-hours.description':
+    'One year of work or study hours displayed as a monumental counter.',
+  'exhibit.monumental-counter.work-study.workday-hours.title': 'Workday Monument',
+  'exhibit.monumental-counter.work-study.workday-hours.description':
+    'Declared hours of a typical workday displayed as an architectural reference.',
+  'exhibit.monumental-counter.screen.hours.title': 'Screen Time Monument',
+  'exhibit.monumental-counter.screen.hours.description':
+    'Hours spent looking at screens brought into physical space.',
+  'exhibit.monumental-counter.screen.year-hours.title': 'Screen Time / Year Monument',
+  'exhibit.monumental-counter.screen.year-hours.description':
+    'One year of screen hours represented as a vertical monolith.',
+  'exhibit.monumental-counter.music.hours.title': 'Music Listening Monument',
+  'exhibit.monumental-counter.music.hours.description':
+    'Hours spent listening to music measured as an architectural monolith.',
+  'exhibit.monumental-counter.music.year-hours.title': 'Music Listening / Year Monument',
+  'exhibit.monumental-counter.music.year-hours.description':
+    'A year of listening to music translated into monumental gallery scale.',
+  'exhibit.monumental-counter.movement.hours.title': 'Physical Movement Monument',
+  'exhibit.monumental-counter.movement.hours.description':
+    'Time spent in sport and movement set upright in the gallery.',
+  'exhibit.monumental-counter.movement.year-hours.title': 'Physical Movement / Year Monument',
+  'exhibit.monumental-counter.movement.year-hours.description':
+    'Annual hours dedicated to movement and sport rendered as a monument.',
+
+  // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Coffee Cups Wall',
   'exhibit.object-wall.coffee.desc':
     'Your coffee habit turned into physical models scaled to fit the gallery wall.',
@@ -392,6 +492,41 @@ export const en = {
   'catalog.back': 'Back',
   'catalog.emptyRoom': 'No exhibits in this room for the current answers.',
   'catalog.exhibitCount': '{count} exhibits',
+
+  // HUD (docs/design/hud.md §1)
+  'hud.inspectPrompt': '[E] Inspect · {title}',
+  'hud.inspectDefault': '[E] Inspect',
+  'hud.controlsHelp': 'WASD Move · Shift Run · E Inspect · M Map · F Photo · Esc Menu',
+  'hud.mapButton': 'Map',
+  'hud.menuButton': 'Menu',
+
+  // Esc Menu & Settings (docs/design/hud.md §4)
+  'menu.title': 'Museum Menu',
+  'menu.close': 'Close menu',
+  'menu.resume': 'Resume exploring',
+  'menu.returnAtrium': 'Return to Atrium',
+  'menu.openMap': '2D Map',
+  'menu.openCatalog': 'Text Catalog (Accessibility)',
+  'menu.editAnswers': 'Edit Museum Data',
+  'menu.exitHome': 'Exit to Home',
+  'menu.settingsTitle': 'Settings',
+  'settings.sensitivity': 'Mouse / touch sensitivity',
+  'settings.quality': 'Graphics quality',
+  'settings.quality.low': 'Low',
+  'settings.quality.medium': 'Medium',
+  'settings.quality.high': 'High',
+  'settings.reducedMotion': 'Reduced motion',
+  'settings.reducedMotionDesc': 'Minimize transitions and exhibit motion',
+  'settings.language': 'Language',
+
+  // 2D Map (docs/design/hud.md §5)
+  'map.title': 'Museum Map',
+  'map.hint': 'Click any room on the floorplan or list to teleport there.',
+  'map.close': 'Close map',
+  'map.roomsListTitle': 'Rooms',
+  'map.travelAction': 'Teleport to {room}',
+  'map.playerMarker': 'You are here',
+  'map.empty': 'Room layout is not available yet.',
 } as const
 
 export type TranslationKey = keyof typeof en

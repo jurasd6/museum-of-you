@@ -37,6 +37,12 @@
 - Port e2e zależny od worktree (D-027) — usunięta kolizja portów między agentami.
 - Nowe: Architect → E2-04 (kontrakt layoutu MVP), Designer → E2-06 (specyfikacja instalacji MVP), Reviewer (nowy, cursor gpt-6.2-astra, id `agent-48ca66f8-04d8-49fe-91d8-dcbe5338f28b`) → R-01. World kończy E1-04 na prawdziwym generatorze, Frontend E2-02 z tłumaczeniami eksponatów. Generator czeka na E2-04 (→ E2-05).
 - Od 2026-12-04 04:00 dostawca claude wyłączony (D-026) — zapasy agentów przestawione na Cursor.
+- E2-04 przyjęte (224 testy, build, e2e) i scalone (1816773): kontrakt MVP — 17 typów eksponatów z `params`, rzeźba atrium, spawnYaw, notice/titleKey sal, obrys cokołu.
+- E2-06 scalone (bd53dd4): `docs/design/installations-mvp.md` — sale i 17 instalacji, choreografia Scale Room (9,5 s, 9:16/16:9), budżety wydajności.
+- E1-04 (scena) zgłoszone: MuseumScene z layoutu, widoki 3 eksponatów, tabliczki, sterowanie desktop, harness — World kończy przełączenie na prawdziwy generator + W7; zrzuty w `docs/handoff/E1-04/` na gałęzi. Uwaga jakości: rzeźba atrium i tabliczki do dopracowania w MVP; 677k trójkątów w Sali Nawyków (high) do optymalizacji.
+- E2-02 (HUD, menu, mapa) zgłoszone — Frontend kończy tłumaczenia eksponatów z generatora (niezgodność kluczy `.desc` vs `.description` zgłoszona).
+- R-01 (review) scalone (f7168be): 0 krytycznych, 7 ważnych, 2 drobne; testy reprodukujące jako `it.fails`. Poprawki: F-01 Statistics, F-02 Generator (w E2-05), F-03 World (w E1-04).
+- Nowe: Generator → E2-05 (generator MVP), Mobile (nowy agent 11, cursor gemini, id `agent-5e6c2b72-77e5-4c12-a3bd-9da50ff0a537`) → E2-07.
 
 ## Pytania do użytkownika
 - (brak)

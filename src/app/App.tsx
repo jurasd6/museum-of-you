@@ -1,4 +1,5 @@
 import { useAppStore } from './store'
+import { useSettingsStore } from './settingsStore'
 import { LandingPage } from '../components/LandingPage'
 import { BuildingScreen } from '../components/BuildingScreen'
 import { MuseumView } from '../components/MuseumView'
@@ -24,7 +25,10 @@ export function App() {
   const answers = useAppStore(state => state.answers)
   const patchAnswers = useAppStore(state => state.patchAnswers)
   const clearStepAnswers = useAppStore(state => state.clearStepAnswers)
+  const finalizeOnboarding = useAppStore(state => state.finalizeOnboarding)
+  const beginEditAnswers = useAppStore(state => state.beginEditAnswers)
   const resetOnboarding = useAppStore(state => state.resetOnboarding)
+  const settings = useSettingsStore()
   const { t } = useTranslation()
 
   if (view === 'landing') {
@@ -43,9 +47,10 @@ export function App() {
     const subtitleKey = STEP_SUBTITLE_KEYS[step - 1] ?? 'onboarding.step1.subtitle'
     const canProceed = validateStep(step, answers, museumName)
 
-    const finishOrAdvance = (nextAnswers = answers) => {
+    const finishOrAdvance = () => {
       if (step >= TOTAL_QUICK_STEPS) {
-        QuickAnswersSchema.parse(nextAnswers)
+        QuickAnswersSchema.parse(useAppStore.getState().answers)
+        finalizeOnboarding()
         setView('building')
         return
       }
@@ -55,21 +60,11 @@ export function App() {
     const handleSkip = () => {
       if (step === 1) setMuseumName('')
       clearStepAnswers(STEP_ANSWER_KEYS[step] ?? [])
-      finishOrAdvance(
-        Object.fromEntries(
-          Object.entries(answers).filter(([key]) => !(STEP_ANSWER_KEYS[step] ?? []).includes(key as keyof typeof answers)),
-        ),
-      )
+      finishOrAdvance()
     }
 
     const handleNext = () => {
       if (!canProceed) return
-      if (step === TOTAL_QUICK_STEPS && answers.style === undefined) {
-        const withStyle = { ...answers, style: 'modern-gallery' as const }
-        patchAnswers({ style: 'modern-gallery' })
-        finishOrAdvance(withStyle)
-        return
-      }
       finishOrAdvance()
     }
 
@@ -106,10 +101,7 @@ export function App() {
     return (
       <BuildingScreen
         onEnterMuseum={() => setView('museum')}
-        onEditAnswers={() => {
-          setStep(1)
-          setView('onboarding')
-        }}
+        onEditAnswers={beginEditAnswers}
       />
     )
   }
@@ -119,10 +111,12 @@ export function App() {
   return (
     <MuseumView
       {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
-      onEditAnswers={() => {
-        setStep(1)
-        setView('onboarding')
+      settings={{
+        mouseSensitivity: settings.mouseSensitivity,
+        graphicsQuality: settings.graphicsQuality,
+        reducedMotion: settings.reducedMotion,
       }}
+      onEditAnswers={beginEditAnswers}
       onExitHome={() => setView('landing')}
     />
   )
