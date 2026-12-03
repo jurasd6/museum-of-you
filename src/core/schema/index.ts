@@ -1,5 +1,6 @@
 export * from './profile'
 export * from './statistics'
 export * from './museum'
+export * from './installations'
 export * from './packages'
 export * from './migrations'
