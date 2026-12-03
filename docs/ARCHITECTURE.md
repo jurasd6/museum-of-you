@@ -87,6 +87,42 @@ SchemaVersion opisuje kształt danych, generatorVersion zachowanie algorytmu, fo
 
 ## 5. Exhibit Engine i skala
 
+### Kontrakt MVP (E2-04)
+
+`makeConfig(stats, seed, rooms)` przyjmuje również wszystkie sześć rodzajów sal: `atrium, time, habits, digital, future, scale`. Nie wymaga zmiany sygnatury. Jednak same statystyki nie odtwarzają przerw, nieznanych początków, relacji nakładania ani zainteresowań. W sesji prywatnej aplikacja może złożyć `{ ...makeConfig(...), mvp }`: `mvp` zawiera wyłącznie gotowe projekcje `days`, `timeline`, `week`, `hourglass` i parametry `sculpture` (każde pole opcjonalne). Wylicza je warstwa statystyk/kompozycji przed `generateLayout(config)`. Generator MVP rozmieszcza instalacje z tych danych; renderer nie dostaje profilu. Generator slice’a nadal tworzy dotychczasowe trzy typy. Zmiana jego wyniku dla tego samego wejścia wymaga nowej `generatorVersion`.
+
+`schemaVersion: 1` bez migracji: wszystkie dodatki do istniejących encji są opcjonalne i nie mają wartości domyślnych przy parsowaniu. Dexie i prywatny plik migawki zachowują zapisany layout. Publiczny `SharePackage` v0 ma jawną listę pól: nie przyjmuje `mvp`, identyfikatorów rekordów osi życia ani akcentów zainteresowań z tej projekcji. W udostępnianej konfiguracji niedostępne instalacje pomijamy; brak danych nie jest zerem.
+
+**Geometria.** `Exhibit.yaw` to `rotation.y` w radianach (D-025): przód modelu +Z po obrocie ma kierunek XZ `(sin yaw, cos yaw)`. `spawnYaw` to obrót **kamery** `rotation.y` w radianach: jej przód lokalny to −Z, więc 0 patrzy na północ, π/2 na zachód. W starym layoucie kamera patrzy ze `spawn` na środek atrium. `layout.sculpture.position` jest środkiem podstawy na podłodze; `footprint` to światowy obrys XZ wraz z postumentem. `height` (2,2–4,8 m) i `elements` (1–64) kodują zakres lat, `timeShares` to względne szerokości kategorii (0–1, nie bilans doby), `accents` to ≤5 kluczy Quick, `twist` – kąt skrętu w radianach. Bez danych: neutralna kompozycja, brak udziałów, nie domyślne godziny. Rzeźba ma jedno miejsce w layoucie; nie dodajemy jej drugi raz jako eksponatu w tej samej pozycji.
+
+`exhibit.space.pedestalFootprint` to **osobny** prostokąt cokołu w świecie; nie jest strefą dojścia `clearance`. Generator wpisuje obrys cokołu oraz rzeźby do `collision.solids` i rasteryzacji, następnie sprawdza przejście. Renderer i kontroler nie dopisują kolizji do zamrożonej mapy. Przy braku nowych pól pozostaje rzeźba i siatka ze slice’a. `room.titleKey` zastępuje zwykły tytuł rodzaju sali; `room.notice` to opcjonalny klucz komunikatu (np. `room.notice.empty`), nie tekst ani informacja o zerowej wartości.
+
+**Rejestr MVP.** `Exhibit.statistic` pozostaje rzeczywistą statystyką tabliczki. Opcjonalne `params` to [zamknięta unia Zod](../src/core/schema/installations.ts): `params.type === exhibit.type`; bez `params` nadal można odczytać stare i nieznane klucze `type`. Bez odpowiedniej statystyki nie tworzymy fikcyjnej tabliczki; pustą salę opisuje `notice`, a rzeźba może istnieć samodzielnie. Poniżej wejścia do rejestru definicji/widoków, nie lista już gotowych rendererów.
+
+| `type` | Sala | Dane potrzebne do instalacji |
+|---|---|---|
+| `object-wall` | habits | Suma sztuk/stron/kroków, geometria, `scale`, liczba kolumn. |
+| `object-stack` | habits | Suma, `scale`, układ linii/stosu/objętości. |
+| `monumental-counter` | time, digital, atrium | Statystyka z jednostką; opcjonalne objaśnienia `scaleStory`. |
+| `atrium-sculpture` | atrium | `layout.sculpture` (parametry jak wyżej); samodzielna instalacja nie wymaga statystyki. |
+| `life-timeline` | time | `life.days` i `lifeTimeline(profile)` → roczne segmenty z zakresami aktywności, `unknownStart`. |
+| `wall-of-days` | time | `wallOfDays(profile, stats)` → statystyka dni, wiersze z numerem pierwszej komórki i liczbą dni, ułamek ostatniego dnia. |
+| `week-168` | time | `typicalWeek` → aktywności, pominięcia, relacje, suma deklaracji i przekroczenie. Reszta tylko dla bilansu addytywnego. |
+| `hourglass` | time | `hourglass` → pasma godzin i udziałów, relacje, pominięcia, przekroczenie; reszta tylko przy spójnym bilansie. |
+| `activity-clocks` | time | `activityClocks` → uporządkowane zegary z dzienną stawką i statystyką źródłową. |
+| `screen-wall` | digital | `screen.hours` lub jawnie oznaczona stawka ekranu, liczba paneli. |
+| `hours-corridor` | digital | Godziny ekranu/muzyki z okresem, liczba odcinków korytarza. |
+| `cinema-screen` | digital | Rozdziały ekranu jako uporządkowane statystyki z metodą i jednostką. |
+| `spatial-chart` | habits, digital | Kolumny – statystyki w jednym porównywalnym wymiarze, bez sumowania nakładających się czasów. |
+| `future-scenario` | future | `futureScenario(stats, activity, years)` → statystyka scenariusza; `params` przechowuje stawkę, horyzont 1/5/10/20/50 lat i granice/krok suwaka. Zmiana stawki uruchamia tę samą funkcję w kontrolerze sesji; widok tylko prezentuje wynik. |
+| `scale-room` | scale | `scaleCandidates(stats)` → kandydaci: aktywność, okres, statystyka, sugerowana geometria i `scaleStory`. Wybór kandydata należy do sesji. |
+| `physical-comparison` | scale, habits | `scaleStory(stat, modelSize)` → rozciągłość i porównanie z udokumentowanym odniesieniem. Samo grupowanie „po 10” nie uzasadnia porównania fizycznego. |
+| `method-kiosk` | każda | Statystyka z metodą, wejściami i źródłem; klucz aktywności do edycji lokalnej, brak edycji w widoku publicznym. |
+
+`params` przechowuje tylko pola projekcji (np. nie kopiujemy całego profilu ani `age.inputs` do segmentów). Maksima: 130 wierszy lat, 64 odcinki aktywności na wiersz, 256 aktywności/zegarów, 32 kandydatów/kolumny wykresu, 4 wyniki porównania na opowieść. Limity to budżet instalacji, nie ograniczenie danych źródłowych: przy nadmiarze pomijamy daną instalację z komunikatem lub wybieramy jawnie opisany podzbiór, nie obcinamy deklarowanego bilansu. Wszystkie tablice i klucze nowych parametrów mają granice; szczegóły w schemacie.
+
+### Mechanika wspólna
+
 `ExhibitDefinition.select(statistics)` wybiera pasujące statystyki. `measure(statistic)` ustala rozmiar, odstęp, typ montażu i reprezentację przed przydzieleniem modułu. Generator umieszcza instalację, zapisuje roomId, position, yaw (radiany) i obrys XZ w świecie. Oba rejestry są indeksowane stabilnym type. Czysty rejestr odpowiada za dobór instalacji, rejestr widoków mapuje typ na komponent `View({ exhibit })`. Nowy typ dodaje definicję i widok, a test zgodności rejestrów sprawdza parę. Nieznany typ z importu pozostaje dostępny w katalogu tekstowym.
 
 Exhibit z §29 niesie ID/typ, klucze tytułu/opisu oraz statistic z wartością, jednostką, źródłem i metodą. Confidence odpowiada rodzajowi statystyki w kolejności fact→declared, calculated→derived, estimate→estimated. Dalej zapisujemy identyfikator generatora geometrii, rozmiar XYZ, wymagane miejsce i prześwit, sposób interakcji, animację i prywatność. Nowa sala i nowy eksponat otrzymują prywatność private. Z jednego obiektu czytają tabliczka, panel i tekstowa lista.
