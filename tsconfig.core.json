@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {"lib": ["ES2022"], "types": []},
-  "include": ["src/core", "src/statistics", "src/museum/generator", "src/museum/layout", "src/museum/physics"],
+  "include": ["src/core", "src/statistics", "src/museum/generator", "src/museum/layout", "src/museum/physics", "src/museum/architecture", "src/museum/rooms", "src/museum/exhibits/definitions"],
   "exclude": ["**/*.test.ts"]
 }
