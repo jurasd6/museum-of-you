@@ -19,6 +19,12 @@ Specyfikacja produktu (źródło prawdy): `docs/PRODUCT.md`. Numery § odnoszą 
 
 **ZAKAZ (decyzja użytkownika):** nie używać modeli dodatkowo płatnych (np. Claude Fable, Claude Mythos) — także przy eskalacji, zmianie modelu czy tworzeniu agentów. Najmocniejsze dozwolone: `claude-opus-5-5`, `gpt-6.2-astra` (mocniejszy niż Sol — wg użytkownika).
 
+## Decyzje użytkownika (2026-12-03, na noc i dalej)
+- **Nic zdalnie:** żadnego zdalnego repo GitHub, żadnej publikacji ani deployu. Wszystko tylko lokalnie.
+- **Darmowe modele OpenCode** (provider `opencode`, np. `opencode/big-pickle`) — tylko do prostych zadań (dokumentacja, tłumaczenia, drobne poprawki), gdy Claude i Cursor są na limicie. Trudne zadania czekają. Nie dodawać ich do automatycznych łańcuchów zapasowych.
+- **Po etapie 1 od razu etap 2 (MVP)** — bez czekania na użytkownika; rano użytkownik ocenia etap 1 i może zgłosić poprawki.
+- **Trudne zadania na modelu zapasowym — tak**, ale wynik musi przejść dokładne review mocnym modelem (claude-opus-5-5 lub gpt-6.2-astra), gdy wróci jego limit. Zapisuj takie zadania w `docs/TASKS.md` z dopiskiem „wymaga re-review”.
+
 ## Zespół i modele (zweryfikowane w OpenBot 2026-12-03)
 
 Dostępni dostawcy: Claude (Pro), Codex (ChatGPT Plus), Antigravity (Gemini — tylko `gemini-4-hydrogen`), Cursor (Pro, model Auto = `default[]`). Copilot niedziałający.

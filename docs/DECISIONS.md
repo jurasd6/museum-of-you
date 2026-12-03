@@ -57,5 +57,12 @@ Limity ChatGPT (codex) i Gemini (antigravity) wyczerpane. Pracujemy na Claude i 
 ## D-020 — Ustalenia E1-02 (moduły, eksponaty, kolizje)
 Gniazdo modułu = 4 m siatki, portal 3,2 × 3,2 m wyśrodkowany na gnieździe (`portalBounds`). Progi skali ściany przedmiotów domyślnie wg art direction (≤16 single; ≤2000 1:1; ≤20 000 po 10; ≤200 000 po 1000; dalej po 10 000…, maks. ~2000 modeli); grupa 100 tylko jako jawny parametr. `geometry` dla osi życia i licznika = id typu, ustawia Generator. Narożniki przeszkód kwadratowe (AABB + promień 0,45 m); zablokowany start → movePlayer zwraca `from`, kontroler resetuje do spawnu. Obrysy modułów prostokątne w slice. Woda liczona w szklankach (count), 1 model = 1 szklanka.
 
+## D-021 — Tryb nocny, praca autonomiczna (2026-12-03, decyzja użytkownika)
+1. Nic zdalnie: bez repo GitHub, publikacji i deployu — wszystko lokalnie.
+2. Gdy Claude i Cursor są na limicie: darmowe modele OpenCode (np. `opencode/big-pickle`) tylko do prostych zadań (docs, tłumaczenia, drobne poprawki); trudne zadania czekają. OpenCode nie trafia do automatycznych zapasów.
+3. Po zamknięciu etapu 1 od razu rozpisać i rozpocząć etap 2 (MVP), bez czekania na użytkownika; użytkownik oceni etap 1 rano.
+4. Trudne zadania (generator, scena 3D) mogą iść na modelu zapasowym, ale w TASKS.md dostają oznaczenie „wymaga re-review” i dokładne review mocnym modelem (claude-opus-5-5 lub gpt-6.2-astra) po powrocie limitu.
+Pytania wymagające decyzji użytkownika → `docs/PROGRESS.md`, nagłówek „Pytania do użytkownika”; reszta pracy idzie dalej.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
