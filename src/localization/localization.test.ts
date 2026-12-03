@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { quickAnswersToProfile, QUICK_MUSEUM_NAME, QUICK_QUESTIONS } from '../core/quick'
-import { ProfileInputSchema } from '../core/schema'
-import { calculateStatistics, compareStatistic, futureScenario } from '../statistics'
+import { ProfileInputSchema, RoomSchema } from '../core/schema'
+import { SLICE_DERIVED_STATISTIC_IDS, SLICE_STATISTIC_IDS } from '../core/statistic-ids'
+import {
+  COUNTER_LAST_RESORT_IDS,
+  COUNTER_STATISTIC_IDS,
+  COUNTER_YEAR_STATISTIC_IDS,
+  OBJECT_WALL_STATISTIC_IDS,
+  OBJECT_WALL_YEAR_STATISTIC_IDS,
+  TIMELINE_STATISTIC_IDS,
+  exhibitDefinitions,
+} from '../museum/exhibits/definitions'
+import { SLICE_ROOMS, generateLayout, makeConfig, seedFromProfile } from '../museum/generator'
+import { exampleProfiles } from '../museum/generator/fixtures/profiles'
+import { calculateStatistics, collectionExtent, compareStatistic, futureScenario, hourglass, lifeTimeline, scaleCandidates, scaleStory, wallOfDays } from '../statistics'
 import {
   dictionaries,
   formatDate,
@@ -167,8 +179,55 @@ describe('localization', () => {
     const futureAdjusted = futureScenario(quickStats, 'coffee', 10, 3)
     const lifeComp = compareStatistic(quickStats.values.find(s => s.id === 'life.days')!)
     const sleepComp = compareStatistic(quickStats.values.find(s => s.id === 'sleep.hours')!)
-    for (const extra of [futureDefault, futureAdjusted, lifeComp, sleepComp]) {
+    const coffeeStat = quickStats.values.find(s => s.id === 'coffee.total')!
+    const stepsStat = quickStats.values.find(s => s.id === 'steps.total')!
+    const modelSize = { width: 0.08, height: 0.09, depth: 0.08 }
+    const extentLine = collectionExtent(coffeeStat, modelSize, 'line')
+    const extentStack = collectionExtent(coffeeStat, modelSize, 'stack')
+    const extentVolume = collectionExtent(100, modelSize, 'volume')
+    const scaleStories = [
+      ...scaleStory(coffeeStat, modelSize),
+      ...scaleStory(stepsStat),
+      ...scaleStory(quickStats.values.find(s => s.id === 'sleep.hours')!),
+      ...scaleCandidates(quickStats).flatMap(c => c.scaleStory),
+    ]
+    for (const extra of [
+      futureDefault,
+      futureAdjusted,
+      lifeComp,
+      sleepComp,
+      extentLine,
+      extentStack,
+      extentVolume,
+      ...scaleStories,
+    ]) {
       if (extra) allStats.push(extra)
+    }
+
+    // E2-01 MVP room method keys (wall-of-days, life-timeline, hourglass) + reference names
+    for (const methodKey of [
+      wallOfDays(quickProfile, quickStats)?.method,
+      lifeTimeline(quickProfile)?.method,
+      hourglass(quickProfile, quickStats).method,
+    ]) {
+      expect(methodKey).toBeDefined()
+      expect(dictionaries.en).toHaveProperty(methodKey!)
+      expect(dictionaries.pl).toHaveProperty(methodKey!)
+    }
+
+    for (const refKey of [
+      'ref.group-of-ten',
+      'ref.input-statistic',
+      'ref.liberty-torch',
+      'ref.liberty-hand',
+      'ref.goal-width',
+      'ref.crossbar',
+      'ref.metre-cube',
+      'ref.juice-box',
+      'ref.soda-can',
+    ]) {
+      expect(dictionaries.en).toHaveProperty(refKey)
+      expect(dictionaries.pl).toHaveProperty(refKey)
     }
 
     expect(allStats.length).toBeGreaterThan(25)
@@ -190,5 +249,60 @@ describe('localization', () => {
   it('interpolates parameters in translate', () => {
     expect(translate('en', 'onboarding.stepCounter', { current: 3, total: 9 })).toBe('Step 3 of 9')
     expect(translate('pl', 'onboarding.stepCounter', { current: 3, total: 9 })).toBe('Krok 3 z 9')
+  })
+
+  it('translates every room kind, room.empty, and every exhibit key produced by generateLayout across all 3 fixtures', () => {
+    // 1. All room kinds and room.empty
+    for (const kind of RoomSchema.shape.kind.options) {
+      expect(dictionaries.en).toHaveProperty(`room.kind.${kind}`)
+      expect(dictionaries.pl).toHaveProperty(`room.kind.${kind}`)
+    }
+    expect(dictionaries.en).toHaveProperty('room.empty')
+    expect(dictionaries.pl).toHaveProperty('room.empty')
+
+    // 2. All exhibitDefinitions x SLICE_STATISTIC_IDS / SLICE_DERIVED_STATISTIC_IDS combinations
+    const sliceIdSet = new Set<string>([...SLICE_STATISTIC_IDS, ...SLICE_DERIVED_STATISTIC_IDS])
+    const boundByType: Record<string, readonly string[]> = {
+      'object-wall': [...OBJECT_WALL_STATISTIC_IDS, ...OBJECT_WALL_YEAR_STATISTIC_IDS],
+      'life-timeline': [...TIMELINE_STATISTIC_IDS],
+      'monumental-counter': [
+        ...COUNTER_STATISTIC_IDS,
+        ...COUNTER_YEAR_STATISTIC_IDS,
+        ...COUNTER_LAST_RESORT_IDS,
+      ],
+    }
+
+    for (const def of exhibitDefinitions) {
+      const statIds = boundByType[def.type] ?? []
+      expect(statIds.length).toBeGreaterThan(0)
+      for (const statId of statIds) {
+        expect(sliceIdSet.has(statId)).toBe(true)
+        const titleKey = `exhibit.${def.type}.${statId}.title`
+        const descKey = `exhibit.${def.type}.${statId}.description`
+        expect(dictionaries.en, `missing en ${titleKey}`).toHaveProperty(titleKey)
+        expect(dictionaries.pl, `missing pl ${titleKey}`).toHaveProperty(titleKey)
+        expect(dictionaries.en, `missing en ${descKey}`).toHaveProperty(descKey)
+        expect(dictionaries.pl, `missing pl ${descKey}`).toHaveProperty(descKey)
+      }
+    }
+
+    // 3. Real generateLayout runs across all 3 fixtures in src/museum/generator/fixtures
+    expect(exampleProfiles).toHaveLength(3)
+    for (const fixture of exampleProfiles) {
+      const stats = calculateStatistics(fixture.profile)
+      const config = makeConfig(stats, seedFromProfile(fixture.profile), [...SLICE_ROOMS])
+      const layout = generateLayout(config)
+
+      for (const room of layout.rooms) {
+        expect(dictionaries.en).toHaveProperty(`room.kind.${room.kind}`)
+        expect(dictionaries.pl).toHaveProperty(`room.kind.${room.kind}`)
+      }
+      for (const exhibit of layout.exhibits) {
+        expect(dictionaries.en, `en ${exhibit.title}`).toHaveProperty(exhibit.title)
+        expect(dictionaries.pl, `pl ${exhibit.title}`).toHaveProperty(exhibit.title)
+        expect(dictionaries.en, `en ${exhibit.description}`).toHaveProperty(exhibit.description)
+        expect(dictionaries.pl, `pl ${exhibit.description}`).toHaveProperty(exhibit.description)
+      }
+    }
   })
 })

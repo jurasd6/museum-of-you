@@ -109,7 +109,7 @@ export function TextCatalog({
 
                 {roomExhibits.length === 0 ? (
                   <p className="py-3 text-sm text-[var(--color-text-muted)]">
-                    {t('catalog.emptyRoom')}
+                    {t('room.empty')}
                   </p>
                 ) : (
                   <ul className="divide-y divide-[var(--color-border-subtle)] border-b border-[var(--color-border-subtle)]">
