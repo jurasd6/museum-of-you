@@ -37,7 +37,7 @@ it.fails('R-01: geometria widoczna i przeszkody fizyczne muszą się zgadzać', 
   expect(validateLayout(layout).length).toBeGreaterThan(0)
 })
 
-it.fails('R-01: poprawna statystyka objętości nie staje się liczbą szklanek 1:1', () => {
+it('R-01: poprawna statystyka objętości nie staje się liczbą szklanek 1:1', () => {
   const p = quickAnswersToProfile({ water: { value: 2, fromAge: 18 }, age: 25 }, '2026-03-01')
   p.activities[0]!.frequency.unit = 'litre'
   const layout = generateLayout(makeConfig(calculateStatistics(p), 2, [...SLICE_ROOMS]))

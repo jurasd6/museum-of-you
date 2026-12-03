@@ -1,5 +1,5 @@
 import type { LifeStatistics, Statistic } from '../core/schema'
-import { objectKindFor, objectKinds } from '../museum/exhibits/definitions/object-wall'
+import { objectKindFor, objectWallAccepts } from '../museum/exhibits/definitions/object-wall'
 import { monumentalCounterDefinition } from '../museum/exhibits/definitions/monumental-counter'
 import { scaleStory } from './scale'
 
@@ -25,10 +25,9 @@ export function scaleCandidates(stats: LifeStatistics): ScaleCandidate[] {
     const period = suffix.startsWith('year-') ? 'typical-year' : 'activity-total'
     const old = best.get(activity)
     if (old && (old.period !== period ? old.period === 'activity-total' : old.statistic.id <= statistic.id)) continue
-    const registered = Object.hasOwn(objectKinds, `${activity}.total`)
-    const objectUnit = statistic.unit === 'count' || statistic.unit === 'step' || statistic.unit === 'page'
+    const objectWall = objectWallAccepts(statistic) // ID + jednostka, tak samo jak wybór eksponatu
     best.set(activity, { activity, statistic, period, scaleStory: scaleStory(statistic),
-      suggestedType: registered && objectUnit ? objectKindFor(statistic.id).geometry : monumentalCounterDefinition.type })
+      suggestedType: objectWall ? objectKindFor(statistic.id).geometry : monumentalCounterDefinition.type })
   }
   return [...best.values()].sort((a, b) => b.statistic.value - a.statistic.value ||
     (a.activity < b.activity ? -1 : a.activity > b.activity ? 1 : 0))
