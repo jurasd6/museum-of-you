@@ -24,6 +24,8 @@ Specyfikacja produktu (źródło prawdy): `docs/PRODUCT.md`. Numery § odnoszą 
 - **Darmowe modele OpenCode** (provider `opencode`, np. `opencode/big-pickle`) — tylko do prostych zadań (dokumentacja, tłumaczenia, drobne poprawki), gdy Claude i Cursor są na limicie. Trudne zadania czekają. Nie dodawać ich do automatycznych łańcuchów zapasowych.
 - **Po etapie 1 od razu etap 2 (MVP)** — bez czekania na użytkownika; rano użytkownik ocenia etap 1 i może zgłosić poprawki.
 - **Trudne zadania na modelu zapasowym — tak**, ale wynik musi przejść dokładne review mocnym modelem (claude-opus-5-5 lub gpt-6.2-astra), gdy wróci jego limit. Zapisuj takie zadania w `docs/TASKS.md` z dopiskiem „wymaga re-review”.
+- **Demo muzeum:** fikcyjna osoba, wyraźnie oznaczona jako przykład; żadnych danych użytkownika.
+- **Priorytet MVP przy braku czasu/limitów:** efekt WOW na komputerze (grafika, Scale Room, sale) przed telefonem; mobile na poziomie podstawowym, ale działający (§59).
 
 ## Zespół i modele (zweryfikowane w OpenBot 2026-12-03)
 

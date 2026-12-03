@@ -64,5 +64,9 @@ Gniazdo modułu = 4 m siatki, portal 3,2 × 3,2 m wyśrodkowany na gnieździe (`
 4. Trudne zadania (generator, scena 3D) mogą iść na modelu zapasowym, ale w TASKS.md dostają oznaczenie „wymaga re-review” i dokładne review mocnym modelem (claude-opus-5-5 lub gpt-6.2-astra) po powrocie limitu.
 Pytania wymagające decyzji użytkownika → `docs/PROGRESS.md`, nagłówek „Pytania do użytkownika”; reszta pracy idzie dalej.
 
+## D-022 — Demo i priorytet MVP (2026-12-03, decyzja użytkownika)
+5. Demo muzeum („Explore a Demo Museum”): fikcyjna osoba, wyraźnie oznaczona jako przykład, bez danych użytkownika.
+6. Przy braku czasu/limitów priorytet ma efekt WOW na komputerze (grafika Modern Gallery, The Scale Room, sale) przed telefonem. Mobile — poziom podstawowy wg §59, dopracowanie później.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
