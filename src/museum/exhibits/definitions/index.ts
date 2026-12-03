@@ -3,7 +3,7 @@ import { lifeTimelineDefinition } from './life-timeline'
 import { monumentalCounterDefinition } from './monumental-counter'
 import { objectWallDefinition } from './object-wall'
 
-export { OBJECT_WALL_STATISTIC_IDS, OBJECT_WALL_YEAR_STATISTIC_IDS, TIMELINE_STATISTIC_IDS, COUNTER_STATISTIC_IDS, COUNTER_YEAR_STATISTIC_IDS } from './statistic-ids'
+export { OBJECT_WALL_STATISTIC_IDS, OBJECT_WALL_YEAR_STATISTIC_IDS, TIMELINE_STATISTIC_IDS, COUNTER_STATISTIC_IDS, COUNTER_YEAR_STATISTIC_IDS, COUNTER_LAST_RESORT_IDS } from './statistic-ids'
 export { selectPreferred } from './select'
 export { objectWallScale, defaultUnitsPerModel, representedCount, SINGLE_MAX, ONE_TO_ONE_MAX, GROUPS_OF_10_MAX, BLOCKS_OF_1000_MAX } from './scale'
 export type { ExhibitScale } from './scale'
