@@ -5,6 +5,20 @@ import type { Locale, PluralForms } from './types'
 
 export type { Locale, PluralForms, TranslationKey, Dictionary }
 export { formatDate, formatNumber, formatPlural, interpolate, resolveLocale }
+export {
+  formatStatisticHeadline,
+  formatStatisticInputValue,
+  formatStatisticMethod,
+  formatStatisticSource,
+  formatUnitLabel,
+  formatValueWithUnit,
+  resolveMaybeTranslation,
+  resolveStatisticInputLabel,
+  resolveStatisticMethodLabel,
+  roundStatisticValue,
+  type FormattedInputItem,
+  type FormattedStatisticMethod,
+} from './statistics'
 
 export const dictionaries: Record<Locale, Dictionary> = { en, pl }
 
