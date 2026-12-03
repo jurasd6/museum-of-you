@@ -4,6 +4,8 @@ Stan E0-03/E0-05. W repo działają schematy v1, migracja profilu, hashowanie od
 
 ## 1. Moduły i własność plików
 
+Każdy agent pracuje we własnym worktree zadania pod `..\museum-of-you-wt\<task-id>`, na gałęzi `agent/<rola>/<task-id>`. Tam edytuje pliki, instaluje zależności, uruchamia testy i tworzy commity. Główny katalog repozytorium pozostaje na `main` do integracji po review.
+
 Aplikacja składa przebieg zwiedzania. Rdzeń zależy od Zod i standardowej biblioteki ECMAScript. Statystyki i generator działają w Node bez Reacta, Three, DOM, sieci, zegara systemowego i globalnej losowości. Generator może importować czyste katalogi modułów i eksponatów. Renderer odtwarza świat wyłącznie z serializowalnego MuseumLayout. HUD i katalog czytają tabliczki z tego samego layoutu. Obliczenia życiowe wykonuje statistics. Kamera, aktywne klawisze, czułość i jakość są stanem sesji.
 
 | Katalog względem src/, o ile nie podano inaczej | Właściciel | Odpowiedzialność |

@@ -2,6 +2,17 @@
 
 Lokalny szkielet aplikacji generującej muzeum w przeglądarce. Po uruchomieniu widać proceduralny sześcian na scenie R3F. Kontrakty danych i plan pierwszego zwiedzalnego muzeum opisuje [architektura](docs/ARCHITECTURE.md).
 
+## Praca równoległa
+
+Każdy agent zakłada własny worktree w `..\museum-of-you-wt\<task-id>`. Główny katalog pozostaje na `main`. Poniższe polecenia uruchom z głównego katalogu repo po podmianie roli i identyfikatora zadania.
+
+```powershell
+git worktree add -b "agent/<rola>/<task-id>" "../museum-of-you-wt/<task-id>" main
+Set-Location "../museum-of-you-wt/<task-id>"
+```
+
+Instalację, edycje, testy i commity wykonuj w katalogu zadania.
+
 ## Uruchomienie
 
 Node.js 24.x, npm 11.x. Sprawdzono na Windows z Node 24.14.0 i npm 11.9.0. Instalacja pobiera pakiety, a test przeglądarkowy wymaga lokalnej binarki Chromium dostarczanej przez Playwright. Scena korzysta z WebGL 2.
