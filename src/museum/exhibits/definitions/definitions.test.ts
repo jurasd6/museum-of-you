@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Statistic } from '../../../core/schema'
 import { getModuleTemplate, WALL_THICKNESS, MIN_PASSAGE } from '../../architecture'
 import {
-  BLOCKS_OF_1000_MAX, COUNTER_STATISTIC_IDS, GROUPS_OF_10_MAX, OBJECT_WALL_STATISTIC_IDS, ONE_TO_ONE_MAX, TIMELINE_STATISTIC_IDS,
+  BLOCKS_OF_1000_MAX, COUNTER_STATISTIC_IDS, COUNTER_YEAR_STATISTIC_IDS, GROUPS_OF_10_MAX, OBJECT_WALL_STATISTIC_IDS, OBJECT_WALL_YEAR_STATISTIC_IDS, ONE_TO_ONE_MAX, TIMELINE_STATISTIC_IDS,
   exhibitDefinitions, exhibitFitsRoom, getExhibitDefinition, objectKinds, objectWallScale,
 } from './index'
 
@@ -73,8 +73,18 @@ describe('definicje eksponatów', () => {
     expect(timeline!.select(all).map(s => s.id)).toEqual(['life.days'])
     expect(counter!.select(all).map(s => s.id)).toEqual(['sleep.hours', 'screen.hours', 'movement.hours'])
     expect(wall!.select(stats())).toEqual([])
-    const claimed = [...OBJECT_WALL_STATISTIC_IDS, ...TIMELINE_STATISTIC_IDS, ...COUNTER_STATISTIC_IDS]
+    const claimed = [...OBJECT_WALL_STATISTIC_IDS, ...OBJECT_WALL_YEAR_STATISTIC_IDS, ...TIMELINE_STATISTIC_IDS, ...COUNTER_STATISTIC_IDS, ...COUNTER_YEAR_STATISTIC_IDS]
     expect(new Set(claimed).size).toBe(claimed.length)
+  })
+
+  it('D-018: zapasowe `.year-total` / `.year-hours` wybierane tylko przy braku głównego id', () => {
+    const [wall, , counter] = exhibitDefinitions
+    const onlyYear = stats(stat('coffee.year-total', 700), stat('tea.total', 40), stat('tea.year-total', 99), stat('screen.year-hours', 1500), stat('work-study.hours', 9000), stat('work-study.year-hours', 1800), stat('sleep.hours', 70000))
+    expect(wall!.select(onlyYear).map(s => s.id)).toEqual(['coffee.year-total', 'tea.total'])
+    expect(counter!.select(onlyYear).map(s => s.id)).toEqual(['sleep.hours', 'work-study.hours', 'screen.year-hours'])
+    expect(wall!.measure(stat('coffee.year-total', 700)).scale).toMatchObject({ mode: 'instances', fullModels: 700 })
+    expect(objectKinds['coffee.total']).toBeDefined()
+    expect(wall!.measure(stat('water.year-total', 100)).scale).toMatchObject({ fullModels: 400 })
   })
 
   it('object-wall: skala w measure zgodna z liczbą, wiązanie wody (litr = 4 szklanki)', () => {
@@ -93,8 +103,9 @@ describe('definicje eksponatów', () => {
   const values = [0, 1, 12, 500, 2000, 2001, 5114, 10037, 20001, 250000, 1e6, 3e8]
   it.each(values)('measure mieści się w standardowej galerii z przejściem ≥ 2,2 m (wartość %s)', value => {
     const sample = stats(...[...OBJECT_WALL_STATISTIC_IDS, ...TIMELINE_STATISTIC_IDS, ...COUNTER_STATISTIC_IDS].map(id => stat(id, value)))
+    const yearly = stats(...[...OBJECT_WALL_YEAR_STATISTIC_IDS, ...COUNTER_YEAR_STATISTIC_IDS].map(id => stat(id, value)))
     for (const def of exhibitDefinitions) {
-      for (const s of def.select(sample)) {
+      for (const s of [...def.select(sample), ...def.select(yearly)]) {
         const m = def.measure(s)
         expect(m.size.every(v => v > 0 && Number.isFinite(v))).toBe(true)
         expect(m.clearance).toBeGreaterThanOrEqual(MIN_PASSAGE)

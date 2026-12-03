@@ -1,7 +1,8 @@
 import type { ExhibitDefinition } from '../../../core/contracts'
 import type { Statistic } from '../../../core/schema'
 import { objectWallScale, representedCount } from './scale'
-import { OBJECT_WALL_STATISTIC_IDS } from './statistic-ids'
+import { selectPreferred } from './select'
+import { OBJECT_WALL_PREFERRED } from './statistic-ids'
 
 export interface ObjectKind {
   /** Identyfikator proceduralnej geometrii (`Exhibit.geometry`). */
@@ -22,7 +23,7 @@ export const objectKinds: Readonly<Record<string, ObjectKind>> = {
 const fallbackKind: ObjectKind = { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1 }
 
 export function objectKindFor(statisticId: string): ObjectKind {
-  return objectKinds[statisticId] ?? fallbackKind
+  return objectKinds[statisticId.replace(/\.year-total$/, '.total')] ?? fallbackKind
 }
 
 /** Liczba modeli do pokazania dla statystyki (wartość × modeli na jednostkę, zaokrąglona). */
@@ -40,7 +41,7 @@ const round2 = (v: number) => Math.round(v * 100) / 100
 
 export const objectWallDefinition: ExhibitDefinition = {
   type: 'object-wall',
-  select: statistics => OBJECT_WALL_STATISTIC_IDS.flatMap(id => statistics.values.filter(s => s.id === id)),
+  select: statistics => selectPreferred(statistics, OBJECT_WALL_PREFERRED),
   measure: statistic => {
     const kind = objectKindFor(statistic.id)
     const [pw, ph] = kind.pitch
