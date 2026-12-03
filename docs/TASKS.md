@@ -21,7 +21,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | ID | Zadanie | Rola / agent | Zależy od | Status |
 |----|---------|------|-----------|--------|
 | E1-00 | Kontrakt Quick: rozszerzenie ProfileInput (zainteresowania, podróże, nakładanie aktywności), katalog pytań Quick (`src/core/quick.ts`) + czysta funkcja odpowiedzi → ProfileInput, testy | 3 Architect | E0-05 | done (scalone 8524f08) |
-| E1-01 | S1 Life Statistics Engine (`src/statistics/`) + biblioteka porównań v0 ze źródłami | 8 Statistics | E1-00 | in-progress |
+| E1-01 | S1 Life Statistics Engine (`src/statistics/`) + biblioteka porównań v0 ze źródłami | 8 Statistics | E1-00 | done (scalone 3da18d3) |
 | E1-02 | S3/S4 faza A: czyste katalogi modułów (`museum/architecture`, `rooms`), definicje 3 typów eksponatów (`museum/exhibits/definitions`), `movePlayer` (`museum/physics`) + testy | 5+7+9 World | E0-05 | in-progress |
 | E1-03 | S2 Generator: makeConfig, generateLayout, validateLayout, fallback, mapa, siatka kolizji | 4 Generator | E1-01 (typy), E1-02 | todo |
 | E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-03 | todo |
