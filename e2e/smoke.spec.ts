@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-test('landing switches language EN/PL and opens onboarding on desktop', async ({ page }) => {
+test('landing shows real example stats without developer placeholder texts and switches EN/PL', async ({
+  page,
+}) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -13,10 +15,21 @@ test('landing switches language EN/PL and opens onboarding on desktop', async ({
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Explore a Demo Museum' })).toBeDisabled()
 
+  // No developer strings visible on landing
+  await expect(page.getByText('3D Museum Preview Slot')).toHaveCount(0)
+  await expect(page.getByText(/Reserved for/i)).toHaveCount(0)
+  await expect(page.getByText(/Live preview/i)).toHaveCount(0)
+  await expect(page.getByText(/12-meter/i)).toHaveCount(0)
+
+  // Real statistics-backed example exhibits
+  await expect(page.getByRole('heading', { name: '≈ 5,114 Coffee Cups' })).toBeVisible()
+  await expect(page.getByText(/511 grouped models \(1 model = 10 items\)/)).toBeVisible()
+
   await page.getByRole('button', { name: 'PL', exact: true }).first().click()
   await expect(
     page.getByRole('heading', { name: 'A gdyby całe Twoje życie było muzeum?' }),
   ).toBeVisible()
+  await expect(page.getByText(/511 modeli \(1 model = 10 sztuk\)/)).toBeVisible()
 
   await page.getByRole('button', { name: 'EN', exact: true }).first().click()
   await expect(
@@ -83,6 +96,7 @@ test('mobile viewport (390x844) renders landing and onboarding cleanly', async (
   await expect(
     page.getByRole('heading', { name: 'What if your entire life was a museum?' }),
   ).toBeVisible()
+  await expect(page.getByText('3D Museum Preview Slot')).toHaveCount(0)
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,

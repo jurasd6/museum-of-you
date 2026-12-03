@@ -1,0 +1,215 @@
+import { ArrowLeft, Box } from 'lucide-react'
+import type { Exhibit, MuseumLayout } from '../core/schema'
+import {
+  formatStatisticHeadline,
+  formatStatisticMethod,
+  formatStatisticSource,
+  formatUnitLabel,
+  resolveMaybeTranslation,
+} from '../localization'
+import { useTranslation } from '../localization/useTranslation'
+import { BrandMark } from './BrandMark'
+import { LanguageSwitch } from './LanguageSwitch'
+
+interface TextCatalogProps {
+  layout: MuseumLayout
+  museumTitle?: string
+  onEditExhibit?: (exhibit: Exhibit) => void
+  onBack?: () => void
+  onOpen3D?: () => void
+  webGlAvailable?: boolean
+}
+
+const KIND_BADGE_CLASS = {
+  fact: 'bg-[var(--color-status-fact-bg)] text-[var(--color-status-fact-fg)]',
+  calculated: 'bg-[var(--color-status-calculated-bg)] text-[var(--color-status-calculated-fg)]',
+  estimate: 'bg-[var(--color-status-estimate-bg)] text-[var(--color-status-estimate-fg)]',
+} as const
+
+export function TextCatalog({
+  layout,
+  museumTitle,
+  onEditExhibit,
+  onBack,
+  onOpen3D,
+  webGlAvailable = false,
+}: TextCatalogProps) {
+  const { locale, t, num } = useTranslation()
+  const displayTitle = museumTitle?.trim() || t('app.untitledMuseum')
+
+  return (
+    <div className="min-h-dvh bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">
+      <header className="border-b border-[var(--color-border-subtle)]">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-6 lg:px-12">
+          <div className="flex items-center gap-3">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-primary)]"
+              >
+                <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('catalog.back')}</span>
+              </button>
+            )}
+            <div className="flex items-center gap-2">
+              <BrandMark className="h-5 w-5 text-[var(--color-text-primary)]" />
+              <span className="font-display text-lg font-medium tracking-[-0.01em]">
+                {displayTitle}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {webGlAvailable && onOpen3D && (
+              <button
+                type="button"
+                onClick={onOpen3D}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] bg-[var(--color-accent-primary)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent-primary-text)] hover:opacity-90"
+              >
+                <Box size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('catalog.open3d')}</span>
+              </button>
+            )}
+            <LanguageSwitch />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1200px] space-y-10 px-6 py-10 lg:px-12">
+        <div className="space-y-2 border-b border-[var(--color-border-subtle)] pb-6">
+          <h1 className="font-display text-3xl font-normal tracking-[-0.015em] text-[var(--color-text-primary)]">
+            {t('catalog.title')}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-[var(--color-text-secondary)] sm:text-base">
+            {t('catalog.subtitle')}
+          </p>
+        </div>
+
+        <div className="space-y-10">
+          {layout.rooms.map(room => {
+            const roomExhibits = layout.exhibits.filter(exhibit => exhibit.roomId === room.id)
+            return (
+              <section
+                key={room.id}
+                aria-labelledby={`room-heading-${room.id}`}
+                className="space-y-4"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-subtle)] pb-2">
+                  <h2
+                    id={`room-heading-${room.id}`}
+                    className="font-display text-2xl font-medium tracking-[-0.01em] text-[var(--color-text-primary)]"
+                  >
+                    {t(`room.kind.${room.kind}`)}
+                  </h2>
+                  <span className="font-mono-data text-xs text-[var(--color-text-muted)]">
+                    {t('catalog.exhibitCount', { count: num(roomExhibits.length) })}
+                  </span>
+                </div>
+
+                {roomExhibits.length === 0 ? (
+                  <p className="py-3 text-sm text-[var(--color-text-muted)]">
+                    {t('catalog.emptyRoom')}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[var(--color-border-subtle)] border-b border-[var(--color-border-subtle)]">
+                    {roomExhibits.map(exhibit => {
+                      const title = resolveMaybeTranslation(exhibit.title, locale)
+                      const description = resolveMaybeTranslation(exhibit.description, locale)
+                      const headline = formatStatisticHeadline(exhibit.statistic, locale)
+                      const unitLabel = formatUnitLabel(
+                        headline.rounded,
+                        exhibit.statistic.unit,
+                        locale,
+                      )
+                      const method = formatStatisticMethod(exhibit.statistic, locale)
+                      const source = formatStatisticSource(exhibit.statistic.source, locale)
+                      const showScaleLegend = Boolean(
+                        exhibit.scale && exhibit.scale.unitsPerModel > 1,
+                      )
+
+                      return (
+                        <li key={exhibit.id} className="py-6">
+                          <article className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                            <div className="space-y-2 lg:col-span-5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span
+                                  className={`rounded-[var(--radius-xs)] px-2 py-0.5 text-xs font-medium ${KIND_BADGE_CLASS[exhibit.statistic.kind]}`}
+                                >
+                                  {t(`stat.kind.${exhibit.statistic.kind}`)}
+                                </span>
+                              </div>
+                              <h3 className="font-display text-xl font-medium tracking-[-0.01em] text-[var(--color-text-primary)]">
+                                {title}
+                              </h3>
+                              <div className="flex flex-wrap items-baseline gap-2">
+                                <span className="font-mono-data text-3xl font-medium tracking-[-0.02em] text-[var(--color-text-primary)]">
+                                  {headline.formatted}
+                                </span>
+                                <span className="text-sm text-[var(--color-text-secondary)]">
+                                  {unitLabel}
+                                </span>
+                              </div>
+                              <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                                {description}
+                              </p>
+                              {showScaleLegend && exhibit.scale && (
+                                <p className="font-mono-data text-xs text-[var(--color-text-primary)]">
+                                  {t('panel.scaleRule', {
+                                    units: `${num(exhibit.scale.unitsPerModel)} ${formatUnitLabel(exhibit.scale.unitsPerModel, exhibit.statistic.unit, locale)}`,
+                                  })}{' '}
+                                  ·{' '}
+                                  {exhibit.scale.remainder > 0
+                                    ? t('panel.scaleBreakdown', {
+                                        models: num(exhibit.scale.fullModels),
+                                        remainder: num(exhibit.scale.remainder),
+                                      })
+                                    : t('panel.scaleExact', {
+                                        models: num(exhibit.scale.fullModels),
+                                      })}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="space-y-3 lg:col-span-5">
+                              <div className="space-y-1">
+                                <h4 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
+                                  {t('panel.methodTitle')}
+                                </h4>
+                                <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                                  {method.description}
+                                </p>
+                                <p className="font-mono-data rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)]">
+                                  {method.formula}
+                                </p>
+                              </div>
+                              <p className="text-xs text-[var(--color-text-muted)]">
+                                {t('panel.sourceTitle')}: {source}
+                              </p>
+                            </div>
+
+                            <div className="flex items-start lg:col-span-2 lg:justify-end">
+                              {onEditExhibit && (
+                                <button
+                                  type="button"
+                                  onClick={() => onEditExhibit(exhibit)}
+                                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-4 py-2 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]"
+                                >
+                                  {t('panel.editData')}
+                                </button>
+                              )}
+                            </div>
+                          </article>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            )
+          })}
+        </div>
+      </main>
+    </div>
+  )
+}
