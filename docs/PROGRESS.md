@@ -18,5 +18,7 @@
 - E1-00 → Architect (kontrakt Quick + identyfikatory statystyk).
 - Powołany Agent 5+7+9 — Museum World (claude / claude-sonnet-5-5, high; zapas: codex gpt-6.2-sol → gemini → cursor Auto), id `agent-94ec6d76-e6b4-4cf5-a52c-00737b48d95c` → E1-02 (katalogi modułów, definicje eksponatów, fizyka).
 - Powołany Agent 10 — Museum Frontend (antigravity / gemini-4-hydrogen, medium; zapas: cursor Auto → codex gpt-6.2-sol → claude sonnet), id `agent-b983ab37-22d8-4467-a048-55d707efebf7` → E1-05 (landing, i18n, powłoka; onboarding po E1-00).
-- Następni: po E1-00 Statistics (8, Codex Astra) → E1-01; po E1-02 Generator (4, Claude Opus) → E1-03.
+- E1-00 przyjęte (weryfikacja: typecheck, lint, test 22/22) i scalone (8524f08). Decyzja D-018 (sumy bez znanego początku).
+- Powołany Agent 8 — Museum Statistics (codex / gpt-6.2-astra, medium; zapas: claude opus → gemini → cursor Auto), id `agent-246c80f8-f3ba-4c41-9b3e-6823cd0a8aa5` → E1-01.
+- Następny: po E1-02 Generator (4, Claude Opus) → E1-03.
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.

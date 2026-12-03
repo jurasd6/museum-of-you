@@ -51,5 +51,11 @@ Wspólny kontrakt ról 3/4/7/8 (stała w `src/core`, dodaje Architekt w E1-00). 
 ## D-018 — Sumy bez znanego początku aktywności
 Quick nie pyta o początek pracy/nauki, ekranu, muzyki i ruchu. Dla nich nie liczymy sumy za życie — statystyka `<activity>.year-hours` (godziny w roku przy obecnym tempie, kind `calculated`, 365,25 dnia). `<activity>.hours` tylko gdy początek jest znany. Wyjątek: `sleep.hours` jako `estimate` od urodzenia do asOf przy obecnej długości snu, z ujawnionym założeniem. Nawyki z polem „od wieku” (kawa, herbata, woda, strony, kroki): suma od podanego wieku; bez wieku startu — tylko `.rate` i `.year-total`. Eksponaty licznika wybierają `.hours`, a w razie braku `.year-hours`.
 
+## D-019 — Zmiana dostawców: koniec limitów codex i antigravity (2026-12-03, decyzja użytkownika)
+Limity ChatGPT (codex) i Gemini (antigravity) wyczerpane. Pracujemy na Claude i Cursorze (te same modele przez Cursor Pro). Przestawieni: Architect, Statistics → cursor gpt-6.2-astra; Frontend, Designer, Researcher → cursor gemini-4-hydrogen; Orchestrator, World → claude (zapasy w Cursorze). Nowi agenci tylko na `claude` lub `cursor`; id modeli i łańcuchy zapasowe w AGENTS.md („Modele zapasowe”). Modele Fable dostępne w Cursorze — ZAKAZANE (jak Fable/Mythos w Claude). Plan obsady: Generator (4) claude-opus-5-5; QA (16) i Reviewer (17) cursor gpt-6.2-astra. Limit Cursora też jest wspólny — nie uruchamiać wielu agentów Cursora naraz bez potrzeby.
+
+## D-020 — Ustalenia E1-02 (moduły, eksponaty, kolizje)
+Gniazdo modułu = 4 m siatki, portal 3,2 × 3,2 m wyśrodkowany na gnieździe (`portalBounds`). Progi skali ściany przedmiotów domyślnie wg art direction (≤16 single; ≤2000 1:1; ≤20 000 po 10; ≤200 000 po 1000; dalej po 10 000…, maks. ~2000 modeli); grupa 100 tylko jako jawny parametr. `geometry` dla osi życia i licznika = id typu, ustawia Generator. Narożniki przeszkód kwadratowe (AABB + promień 0,45 m); zablokowany start → movePlayer zwraca `from`, kontroler resetuje do spawnu. Obrysy modułów prostokątne w slice. Woda liczona w szklankach (count), 1 model = 1 szklanka.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
