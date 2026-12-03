@@ -68,5 +68,8 @@ Pytania wymagające decyzji użytkownika → `docs/PROGRESS.md`, nagłówek „P
 5. Demo muzeum („Explore a Demo Museum”): fikcyjna osoba, wyraźnie oznaczona jako przykład, bez danych użytkownika.
 6. Przy braku czasu/limitów priorytet ma efekt WOW na komputerze (grafika Modern Gallery, The Scale Room, sale) przed telefonem. Mobile — poziom podstawowy wg §59, dopracowanie później.
 
+## D-023 — Bez okien systemowych w nocy
+Serwery dev/preview/e2e wyłącznie na 127.0.0.1 (Playwright już tak działa: port 4176), nigdy `--host` bez adresu ani 0.0.0.0. Bez instalacji globalnych i poleceń administratora. Coś wymaga zgody systemowej → pominąć, wpisać w PROGRESS „Pytania do użytkownika”. Zasada nr 12 w AGENTS.md.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.

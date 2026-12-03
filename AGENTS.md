@@ -16,6 +16,7 @@ Specyfikacja produktu (źródło prawdy): `docs/PRODUCT.md`. Numery § odnoszą 
 9. Dwie nieudane próby → eskalacja do Orchestratora z historią prób i wynikami testów.
 10. Raport po zadaniu: zmiany, gałąź/commit, wyniki testów, znane ograniczenia, nierozwiązane problemy.
 11. Oszczędzaj limity — subskrypcje użytkownika mogą wkrótce wygasnąć (§50). Najtańszy model, który zrobi zadanie dobrze.
+12. Serwery dev/preview/e2e tylko na `127.0.0.1` (np. `npm run dev -- --host 127.0.0.1`), nigdy `--host` bez adresu ani `0.0.0.0`. Zero instalacji globalnych i poleceń wymagających administratora. Jeśli coś wymaga zgody systemowej (Zapora, UAC) — pomiń i zgłoś Orchestratorowi.
 
 **ZAKAZ (decyzja użytkownika):** nie używać modeli dodatkowo płatnych (np. Claude Fable, Claude Mythos) — także przy eskalacji, zmianie modelu czy tworzeniu agentów. Najmocniejsze dozwolone: `claude-opus-5-5`, `gpt-6.2-astra` (mocniejszy niż Sol — wg użytkownika).
 
