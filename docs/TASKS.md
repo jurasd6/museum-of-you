@@ -25,7 +25,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-02 | S3/S4 faza A: czyste katalogi modułów (`museum/architecture`, `rooms`), definicje 3 typów eksponatów (`museum/exhibits/definitions`), `movePlayer` (`museum/physics`) + testy | 5+7+9 World | E0-05 | in-progress |
 | E1-03 | S2 Generator: makeConfig, generateLayout, validateLayout, fallback, mapa, siatka kolizji | 4 Generator | E1-01 (typy), E1-02 | todo |
 | E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-03 | todo |
-| E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 (onboarding) | in-progress |
+| E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 (onboarding) | done (scalone f98148a) |
 | E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu | 10 Frontend | E1-01, E1-03, E1-04, E1-05 | todo |
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |

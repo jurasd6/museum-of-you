@@ -21,4 +21,6 @@
 - E1-00 przyjęte (weryfikacja: typecheck, lint, test 22/22) i scalone (8524f08). Decyzja D-018 (sumy bez znanego początku).
 - Powołany Agent 8 — Museum Statistics (codex / gpt-6.2-astra, medium; zapas: claude opus → gemini → cursor Auto), id `agent-246c80f8-f3ba-4c41-9b3e-6823cd0a8aa5` → E1-01.
 - Następny: po E1-02 Generator (4, Claude Opus) → E1-03.
+- E1-02 faza A zweryfikowana (87 testów, build) — czeka na poprawki (id z core, D-018, woda w szklankach); D-020.
+- E1-05 przyjęte (typecheck, lint, 31 testów, build, 3 e2e: desktop, pełny przebieg, mobile 390×844) i scalone (f98148a). Zależności: zustand, lucide-react, @fontsource-variable (OFL), RTL. Do poprawy w E1-06: na landingu teksty deweloperskie w slocie podglądu („Reserved for … in MVP”, podpis „Live preview”) oraz opisy przykładowych eksponatów muszą odpowiadać temu, co silnik faktycznie buduje.
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
