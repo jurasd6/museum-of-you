@@ -34,6 +34,8 @@ Katalogi powstają z pierwszą implementacją. `tsconfig.core.json` używa samej
 Sygnatury etapu 1 mają odpowiedniki w [core/contracts.ts](../src/core/contracts.ts).
 
 ```ts
+type QuickToProfile = (answers: QuickAnswers, asOf: string) => ProfileInput
+type ProfileToQuick = (profile: ProfileInput) => QuickAnswers
 type CalculateStatistics = (input: ProfileInput) => LifeStatistics
 type MakeConfig = (statistics: LifeStatistics, seed: number, rooms: Room['kind'][]) => MuseumConfig
 type GenerateLayout = (config: MuseumConfig) => MuseumLayout
@@ -41,10 +43,16 @@ type ValidateLayout = (layout: MuseumLayout) => readonly string[] // [] = popraw
 type MuseumSceneProps = { layout: MuseumLayout }
 ```
 
-1. Onboarding utrwala dzień odniesienia `asOf` (ISO YYYY-MM-DD). Wiek to liczba, zakres albo brak pola. Quick mapuje sen, ekran, naukę/pracę, kawę/herbatę, muzykę i aktywność na rekordy. Stabilne klucze pytań, np. `coffee`, są wspólne dla EN/PL. Pominięcie daje brak rekordu. Zero jest prawidłową deklaracją.
+1. Onboarding utrwala dzień odniesienia `asOf` (ISO YYYY-MM-DD). Formularz korzysta z [katalogu i konwersji Quick](../src/core/quick.ts). `QUICK_QUESTIONS` określa numer kroku, klucze i18n, zakresy, jednostki, kroki suwaka i podpowiedzi. Formularz zaczyna od `{}` i zapisuje pole po potwierdzeniu przez użytkownika. Pominięcie usuwa je z odpowiedzi. Zero i wyraźne „nie” pozostają deklaracjami. `quickAnswersToProfile` tworzy rekordy wyłącznie dla podanych ilości. `profileToQuickAnswers` przywraca edytowalne odpowiedzi Quick i zgłasza błąd dla nienadających się do takiej edycji rekordów Detailed.
 2. Każdy wynik ma `value, unit, kind, method, source, inputs`. Metoda wskazuje lokalny opis wzoru, źródło identyfikuje deklarację lub udokumentowaną referencję, a inputs zawiera nazwane wartości liczbowe lub daty. Deklaracja ma rodzaj fact, dokładna konwersja calculated, założenia dotyczące czasu lub częstości propagują estimate. Obliczamy dni kalendarzowe i okresy [start, end). Przerwa ma pierwszeństwo przed mnożnikiem intensywności. Przy znanej stawce i nieznanym początku można pokazać stawkę bez sumy za życie.
 3. Przykład §9 daje 2 × (25 − 18) × 365,25 = 5113,5 filiżanki. Silnik zachowuje wartość obliczenia jako estimate. Tabliczka zaokrągla do ≈ 5114. Przedział wieku wymaga ujawnienia użytego założenia. Muzyka i praca mogą zachodzić na siebie. Bez informacji o części wspólnej przedstawiamy osobne czasy.
 4. App wylicza pierwszy seed z odpowiedzi i zachowuje go do edycji. MakeConfig otrzymuje dopuszczone sale i komplet statystyk przeznaczonych dla tego muzeum. Generator rozdziela je między instalacje. Layout zamraża egzemplarz statystyki przy eksponacie, zatem zwiedzanie, mapa i katalog działają niezależnie od prywatnego profilu.
+
+**Przykład dla Frontend i Statistics.** Odpowiedź `{ coffee: { value: 2, fromAge: 18 }, age: 25 }` daje rekord o `id = activity = 'coffee'`, `frequency = { value: 2, unit: 'count', per: 'day' }` oraz `axis = 'age', period.start = 18`. Pominięty wiek początku pozostaje nieznany. Woda jest liczona w szklankach, kawa i herbata w porcjach, czytanie w stronach, kroki w krokach. Ruch deklaruje się w godzinach na tydzień. W pracy/nauce `frequency.value` oznacza godziny dnia roboczego, a opcjonalne `frequency.daysPerWeek` liczbę takich dni. Przy braku liczby dni można opisać typowy dzień pracy. Przeliczenie na średnią kalendarzową wymaga jawnego założenia albo pominięcia wyniku.
+
+**Nakładanie czasu.** `screen.duringWorkStudy` i `music.inBackground` trafiają odpowiednio do `overlaps.screenDuringWorkStudy` i `overlaps.musicInBackground`. Wartość true zgłasza współwystępowanie o nieznanym czasie trwania, false wyklucza tylko wskazaną relację, a brak pola oznacza brak deklaracji. Bez długości wszystkich części wspólnych Statistics pokazuje osobne czasy na wykresie tygodnia, bez dodawania ich do wspólnego bilansu 168 h.
+
+**Identyfikatory D-017.** [SLICE_STATISTIC_IDS i SliceStatisticId](../src/core/statistic-ids.ts) łączą wyniki Statistics z eksponatami i generatorem. Każda `.rate` oznacza stawkę dzienną po uzasadnionej normalizacji. Brak danych pomija statystykę.
 
 ## 3. Encje i migracje
 
@@ -52,7 +60,7 @@ type MuseumSceneProps = { layout: MuseumLayout }
 
 | Encja v1 | Dane i odpowiedzialność |
 |---|---|
-| ProfileInput, UserProfile | Odpowiedzi Quick i data odniesienia. Profil lokalny otacza je ID, opcjonalnym pseudonimem, okresami, nawykami i archiwum. |
+| ProfileInput, UserProfile | Odpowiedzi Quick i data odniesienia. Opcjonalne pola obejmują wiek, do pięciu unikalnych zainteresowań, kategorię podróży, potwierdzony styl i deklaracje nakładania. UserProfile dodaje ID, opcjonalny pseudonim, okresy, nawyki i archiwum. |
 | ActivityRecord | Wielkość i jednostka na dzień/tydzień/miesiąc/rok. Jedna oś na rekord, wiek w latach albo daty ISO. Opcjonalny start/koniec, przedziały przerw i mnożników intensywności. |
 | LifePeriod, Habit | Nazwany okres kalendarzowy oraz nawyk odsyłający do konkretnej aktywności. |
 | Memory, Achievement | ID, tytuł i opcjonalna data. Wspomnienie może wskazać lokalny zasób zdjęcia. Minimum dla etapu 4. |
@@ -61,7 +69,9 @@ type MuseumSceneProps = { layout: MuseumLayout }
 | MuseumLayout | Spawn, sale, moduły, segmenty ścian, drzwi, instalacje, światła, mapa XZ, kolizje i flaga fallback. |
 | Room, Exhibit | Sala ma rodzaj, obrys, punkt wejścia i prywatność. Eksponat zawiera tabliczkę, pozycję i parametry instalacji opisane w rozdziale 5. |
 | SharePackage | Ściśle określona projekcja publiczna konfiguracji z formatVersion 0 i generatorVersion. |
-| MuseumSnapshot | Nazwa, prywatny profil, konfiguracja i opcjonalny zapis rzutu. Podstawa prywatnego pliku .museum. |
+| MuseumSnapshot | Nazwa muzeum (krok 1, do 48 znaków) pozostaje w sesji formularza, potem w `MuseumSnapshot.name`, poza ProfileInput i seedem. Migawka obejmuje też prywatny profil, konfigurację i opcjonalny rzut. |
+
+Quick zachowuje przedział wieku jako `{ min, max }`, pasmo 65+ jako `{ min: 65 }`, a rok urodzenia jako `{ birthYear }`. Schemat akceptuje też dokładny zadeklarowany wiek jako liczbę (§9). Rok urodzenia daje dwa możliwe wieki w dniu odniesienia; pasmo otwarte ma tylko dolną granicę. Każde przybliżenie dokumentuje założenie w metodzie. Katalog udostępnia stałe opcje do kontrolek i klucze tłumaczeń. Niezatwierdzony styl pozostawia wybór Modern Gallery konfiguracji muzeum. Opcjonalne rozszerzenia wchodzą do v1 i zachowują odczyt wcześniejszych profili. Kolejność zaznaczenia tego samego zestawu zainteresowań zachowujemy w edytorze, a przy wyliczaniu seeda sortujemy klucze.
 
 SchemaVersion opisuje kształt danych, generatorVersion zachowanie algorytmu, formatVersion opakowanie linku. Odczyt zaczyna się od nagłówka i walidacji źródłowej wersji. Czyste kroki N→N+1 walidują każdy wynik. [Czytnik v0→v1](../src/core/schema/migrations.ts) przenosi nickname do alias, a wiek i datę do answers. Już zmigrowany rekord przechodzi ten sam odczyt. Nieznana wersja kończy import komunikatem o wymaganej wersji aplikacji. Błąd zachowuje oryginalny rekord. Migracja kontenera rozpoznaje wersje encji podrzędnych przed walidacją kompletnej migawki.
 
