@@ -19,10 +19,12 @@ function computeViewBox(layout: MuseumLayout): {
   width: number
   height: number
 } {
-  const boxes =
-    layout.map.rooms.length > 0
+  const boxes = [
+    ...(layout.map.rooms.length > 0
       ? layout.map.rooms.map(r => r.bounds)
-      : layout.rooms.map(r => r.bounds)
+      : layout.rooms.map(r => r.bounds)),
+    ...layout.modules.map(m => m.bounds),
+  ]
 
   if (boxes.length === 0) {
     return { minX: -12, minZ: -12, width: 24, height: 24 }
@@ -137,6 +139,20 @@ export function MuseumMap({
               aria-label={t('map.title')}
               className="h-auto max-h-[380px] w-full select-none"
             >
+              {/* Architectural modules (connectors & room shells) behind interactive rooms */}
+              {layout.modules.map(mod => (
+                <rect
+                  key={mod.id}
+                  x={mod.bounds.x}
+                  y={mod.bounds.z}
+                  width={mod.bounds.width}
+                  height={mod.bounds.depth}
+                  fill="rgba(247, 246, 242, 0.03)"
+                  stroke="rgba(247, 246, 242, 0.16)"
+                  strokeWidth={0.2}
+                />
+              ))}
+
               {/* Rooms from MuseumLayout.map.rooms */}
               {mapRooms.map(mapRoom => {
                 const { x, z, width, depth } = mapRoom.bounds
@@ -178,8 +194,8 @@ export function MuseumMap({
                       dominantBaseline="central"
                       fill="#F7F6F2"
                       fontSize={Math.max(
-                        1.05,
-                        Math.min(1.95, (width * 0.82) / Math.max(6, label.length * 0.56)),
+                        0.65,
+                        Math.min(2.2, (width * 0.82) / Math.max(5, label.length * 0.56)),
                       )}
                       fontFamily="Inter, system-ui, sans-serif"
                       fontWeight={isCurrent ? 600 : 500}

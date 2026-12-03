@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { quickAnswersToProfile, QUICK_MUSEUM_NAME, QUICK_QUESTIONS } from '../core/quick'
-import { ProfileInputSchema } from '../core/schema'
+import { ProfileInputSchema, RoomSchema } from '../core/schema'
+import { SLICE_DERIVED_STATISTIC_IDS, SLICE_STATISTIC_IDS } from '../core/statistic-ids'
+import {
+  COUNTER_LAST_RESORT_IDS,
+  COUNTER_STATISTIC_IDS,
+  COUNTER_YEAR_STATISTIC_IDS,
+  OBJECT_WALL_STATISTIC_IDS,
+  OBJECT_WALL_YEAR_STATISTIC_IDS,
+  TIMELINE_STATISTIC_IDS,
+  exhibitDefinitions,
+} from '../museum/exhibits/definitions'
+import { SLICE_ROOMS, generateLayout, makeConfig, seedFromProfile } from '../museum/generator'
+import { exampleProfiles } from '../museum/generator/fixtures/profiles'
 import { calculateStatistics, collectionExtent, compareStatistic, futureScenario, hourglass, lifeTimeline, scaleCandidates, scaleStory, wallOfDays } from '../statistics'
 import {
   dictionaries,
@@ -237,5 +249,60 @@ describe('localization', () => {
   it('interpolates parameters in translate', () => {
     expect(translate('en', 'onboarding.stepCounter', { current: 3, total: 9 })).toBe('Step 3 of 9')
     expect(translate('pl', 'onboarding.stepCounter', { current: 3, total: 9 })).toBe('Krok 3 z 9')
+  })
+
+  it('translates every room kind, room.empty, and every exhibit key produced by generateLayout across all 3 fixtures', () => {
+    // 1. All room kinds and room.empty
+    for (const kind of RoomSchema.shape.kind.options) {
+      expect(dictionaries.en).toHaveProperty(`room.kind.${kind}`)
+      expect(dictionaries.pl).toHaveProperty(`room.kind.${kind}`)
+    }
+    expect(dictionaries.en).toHaveProperty('room.empty')
+    expect(dictionaries.pl).toHaveProperty('room.empty')
+
+    // 2. All exhibitDefinitions x SLICE_STATISTIC_IDS / SLICE_DERIVED_STATISTIC_IDS combinations
+    const sliceIdSet = new Set<string>([...SLICE_STATISTIC_IDS, ...SLICE_DERIVED_STATISTIC_IDS])
+    const boundByType: Record<string, readonly string[]> = {
+      'object-wall': [...OBJECT_WALL_STATISTIC_IDS, ...OBJECT_WALL_YEAR_STATISTIC_IDS],
+      'life-timeline': [...TIMELINE_STATISTIC_IDS],
+      'monumental-counter': [
+        ...COUNTER_STATISTIC_IDS,
+        ...COUNTER_YEAR_STATISTIC_IDS,
+        ...COUNTER_LAST_RESORT_IDS,
+      ],
+    }
+
+    for (const def of exhibitDefinitions) {
+      const statIds = boundByType[def.type] ?? []
+      expect(statIds.length).toBeGreaterThan(0)
+      for (const statId of statIds) {
+        expect(sliceIdSet.has(statId)).toBe(true)
+        const titleKey = `exhibit.${def.type}.${statId}.title`
+        const descKey = `exhibit.${def.type}.${statId}.description`
+        expect(dictionaries.en, `missing en ${titleKey}`).toHaveProperty(titleKey)
+        expect(dictionaries.pl, `missing pl ${titleKey}`).toHaveProperty(titleKey)
+        expect(dictionaries.en, `missing en ${descKey}`).toHaveProperty(descKey)
+        expect(dictionaries.pl, `missing pl ${descKey}`).toHaveProperty(descKey)
+      }
+    }
+
+    // 3. Real generateLayout runs across all 3 fixtures in src/museum/generator/fixtures
+    expect(exampleProfiles).toHaveLength(3)
+    for (const fixture of exampleProfiles) {
+      const stats = calculateStatistics(fixture.profile)
+      const config = makeConfig(stats, seedFromProfile(fixture.profile), [...SLICE_ROOMS])
+      const layout = generateLayout(config)
+
+      for (const room of layout.rooms) {
+        expect(dictionaries.en).toHaveProperty(`room.kind.${room.kind}`)
+        expect(dictionaries.pl).toHaveProperty(`room.kind.${room.kind}`)
+      }
+      for (const exhibit of layout.exhibits) {
+        expect(dictionaries.en, `en ${exhibit.title}`).toHaveProperty(exhibit.title)
+        expect(dictionaries.pl, `pl ${exhibit.title}`).toHaveProperty(exhibit.title)
+        expect(dictionaries.en, `en ${exhibit.description}`).toHaveProperty(exhibit.description)
+        expect(dictionaries.pl, `pl ${exhibit.description}`).toHaveProperty(exhibit.description)
+      }
+    }
   })
 })

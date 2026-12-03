@@ -372,8 +372,78 @@ export const pl: Dictionary = {
   'room.kind.digital': 'Sala Cyfrowa',
   'room.kind.future': 'Sala Przyszłości',
   'room.kind.scale': 'The Scale Room',
+  'room.empty':
+    'Ta sala jest na razie pusta — gdy zechcesz, uzupełnij kilka odpowiedzi w konfiguracji, aby pojawiły się tu Twoje eksponaty.',
 
-  // Exhibit titles & descriptions
+  // Generator exhibit keys: exhibit.<type>.<statId>.title / .description
+  'exhibit.object-wall.coffee.total.title': 'Ściana filiżanek kawy',
+  'exhibit.object-wall.coffee.total.description':
+    'Twój nawyk kawy zamieniony w fizyczne modele przeskalowane na ścianę galerii.',
+  'exhibit.object-wall.coffee.year-total.title': 'Ściana filiżanek kawy / rok',
+  'exhibit.object-wall.coffee.year-total.description':
+    'Roczna ściana galerii pokazująca liczbę filiżanek kawy wypitych w ciągu roku.',
+  'exhibit.object-wall.tea.total.title': 'Ściana filiżanek herbaty',
+  'exhibit.object-wall.tea.total.description':
+    'Każdy wypity kubek herbaty pokazany na osobnej ścianie galerii.',
+  'exhibit.object-wall.tea.year-total.title': 'Ściana filiżanek herbaty / rok',
+  'exhibit.object-wall.tea.year-total.description':
+    'Jeden rok picia herbaty przedstawiony jako fizyczne modele na ścianie.',
+  'exhibit.object-wall.water.total.title': 'Ściana szklanek wody',
+  'exhibit.object-wall.water.total.description':
+    'Dzienne szklanki wody ustawione jako fizyczne obiekty w przestrzeni.',
+  'exhibit.object-wall.water.year-total.title': 'Ściana szklanek wody / rok',
+  'exhibit.object-wall.water.year-total.description':
+    'Pełny rok nawodnienia przełożony na fizyczne modele szklanek.',
+  'exhibit.object-wall.reading-pages.total.title': 'Ściana przeczytanych stron',
+  'exhibit.object-wall.reading-pages.total.description':
+    'Zgromadzone strony książek przedstawione w skali architektonicznej.',
+  'exhibit.object-wall.reading-pages.year-total.title': 'Ściana przeczytanych stron / rok',
+  'exhibit.object-wall.reading-pages.year-total.description':
+    'Roczny dorobek czytelniczy ułożony jako fizyczne tomy na ścianie galerii.',
+  'exhibit.object-wall.steps.total.title': 'Ściana kroków',
+  'exhibit.object-wall.steps.total.description':
+    'Codzienne kroki pogrupowane w czytelną fizyczną skalę.',
+  'exhibit.object-wall.steps.year-total.title': 'Ściana kroków / rok',
+  'exhibit.object-wall.steps.year-total.description':
+    'Roczna liczba codziennych kroków przedstawiona w skali architektonicznej.',
+  'exhibit.life-timeline.life.days.title': 'Oś życia',
+  'exhibit.life-timeline.life.days.description':
+    'Piesza oś na podłodze proporcjonalna do dni przeżytych do tej pory.',
+  'exhibit.monumental-counter.sleep.hours.title': 'Monolit snu',
+  'exhibit.monumental-counter.sleep.hours.description':
+    'Skumulowane godziny snu ustawione jako monumentalny licznik sali.',
+  'exhibit.monumental-counter.sleep.year-hours.title': 'Monolit snu / rok',
+  'exhibit.monumental-counter.sleep.year-hours.description':
+    'Godziny spędzone na śnie w ciągu jednego roku ujęte jako spokojny monolit.',
+  'exhibit.monumental-counter.work-study.hours.title': 'Monolit pracy i nauki',
+  'exhibit.monumental-counter.work-study.hours.description':
+    'Godziny poświęcone na pracę lub naukę w skali architektonicznej.',
+  'exhibit.monumental-counter.work-study.year-hours.title': 'Monolit pracy i nauki / rok',
+  'exhibit.monumental-counter.work-study.year-hours.description':
+    'Jeden rok pracy lub nauki pokazany jako monumentalny licznik.',
+  'exhibit.monumental-counter.work-study.workday-hours.title': 'Monolit dnia roboczego',
+  'exhibit.monumental-counter.work-study.workday-hours.description':
+    'Zadeklarowana długość typowego dnia pracy jako architektoniczny punkt odniesienia.',
+  'exhibit.monumental-counter.screen.hours.title': 'Monolit czasu ekranowego',
+  'exhibit.monumental-counter.screen.hours.description':
+    'Godziny spędzone przed ekranem przeniesione do przestrzeni fizycznej.',
+  'exhibit.monumental-counter.screen.year-hours.title': 'Monolit czasu ekranowego / rok',
+  'exhibit.monumental-counter.screen.year-hours.description':
+    'Jeden rok godzin przed ekranem przedstawiony jako pionowy monolit.',
+  'exhibit.monumental-counter.music.hours.title': 'Monolit słuchania muzyki',
+  'exhibit.monumental-counter.music.hours.description':
+    'Godziny słuchania muzyki ujęte jako monumentalny licznik.',
+  'exhibit.monumental-counter.music.year-hours.title': 'Monolit słuchania muzyki / rok',
+  'exhibit.monumental-counter.music.year-hours.description':
+    'Rok słuchania muzyki przełożony na monumentalną skalę galerii.',
+  'exhibit.monumental-counter.movement.hours.title': 'Monolit ruchu i sportu',
+  'exhibit.monumental-counter.movement.hours.description':
+    'Czas poświęcony na sport i ruch ustawiony w galerii.',
+  'exhibit.monumental-counter.movement.year-hours.title': 'Monolit ruchu i sportu / rok',
+  'exhibit.monumental-counter.movement.year-hours.description':
+    'Roczne godziny poświęcone na ruch i sport ujęte w formie monolitu.',
+
+  // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Ściana filiżanek kawy',
   'exhibit.object-wall.coffee.desc':
     'Twój nawyk kawy zamieniony w fizyczne modele przeskalowane na ścianę galerii.',

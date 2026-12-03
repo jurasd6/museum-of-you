@@ -146,7 +146,7 @@ test('museum view opens Esc menu, toggles settings, and opens 2D map on desktop 
   await page.getByTestId('menu-map-btn').click()
   await expect(page.getByTestId('museum-map')).toBeVisible()
   await expect(page.getByTestId('museum-map-svg')).toBeVisible()
-  await page.getByTestId('map-room-room-habits').click()
+  await page.getByTestId('map-room-habits').click()
   await expect(page.getByTestId('museum-map')).toHaveCount(0)
   await expect(page.getByTestId('hud-room-label')).toHaveText('Hall of Habits')
 

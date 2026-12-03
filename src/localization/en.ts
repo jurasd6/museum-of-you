@@ -367,8 +367,78 @@ export const en = {
   'room.kind.digital': 'Digital Hall',
   'room.kind.future': 'Hall of Future',
   'room.kind.scale': 'The Scale Room',
+  'room.empty':
+    'This room is quiet for now — add a few answers in onboarding when you feel ready to bring your exhibits here.',
 
-  // Exhibit titles & descriptions
+  // Generator exhibit keys: exhibit.<type>.<statId>.title / .description
+  'exhibit.object-wall.coffee.total.title': 'Coffee Cups Wall',
+  'exhibit.object-wall.coffee.total.description':
+    'Your coffee habit turned into physical models scaled to fit the gallery wall.',
+  'exhibit.object-wall.coffee.year-total.title': 'Coffee Cups / Year Wall',
+  'exhibit.object-wall.coffee.year-total.description':
+    'An annual gallery wall showing how many cups of coffee accumulate in a single year.',
+  'exhibit.object-wall.tea.total.title': 'Tea Cups Wall',
+  'exhibit.object-wall.tea.total.description':
+    'Every cup of tea represented on a dedicated gallery wall.',
+  'exhibit.object-wall.tea.year-total.title': 'Tea Cups / Year Wall',
+  'exhibit.object-wall.tea.year-total.description':
+    'One year of tea drinking arranged as physical ceramic instances.',
+  'exhibit.object-wall.water.total.title': 'Water Glasses Wall',
+  'exhibit.object-wall.water.total.description':
+    'Daily glasses of water arranged as physical architectural instances.',
+  'exhibit.object-wall.water.year-total.title': 'Water Glasses / Year Wall',
+  'exhibit.object-wall.water.year-total.description':
+    'A full year of hydration translated into physical glass models.',
+  'exhibit.object-wall.reading-pages.total.title': 'Pages Read Wall',
+  'exhibit.object-wall.reading-pages.total.description':
+    'Accumulated pages read translated into physical gallery volumes.',
+  'exhibit.object-wall.reading-pages.year-total.title': 'Pages Read / Year Wall',
+  'exhibit.object-wall.reading-pages.year-total.description':
+    'One year of reading arranged as physical books along the gallery wall.',
+  'exhibit.object-wall.steps.total.title': 'Steps Taken Wall',
+  'exhibit.object-wall.steps.total.description':
+    'Everyday steps grouped into a legible spatial scale.',
+  'exhibit.object-wall.steps.year-total.title': 'Steps Taken / Year Wall',
+  'exhibit.object-wall.steps.year-total.description':
+    'An annual count of daily steps represented at architectural scale.',
+  'exhibit.life-timeline.life.days.title': 'Life Timeline',
+  'exhibit.life-timeline.life.days.description':
+    'A walkable floor axis proportional to the days lived so far.',
+  'exhibit.monumental-counter.sleep.hours.title': 'Sleep Monument',
+  'exhibit.monumental-counter.sleep.hours.description':
+    'Cumulative sleep hours displayed as a monumental gallery counter.',
+  'exhibit.monumental-counter.sleep.year-hours.title': 'Sleep / Year Monument',
+  'exhibit.monumental-counter.sleep.year-hours.description':
+    'Hours spent sleeping over a single year rendered as a quiet monolith.',
+  'exhibit.monumental-counter.work-study.hours.title': 'Work & Study Monument',
+  'exhibit.monumental-counter.work-study.hours.description':
+    'Hours dedicated to work or study rendered at architectural scale.',
+  'exhibit.monumental-counter.work-study.year-hours.title': 'Work & Study / Year Monument',
+  'exhibit.monumental-counter.work-study.year-hours.description':
+    'One year of work or study hours displayed as a monumental counter.',
+  'exhibit.monumental-counter.work-study.workday-hours.title': 'Workday Monument',
+  'exhibit.monumental-counter.work-study.workday-hours.description':
+    'Declared hours of a typical workday displayed as an architectural reference.',
+  'exhibit.monumental-counter.screen.hours.title': 'Screen Time Monument',
+  'exhibit.monumental-counter.screen.hours.description':
+    'Hours spent looking at screens brought into physical space.',
+  'exhibit.monumental-counter.screen.year-hours.title': 'Screen Time / Year Monument',
+  'exhibit.monumental-counter.screen.year-hours.description':
+    'One year of screen hours represented as a vertical monolith.',
+  'exhibit.monumental-counter.music.hours.title': 'Music Listening Monument',
+  'exhibit.monumental-counter.music.hours.description':
+    'Hours spent listening to music measured as an architectural monolith.',
+  'exhibit.monumental-counter.music.year-hours.title': 'Music Listening / Year Monument',
+  'exhibit.monumental-counter.music.year-hours.description':
+    'A year of listening to music translated into monumental gallery scale.',
+  'exhibit.monumental-counter.movement.hours.title': 'Physical Movement Monument',
+  'exhibit.monumental-counter.movement.hours.description':
+    'Time spent in sport and movement set upright in the gallery.',
+  'exhibit.monumental-counter.movement.year-hours.title': 'Physical Movement / Year Monument',
+  'exhibit.monumental-counter.movement.year-hours.description':
+    'Annual hours dedicated to movement and sport rendered as a monument.',
+
+  // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Coffee Cups Wall',
   'exhibit.object-wall.coffee.desc':
     'Your coffee habit turned into physical models scaled to fit the gallery wall.',

@@ -24,8 +24,8 @@ describe('MuseumView', () => {
         {
           museumTitle: 'My Life Museum',
           layout,
-          nearestExhibitId: 'ex-coffee',
-          currentRoomId: 'room-habits',
+          nearestExhibitId: 'exhibit.object-wall.coffee.total',
+          currentRoomId: 'habits',
           playerPosition: [14, 1.7, 0],
           playerHeading: 0,
           onInspect,
@@ -44,7 +44,7 @@ describe('MuseumView', () => {
 
     // Press E -> calls onInspect and opens ExhibitPanel
     fireEvent.keyDown(window, { key: 'e' })
-    expect(onInspect).toHaveBeenCalledWith('ex-coffee')
+    expect(onInspect).toHaveBeenCalledWith('exhibit.object-wall.coffee.total')
     expect(screen.getByRole('dialog')).toBeTruthy()
 
     // Press Esc -> closes ExhibitPanel first
@@ -54,8 +54,8 @@ describe('MuseumView', () => {
     // Press M -> opens 2D Map, clicking room triggers travelTo and closes map
     fireEvent.keyDown(window, { key: 'm' })
     expect(screen.getByTestId('museum-map')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('map-room-room-scale'))
-    expect(travelTo).toHaveBeenCalledWith('room-scale')
+    fireEvent.click(screen.getByTestId('map-room-digital'))
+    expect(travelTo).toHaveBeenCalledWith('digital')
     expect(screen.queryByTestId('museum-map')).toBeNull()
 
     // Press Esc -> opens MuseumMenu, click Return to Atrium -> calls returnToAtrium
