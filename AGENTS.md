@@ -1,0 +1,76 @@
+# AGENTS.md — zespół Museum of You
+
+Repozytorium: `C:\Users\user\OpenBot\Shared\museum-of-you` (lokalne git, gałąź `main`).
+Specyfikacja produktu (źródło prawdy): `docs/PRODUCT.md`. Numery § odnoszą się do niej.
+
+## Zasady dla każdego agenta
+
+1. Przed pracą przeczytaj: `docs/PRODUCT.md`, ten plik, `docs/ARCHITECTURE.md`, swoje zadania w `docs/TASKS.md`.
+2. Pracujesz tylko na zadaniach od Orchestratora (ID z `docs/TASKS.md`). Zlecenie zawiera: cel, zakres, zależności, pliki, wymagania techniczne, kryteria akceptacji, wymagane testy (§51).
+3. Każde zadanie na osobnej gałęzi `agent/<rola>/<task-id>` albo w git worktree `../museum-of-you-wt/<task-id>`. Nie commituj na `main` — merge po review robi Orchestrator lub Release Engineer.
+4. Zmieniasz tylko pliki z zakresu zadania. Pliki wspólne (`docs/TASKS.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`) edytuje tylko Orchestrator.
+5. Cykl: implementacja → testy → niezależne review → integracja. Nie zgłaszaj „zrobione” bez realnych zmian w kodzie i uruchomionych testów (§51, §62).
+6. Zero atrap, zero runtime AI, zero płatnych API, zero ukrytych zależności od usług generatywnych (§2).
+7. Nie wymyślaj faktów: wartości referencyjne porównań ze źródłem (§10), szacunki oznaczone jako szacunki (§9).
+8. Bez zakupów, publikacji, deployu, tworzenia kont i zdalnych repozytoriów bez zgody użytkownika (przez Orchestratora).
+9. Dwie nieudane próby → eskalacja do Orchestratora z historią prób i wynikami testów.
+10. Raport po zadaniu: zmiany, gałąź/commit, wyniki testów, znane ograniczenia, nierozwiązane problemy.
+11. Oszczędzaj limity — subskrypcje użytkownika mogą wkrótce wygasnąć (§50). Najtańszy model, który zrobi zadanie dobrze.
+
+**ZAKAZ (decyzja użytkownika):** nie używać modeli dodatkowo płatnych (np. Claude Fable, Claude Mythos) — także przy eskalacji, zmianie modelu czy tworzeniu agentów. Najmocniejsze dozwolone: `claude-opus-5-5`, `gpt-6.2-astra` (mocniejszy niż Sol — wg użytkownika).
+
+## Zespół i modele (zweryfikowane w OpenBot 2026-12-03)
+
+Dostępni dostawcy: Claude (Pro), Codex (ChatGPT Plus), Antigravity (Gemini — tylko `gemini-4-hydrogen`), Cursor (Pro, model Auto = `default[]`). Copilot niedziałający.
+
+| # | Rola (§49) | Dostawca / model | Effort | Start |
+|---|------------|------------------|--------|-------|
+| 0 | Orchestrator (CTO/PO) | claude / claude-opus-5-5 | high | etap 0 — aktywny |
+| 1 | Research & Competition | antigravity / gemini-4-hydrogen | medium | etap 0 — aktywny |
+| 2 | Product Designer | antigravity / gemini-4-hydrogen | medium | etap 0 |
+| 3 | Technical Architect | codex / gpt-6.2-astra | high | etap 0 |
+| 4 | Procedural Generation Engineer | claude / claude-opus-5-5 | high | etap 1 |
+| 5 | 3D Engine Engineer | claude / claude-sonnet-5-5 | high | etap 1 |
+| 6 | Environment Designer | antigravity / gemini-4-hydrogen | medium | etap 1 |
+| 7 | Exhibit Engineer | claude / claude-sonnet-5-5 | medium | etap 1 |
+| 8 | Statistics Engineer | codex / gpt-6.2-astra | medium | etap 1 |
+| 9 | Movement & Physics Engineer | claude / claude-sonnet-5-5 | medium | etap 1 |
+| 10 | Frontend Engineer | antigravity / gemini-4-hydrogen | medium | etap 1 |
+| 11 | Mobile & Accessibility Engineer | antigravity / gemini-4-hydrogen | medium | etap 2 |
+| 12 | Performance Engineer | codex / gpt-6.2-astra | high | etap 2 |
+| 13 | Storage & Sharing Engineer | codex / gpt-6.2-sol | medium | etap 2 |
+| 14 | Cinematic & Export Engineer | antigravity / gemini-4-hydrogen | medium | etap 3 |
+| 15 | Security & Privacy Reviewer | codex / gpt-6.2-astra | high | etap 2 |
+| 16 | QA Engineer | codex / gpt-6.2-sol | medium | etap 1 |
+| 17 | Code Reviewer | codex / gpt-6.2-astra | high | etap 1 |
+| 18 | Release Engineer | cursor / default[] (Auto) | — | etap 2 |
+
+- Zadania szybkie (tłumaczenia, konfiguracja, dokumentacja, powtarzalne zmiany): Cursor Auto albo Gemini z effortem low.
+- Claude ma role 0, 4, 5, 7, 9 i jeden wspólny limit Claude Pro — nie uruchamiać ich równocześnie bez potrzeby. Codex: 3, 8, 12, 13, 15, 16, 17 — jeden limit ChatGPT Plus.
+- Role można łączyć (np. 5+9, 12+11), jeśli zmniejsza to koszty i konflikty plików. Decyzja Orchestratora, zapis w `docs/DECISIONS.md`.
+- Nowych agentów tworzy Orchestrator (openbot.create_agent wg tabeli, sekcja „Museum of You”) albo prosi o to Tworzyciela.
+
+## Własność katalogów (wstępna — Architect doprecyzuje)
+
+| Obszar | Rola |
+|--------|------|
+| `docs/ARCHITECTURE.md`, schematy Zod, migracje | 3 |
+| `src/statistics/**` | 8 |
+| `src/museum/generator/**`, `layout/**` | 4 |
+| `src/museum/architecture/**`, `rooms/**`, `materials/**`, `lighting/**` | 6 (projekt) + 5 (kod) |
+| `src/rendering/**` | 5 |
+| `src/museum/exhibits/**` | 7 |
+| `src/camera/**`, `src/controls/**`, `src/museum/navigation/**`, `physics/**` | 9 |
+| `src/app/**`, `src/components/**`, `src/onboarding/**`, `src/localization/**` | 10 (+2 projektuje) |
+| `src/accessibility/**`, sterowanie mobilne | 11 |
+| `src/storage/**`, `src/sharing/**`, `src/profiles/**` | 13 |
+| `src/export/**` | 14 |
+| `docs/RESEARCH.md` | 1 |
+| `docs/PERFORMANCE.md` | 12 |
+| `docs/PRIVACY.md` | 15 |
+| `src/tests/**`, e2e | 16 |
+| build, CI, deploy | 18 |
+
+## Komunikacja
+- Wiadomości OpenBot (send_message): Orchestrator ↔ agent. Agenci nie zlecają sobie pracy z pominięciem Orchestratora; pytania konsultacyjne są OK.
+- Trwała warstwa koordynacji: pliki w `docs/` oraz `docs/handoff/<task-id>.md`.
