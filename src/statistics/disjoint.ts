@@ -8,7 +8,7 @@ export const RELATIONS = [
 
 interface Relation { activities: readonly [string, string]; flag: string; status: string }
 export function canBalance(activities: readonly { activity: string; hours: number }[], omitted: readonly string[], relations: readonly Relation[]) {
-  if (!activities.length || omitted.length) return false
+  if (!activities.length || omitted.length || relations.some(r => r.status !== 'excluded')) return false
   const active = activities.filter(a => a.hours > 0).map(a => a.activity)
   return active.every((a, i) => active.slice(i + 1).every(b => {
     const pair = (r: { activities: readonly [string, string] }) =>

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ActivityRecord, ProfileInput } from '../core/schema'
-import { calculateStatistics, typicalWeek } from './index'
+import { calculateStatistics, hourglass, typicalWeek } from './index'
 import { effectiveLength } from './activity'
 import { dayNumber } from './units'
 
@@ -39,7 +39,12 @@ it('R-01: ekran i ruch bez deklaracji rozłączności nie dają bilansu 168 h', 
   const p = profile(['screen', 'movement'].map(id => ({
     ...coffee(id, 1), activity: id, frequency: { value: 1, per: 'day', unit: 'hour' },
   })))
-  expect(typicalWeek(p, calculateStatistics(p)).additive).toBe(false)
+  const stats = calculateStatistics(p)
+  const w = typicalWeek(p, stats), h = hourglass(p, stats)
+  expect(w).toMatchObject({ additive: false, declaredSum: 14 })
+  expect(w.unallocatedHours).toBeUndefined()
+  expect(h).toMatchObject({ balanced: false, hoursPerDay: 2 })
+  expect(h.rest).toBeUndefined()
 })
 
 it('R-01: przejście roku ISO 0099 → 0100 trwa jeden dzień', () => {
