@@ -527,6 +527,86 @@ export const en = {
   'map.travelAction': 'Teleport to {room}',
   'map.playerMarker': 'You are here',
   'map.empty': 'Room layout is not available yet.',
+
+  // Persistence, Export/Import & Error Messages (E2-03 / E2-08)
+  'data.error.quota':
+    'Browser storage is full. Your current museum remains open in memory — export a private .museum backup file so nothing is lost.',
+  'data.error.storage':
+    'Could not save or read local browser data. Your current session stays active in memory.',
+  'data.error.unavailable':
+    'Local browser storage or encoding is unavailable in this environment.',
+  'data.error.invalidSelection':
+    'Selected rooms or statistics do not match the museum snapshot.',
+  'data.error.invalidSchema':
+    'The file or link does not match a valid Museum of You format.',
+  'data.error.unsupportedVersion':
+    'This file or share link was created with an unsupported version.',
+  'data.error.invalidJson': 'This file could not be parsed as valid JSON.',
+  'data.error.invalidFragment':
+    'This share link is incomplete or corrupted. No changes were saved.',
+  'data.error.urlTooLong':
+    'This museum selection is too large for a URL link. Export a public share file instead — it uses the exact same public preview without a URL limit.',
+  'data.error.tooLarge':
+    'The file or share payload exceeds the allowed size limit (5 MiB for files, 64 KiB for share links).',
+
+  // Your Museums & File Import on Landing (PRODUCT §32, §39, §40)
+  'saved.heading': 'Your Museums',
+  'saved.subtitle':
+    'Stored only in this browser on your device. Reopen any museum or import a saved file.',
+  'saved.empty': 'No museums saved in this browser yet.',
+  'saved.updatedAt': 'Saved {date}',
+  'saved.open': 'Open',
+  'saved.delete': 'Delete',
+  'saved.deleteConfirm': 'Confirm delete',
+  'saved.cancel': 'Cancel',
+  'saved.importFile': 'Import museum or share file',
+  'saved.importHint': 'Supports private .museum backups and public share files (max 5 MiB).',
+  'saved.deleteAll': 'Delete all local data',
+  'saved.deleteAllConfirm': 'Confirm delete all data',
+
+  // Menu Save / Export / Share & Guest Mode
+  'menu.share': 'Share selected data',
+  'menu.exportPrivate': 'Export private backup (.museum)',
+  'menu.exportPrivateHint':
+    'Private file: contains all your personal answers, profile, and settings.',
+  'menu.saveLocal': 'Save to this browser',
+  'menu.savedLocally': 'Saved in this browser',
+  'menu.guestNotice':
+    'You are exploring a museum shared by someone else. Nothing is saved to your device.',
+  'menu.buildOwn': 'Build your own museum',
+
+  // Guest Mode & Broken Share Links
+  'guest.badge': 'Shared museum (guest view)',
+  'guest.buildOwn': 'Build your own',
+  'guest.brokenLinkTitle': 'Could not open shared museum link',
+  'guest.dismiss': 'Dismiss',
+
+  // Share Dialog (PRODUCT §59, D-014, E2-03)
+  'share.title': 'Share selected museum data',
+  'share.subtitle':
+    'Nothing private is selected by default. Choose only the rooms and statistics you want to include in the public link.',
+  'share.close': 'Close share dialog',
+  'share.roomsTitle': '1. Choose rooms',
+  'share.roomRequired': 'Required entrance',
+  'share.statsTitle': '2. Choose statistics to share',
+  'share.noStatsAvailable':
+    'No shareable catalog statistics are available in this museum yet.',
+  'share.statAsOf': 'As of {date}',
+  'share.statInputsTitle': 'Included formula inputs (unchecking excludes this statistic):',
+  'share.seedLabel': 'Public layout seed',
+  'share.seedRegenerate': 'New random seed',
+  'share.seedHint':
+    'Independent random seed (crypto.getRandomValues) separate from your private museum.',
+  'share.previewTitle': '3. Exact link content preview',
+  'share.previewSummary': '{rooms} rooms · {stats} statistics · public seed {seed}',
+  'share.previewJsonToggle': 'View exact JSON payload',
+  'share.d014Warning':
+    'Anyone with the link can read the data inside it. The link is not encrypted.',
+  'share.copyLink': 'Copy share link',
+  'share.copied': 'Share link copied',
+  'share.exportPublicFile': 'Download public share file',
+  'share.urlReadyLabel': 'Generated share link (read-only)',
+  'share.quotaFallbackExport': 'Export private .museum backup now',
 } as const
 
 export type TranslationKey = keyof typeof en

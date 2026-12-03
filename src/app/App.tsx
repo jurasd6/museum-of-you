@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { useAppStore } from './store'
-import { useSettingsStore } from './settingsStore'
+import { useSettingsStore, type MuseumSettings } from './settingsStore'
 import { LandingPage } from '../components/LandingPage'
 import { BuildingScreen } from '../components/BuildingScreen'
 import { MuseumView } from '../components/MuseumView'
@@ -17,6 +18,7 @@ import { QuickAnswersSchema } from '../core/quick'
 
 export function App() {
   const view = useAppStore(state => state.view)
+  const mode = useAppStore(state => state.mode)
   const setView = useAppStore(state => state.setView)
   const step = useAppStore(state => state.onboardingStep)
   const setStep = useAppStore(state => state.setOnboardingStep)
@@ -28,16 +30,77 @@ export function App() {
   const finalizeOnboarding = useAppStore(state => state.finalizeOnboarding)
   const beginEditAnswers = useAppStore(state => state.beginEditAnswers)
   const resetOnboarding = useAppStore(state => state.resetOnboarding)
+  const activeSnapshot = useAppStore(state => state.activeSnapshot)
+  const activeLayout = useAppStore(state => state.activeLayout)
+  const isSavedLocally = useAppStore(state => state.isSavedLocally)
+  const saveWarningCode = useAppStore(state => state.saveWarningCode)
+  const hashErrorCode = useAppStore(state => state.hashErrorCode)
+  const savedMuseums = useAppStore(state => state.savedMuseums)
+  const refreshSavedMuseums = useAppStore(state => state.refreshSavedMuseums)
+  const persistActiveSnapshot = useAppStore(state => state.persistActiveSnapshot)
+  const openSavedMuseum = useAppStore(state => state.openSavedMuseum)
+  const deleteSavedMuseum = useAppStore(state => state.deleteSavedMuseum)
+  const deleteAllMuseums = useAppStore(state => state.deleteAllMuseums)
+  const openImportedFile = useAppStore(state => state.openImportedFile)
+  const openShareHash = useAppStore(state => state.openShareHash)
+  const clearHashError = useAppStore(state => state.clearHashError)
+  const startOwnFromGuest = useAppStore(state => state.startOwnFromGuest)
+  const exitToLanding = useAppStore(state => state.exitToLanding)
+
   const settings = useSettingsStore()
   const { t } = useTranslation()
 
+  // Initial load: refresh local museums + check #m= share fragment on mount & hashchange
+  useEffect(() => {
+    void refreshSavedMuseums()
+
+    const handleHash = () => {
+      if (typeof window === 'undefined') return
+      if (window.location.hash.startsWith('#m=')) {
+        void openShareHash(window.location.hash, window.location.href)
+      }
+    }
+    handleHash()
+    window.addEventListener('hashchange', handleHash)
+    return () => window.removeEventListener('hashchange', handleHash)
+  }, [openShareHash, refreshSavedMuseums])
+
+  const handleUpdateSettings = (patch: Partial<MuseumSettings>) => {
+    settings.updateSettings(patch)
+    const persistsInRow =
+      patch.graphicsQuality !== undefined || patch.reducedMotion !== undefined
+    if (persistsInRow && mode === 'private' && activeSnapshot && isSavedLocally) {
+      void persistActiveSnapshot()
+    }
+  }
+
   if (view === 'landing') {
+    const latestSaved = savedMuseums[0]
+    const hasSessionOrSaved = Boolean(activeLayout) || savedMuseums.length > 0
+
     return (
       <LandingPage
         onStartOnboarding={() => {
           resetOnboarding()
           setView('onboarding')
         }}
+        hasSavedMuseum={hasSessionOrSaved}
+        onResumeMuseum={() => {
+          if (activeLayout) {
+            setView('museum')
+            return
+          }
+          if (latestSaved) {
+            void openSavedMuseum(latestSaved.profileId, latestSaved.id)
+          }
+        }}
+        savedMuseums={savedMuseums}
+        onOpenSavedMuseum={openSavedMuseum}
+        onDeleteSavedMuseum={deleteSavedMuseum}
+        onDeleteAllMuseums={deleteAllMuseums}
+        onImportFile={openImportedFile}
+        hashErrorCode={hashErrorCode}
+        onDismissHashError={clearHashError}
       />
     )
   }
@@ -70,7 +133,7 @@ export function App() {
 
     const handleBack = () => {
       if (step <= 1) {
-        setView('landing')
+        exitToLanding()
         return
       }
       setStep(step - 1)
@@ -106,18 +169,29 @@ export function App() {
     )
   }
 
-  const trimmedTitle = museumName.trim()
+  const trimmedTitle =
+    mode === 'guest'
+      ? t('guest.badge')
+      : activeSnapshot?.name ?? (museumName.trim() || undefined)
 
   return (
     <MuseumView
       {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
+      {...(activeLayout ? { layout: activeLayout } : {})}
+      snapshot={activeSnapshot}
+      guestMode={mode === 'guest'}
+      isSavedLocally={isSavedLocally}
+      saveWarningCode={saveWarningCode}
       settings={{
         mouseSensitivity: settings.mouseSensitivity,
         graphicsQuality: settings.graphicsQuality,
         reducedMotion: settings.reducedMotion,
       }}
+      onUpdateSettings={handleUpdateSettings}
+      onSaveLocal={() => void persistActiveSnapshot()}
+      onBuildOwn={startOwnFromGuest}
       onEditAnswers={beginEditAnswers}
-      onExitHome={() => setView('landing')}
+      onExitHome={exitToLanding}
     />
   )
 }

@@ -1,26 +1,42 @@
 import { useEffect, useId, useRef } from 'react'
 import {
+  AlertTriangle,
   BookOpen,
   Compass,
+  Download,
   Home,
   Map,
   Play,
+  Save,
+  Share2,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from 'lucide-react'
+import { describeDataError } from '../app/persistence'
 import type { GraphicsQuality, MuseumSettings } from '../app/settingsStore'
 import { MAX_SENSITIVITY, MIN_SENSITIVITY } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
 import { useTranslation } from '../localization/useTranslation'
+import type { DataCode } from '../profiles'
 
 export interface MuseumMenuProps {
   open: boolean
   settings: MuseumSettings
+  guestMode?: boolean
+  canShare?: boolean
+  canExportPrivate?: boolean
+  isSavedLocally?: boolean
+  saveWarningCode?: DataCode | null
   onUpdateSettings: (patch: Partial<MuseumSettings>) => void
   onResume: () => void
   onReturnToAtrium: () => void
   onOpenMap: () => void
   onOpenCatalog: () => void
+  onOpenShare?: () => void
+  onExportPrivate?: () => void
+  onSaveLocal?: () => void
+  onBuildOwn?: () => void
   onEditAnswers: () => void
   onExitHome: () => void
 }
@@ -30,11 +46,20 @@ const QUALITY_OPTIONS: readonly GraphicsQuality[] = ['low', 'medium', 'high']
 export function MuseumMenu({
   open,
   settings,
+  guestMode = false,
+  canShare = false,
+  canExportPrivate = false,
+  isSavedLocally = false,
+  saveWarningCode = null,
   onUpdateSettings,
   onResume,
   onReturnToAtrium,
   onOpenMap,
   onOpenCatalog,
+  onOpenShare,
+  onExportPrivate,
+  onSaveLocal,
+  onBuildOwn,
   onEditAnswers,
   onExitHome,
 }: MuseumMenuProps) {
@@ -99,6 +124,52 @@ export function MuseumMenu({
 
         {/* Body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          {/* Guest banner */}
+          {guestMode && (
+            <div
+              data-testid="menu-guest-notice"
+              className="space-y-2.5 rounded-[var(--radius-sm)] border border-[#E3B341]/50 bg-[#3B260C]/50 p-3 text-xs text-[#F5D3A3]"
+            >
+              <p>{t('menu.guestNotice')}</p>
+              {onBuildOwn && (
+                <button
+                  type="button"
+                  data-testid="menu-build-own-btn"
+                  onClick={onBuildOwn}
+                  className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[#E3B341] px-3 py-1.5 text-xs font-semibold text-[#141413] hover:opacity-90"
+                >
+                  <Sparkles size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t('menu.buildOwn')}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Storage / quota warning with private export fallback */}
+          {!guestMode && saveWarningCode && (
+            <div
+              role="alert"
+              data-testid="menu-save-warning"
+              className="space-y-2 rounded-[var(--radius-sm)] border border-[#8A5314]/70 bg-[#3B260C]/60 p-3 text-xs text-[#F5D3A3]"
+            >
+              <div className="flex items-start gap-2">
+                <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <p>{describeDataError(saveWarningCode, locale)}</p>
+              </div>
+              {onExportPrivate && (
+                <button
+                  type="button"
+                  data-testid="menu-quota-export-btn"
+                  onClick={onExportPrivate}
+                  className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[var(--radius-sm)] bg-[#F5D3A3] px-3 py-1.5 text-xs font-semibold text-[#141413] hover:opacity-90"
+                >
+                  <Download size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t('share.quotaFallbackExport')}</span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Primary navigation actions */}
           <nav aria-label={t('menu.title')} className="space-y-2">
             <button
@@ -144,6 +215,61 @@ export function MuseumMenu({
               <span>{t('menu.openCatalog')}</span>
             </button>
           </nav>
+
+          {/* Save, Export & Share (private museum only) */}
+          {!guestMode && (canShare || canExportPrivate) && (
+            <section className="space-y-2 border-t border-[var(--color-hud-border)] pt-4">
+              {canShare && onOpenShare && (
+                <button
+                  type="button"
+                  data-testid="menu-share-btn"
+                  onClick={onOpenShare}
+                  className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-sm font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
+                >
+                  <Share2 size={15} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{t('menu.share')}</span>
+                </button>
+              )}
+
+              {canExportPrivate && onExportPrivate && (
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    data-testid="menu-export-private-btn"
+                    onClick={onExportPrivate}
+                    className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-sm font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
+                  >
+                    <Download size={15} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{t('menu.exportPrivate')}</span>
+                  </button>
+                  <p className="px-1 text-[11px] text-[var(--color-hud-text-secondary)]">
+                    {t('menu.exportPrivateHint')}
+                  </p>
+                </div>
+              )}
+
+              {!isSavedLocally && onSaveLocal && (
+                <button
+                  type="button"
+                  data-testid="menu-save-local-btn"
+                  onClick={onSaveLocal}
+                  className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-xs font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
+                >
+                  <Save size={14} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{t('menu.saveLocal')}</span>
+                </button>
+              )}
+
+              {isSavedLocally && (
+                <p
+                  data-testid="menu-saved-locally-badge"
+                  className="px-1 text-[11px] text-[var(--color-hud-text-secondary)]"
+                >
+                  {t('menu.savedLocally')}
+                </p>
+              )}
+            </section>
+          )}
 
           {/* Settings */}
           <section
@@ -278,15 +404,17 @@ export function MuseumMenu({
 
           {/* Secondary exit / edit actions */}
           <div className="space-y-2 border-t border-[var(--color-hud-border)] pt-4">
-            <button
-              type="button"
-              data-testid="menu-edit-btn"
-              onClick={onEditAnswers}
-              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-sm font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
-            >
-              <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
-              <span>{t('menu.editAnswers')}</span>
-            </button>
+            {!guestMode && (
+              <button
+                type="button"
+                data-testid="menu-edit-btn"
+                onClick={onEditAnswers}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-sm font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
+              >
+                <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('menu.editAnswers')}</span>
+              </button>
+            )}
 
             <button
               type="button"

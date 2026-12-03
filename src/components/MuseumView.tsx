@@ -1,15 +1,22 @@
 import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import {
+  buildPrivateDownloadBlob,
+  toStorageSettings,
+  triggerTextDownload,
+} from '../app/persistence'
 import type { MuseumSettings } from '../app/settingsStore'
 import { useSettingsStore } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
-import type { Exhibit, MuseumLayout } from '../core/schema'
+import type { Exhibit, MuseumLayout, MuseumSnapshot } from '../core/schema'
 import { resolveMaybeTranslation } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
+import type { DataCode } from '../profiles'
 import { ExhibitPanel } from './ExhibitPanel'
 import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
+import { ShareDialog } from './ShareDialog'
 import { TextCatalog } from './TextCatalog'
 import { buildPreviewLayout } from './previewLayout'
 
@@ -21,6 +28,10 @@ import { buildPreviewLayout } from './previewLayout'
 export interface MuseumViewProps {
   museumTitle?: string
   layout?: MuseumLayout
+  snapshot?: MuseumSnapshot | null
+  guestMode?: boolean
+  isSavedLocally?: boolean
+  saveWarningCode?: DataCode | null
   /** Slot na <MuseumScene>; gdy pominięty, renderuje pusty canvas dev. */
   children?: ReactNode
   /** Identyfikator eksponatu w zasięgu celownika (<= 3.5 m) lub null. */
@@ -45,6 +56,10 @@ export interface MuseumViewProps {
   travelTo?: (roomId: string) => void
   /** Opcjonalny callback aktualizacji ustawień (domyślnie używa useSettingsStore). */
   onUpdateSettings?: (patch: Partial<MuseumSettings>) => void
+  /** Zapis otwartego (np. zaimportowanego) prywatnego muzeum w tej przeglądarce. */
+  onSaveLocal?: () => void
+  /** Otwarcie własnego onboardingu z trybu gościa. */
+  onBuildOwn?: () => void
   /** Powrót do onboardingu z zachowaniem danych (profileToQuickAnswers). */
   onEditAnswers: () => void
   /** Wyjście na stronę główną. */
@@ -53,7 +68,7 @@ export interface MuseumViewProps {
   controlsFadeMs?: number
 }
 
-type OverlayMode = 'none' | 'menu' | 'map' | 'catalog'
+type OverlayMode = 'none' | 'menu' | 'map' | 'catalog' | 'share'
 
 function hasWebGlSupport(): boolean {
   if (typeof document === 'undefined') return false
@@ -127,6 +142,10 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function MuseumView({
   museumTitle,
   layout: providedLayout,
+  snapshot: providedSnapshot,
+  guestMode = false,
+  isSavedLocally = false,
+  saveWarningCode = null,
   children,
   nearestExhibitId = null,
   inspectedExhibitId,
@@ -139,12 +158,15 @@ export function MuseumView({
   returnToAtrium,
   travelTo,
   onUpdateSettings,
+  onSaveLocal,
+  onBuildOwn,
   onEditAnswers,
   onExitHome,
   controlsFadeMs,
 }: MuseumViewProps) {
   const { locale, t } = useTranslation()
   const profile = useAppStore(state => state.profile)
+  const storeSnapshot = useAppStore(state => state.activeSnapshot)
   const storeSettings = useSettingsStore()
 
   const settings: MuseumSettings = providedSettings ?? {
@@ -153,6 +175,9 @@ export function MuseumView({
     reducedMotion: storeSettings.reducedMotion,
   }
   const updateSettings = onUpdateSettings ?? storeSettings.updateSettings
+
+  const effectiveSnapshot =
+    providedSnapshot !== undefined ? providedSnapshot : storeSnapshot
 
   const layout = useMemo(
     () => providedLayout ?? buildPreviewLayout(profile),
@@ -230,6 +255,13 @@ export function MuseumView({
     setOverlay('none')
   }, [layout.rooms, returnToAtrium])
 
+  const handleExportPrivate = useCallback(() => {
+    if (!effectiveSnapshot) return
+    const storageSettings = toStorageSettings(locale, settings)
+    const download = buildPrivateDownloadBlob(effectiveSnapshot, storageSettings)
+    triggerTextDownload(download.filename, download.content)
+  }, [effectiveSnapshot, locale, settings])
+
   // Global keyboard shortcuts: E (inspect), M (map), Esc (menu when idle)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -247,7 +279,7 @@ export function MuseumView({
         return
       }
 
-      if ((event.key === 'm' || event.key === 'M') && !activeExhibit) {
+      if ((event.key === 'm' || event.key === 'M') && !activeExhibit && overlay !== 'share') {
         event.preventDefault()
         openOverlay(overlay === 'map' ? 'none' : 'map')
         return
@@ -285,6 +317,8 @@ export function MuseumView({
           nearestExhibitId={nearestExhibitId}
           nearestExhibitTitle={nearestExhibitTitle}
           reducedMotion={settings.reducedMotion}
+          guestMode={guestMode}
+          {...(onBuildOwn ? { onBuildOwn } : {})}
           {...(controlsFadeMs !== undefined ? { controlsFadeMs } : {})}
           onInspectNearest={handleInspectNearest}
           onOpenMap={() => openOverlay('map')}
@@ -296,7 +330,7 @@ export function MuseumView({
       <ExhibitPanel
         exhibit={activeExhibit}
         onClose={handleClosePanel}
-        onEditData={() => onEditAnswers()}
+        onEditData={() => (guestMode ? onBuildOwn?.() : onEditAnswers())}
       />
 
       {/* 2D Map (M) */}
@@ -314,14 +348,32 @@ export function MuseumView({
       <MuseumMenu
         open={overlay === 'menu'}
         settings={settings}
+        guestMode={guestMode}
+        canShare={!guestMode && Boolean(effectiveSnapshot)}
+        canExportPrivate={!guestMode && Boolean(effectiveSnapshot)}
+        isSavedLocally={isSavedLocally}
+        saveWarningCode={saveWarningCode}
         onUpdateSettings={updateSettings}
         onResume={() => setOverlay('none')}
         onReturnToAtrium={handleReturnToAtrium}
         onOpenMap={() => openOverlay('map')}
         onOpenCatalog={() => openOverlay('catalog')}
+        onOpenShare={() => openOverlay('share')}
+        onExportPrivate={handleExportPrivate}
+        {...(onSaveLocal ? { onSaveLocal } : {})}
+        {...(onBuildOwn ? { onBuildOwn } : {})}
         onEditAnswers={onEditAnswers}
         onExitHome={onExitHome}
       />
+
+      {/* Selective Share Dialog (PRODUCT §59, D-014) */}
+      {effectiveSnapshot && !guestMode && (
+        <ShareDialog
+          open={overlay === 'share'}
+          snapshot={effectiveSnapshot}
+          onClose={() => setOverlay('menu')}
+        />
+      )}
 
       {/* Accessible Text Catalog overlay */}
       {overlay === 'catalog' && (
@@ -332,7 +384,7 @@ export function MuseumView({
           <TextCatalog
             layout={layout}
             {...(museumTitle ? { museumTitle } : {})}
-            onEditExhibit={() => onEditAnswers()}
+            {...(!guestMode ? { onEditExhibit: () => onEditAnswers() } : {})}
             onBack={() => setOverlay('none')}
             onOpen3D={() => setOverlay('none')}
             webGlAvailable

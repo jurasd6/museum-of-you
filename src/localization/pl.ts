@@ -532,4 +532,84 @@ export const pl: Dictionary = {
   'map.travelAction': 'Przejdź do: {room}',
   'map.playerMarker': 'Twoja pozycja',
   'map.empty': 'Układ sal nie jest jeszcze dostępny.',
+
+  // Persistence, Export/Import & Error Messages (E2-03 / E2-08)
+  'data.error.quota':
+    'Pamięć przeglądarki jest pełna. Bieżące muzeum pozostaje otwarte w pamięci — wyeksportuj prywatną kopię (.museum), aby nie stracić danych.',
+  'data.error.storage':
+    'Nie udało się zapisać ani odczytać danych w przeglądarce. Bieżąca sesja pozostaje aktywna w pamięci.',
+  'data.error.unavailable':
+    'Lokalna pamięć przeglądarki lub kodowanie nie są dostępne w tym środowisku.',
+  'data.error.invalidSelection':
+    'Wybrane sale lub statystyki nie pasują do migawki muzeum.',
+  'data.error.invalidSchema':
+    'Plik lub link nie pasuje do poprawnego formatu Museum of You.',
+  'data.error.unsupportedVersion':
+    'Ten plik lub link udostępniania pochodzi z nieobsługiwanej wersji aplikacji.',
+  'data.error.invalidJson': 'Nie udało się odczytać pliku jako poprawnego dokumentu JSON.',
+  'data.error.invalidFragment':
+    'Ten link udostępniania jest niepełny lub uszkodzony. Nic nie zostało zapisane.',
+  'data.error.urlTooLong':
+    'Wybrany zestaw danych przekracza limit długości linku. Zapisz publiczny plik udostępniania — zawiera dokładnie ten sam podgląd bez limitu URL.',
+  'data.error.tooLarge':
+    'Plik lub pakiet przekracza dopuszczalny limit rozmiaru (5 MiB dla plików, 64 KiB dla linków).',
+
+  // Your Museums & File Import on Landing (PRODUCT §32, §39, §40)
+  'saved.heading': 'Twoje muzea',
+  'saved.subtitle':
+    'Zapisane wyłącznie lokalnie w tej przeglądarce. Otwórz dowolne muzeum ponownie lub wczytaj plik.',
+  'saved.empty': 'Brak zapisanych muzeów w tej przeglądarce.',
+  'saved.updatedAt': 'Zapisano {date}',
+  'saved.open': 'Otwórz',
+  'saved.delete': 'Usuń',
+  'saved.deleteConfirm': 'Potwierdź usunięcie',
+  'saved.cancel': 'Anuluj',
+  'saved.importFile': 'Wczytaj plik muzeum lub udostępnienia',
+  'saved.importHint': 'Obsługuje prywatne kopie .museum oraz publiczne pliki share (maks. 5 MiB).',
+  'saved.deleteAll': 'Usuń wszystkie dane',
+  'saved.deleteAllConfirm': 'Potwierdź usunięcie wszystkich danych',
+
+  // Menu Save / Export / Share & Guest Mode
+  'menu.share': 'Udostępnij wybrane dane',
+  'menu.exportPrivate': 'Eksportuj prywatną kopię (.museum)',
+  'menu.exportPrivateHint':
+    'Plik prywatny: zawiera wszystkie Twoje odpowiedzi, profil i ustawienia.',
+  'menu.saveLocal': 'Zapisz w tej przeglądarce',
+  'menu.savedLocally': 'Zapisano w tej przeglądarce',
+  'menu.guestNotice':
+    'Zwiedzasz muzeum udostępnione przez kogoś. Dane nie są zapisywane na Twoim urządzeniu.',
+  'menu.buildOwn': 'Zbuduj własne muzeum',
+
+  // Guest Mode & Broken Share Links
+  'guest.badge': 'Muzeum udostępnione przez kogoś',
+  'guest.buildOwn': 'Zbuduj własne',
+  'guest.brokenLinkTitle': 'Nie udało się otworzyć udostępnionego linku',
+  'guest.dismiss': 'Zamknij',
+
+  // Share Dialog (PRODUCT §59, D-014, E2-03)
+  'share.title': 'Udostępnij wybrane dane muzeum',
+  'share.subtitle':
+    'Domyślnie nic prywatnego nie jest zaznaczone. Wybierz świadomie tylko te sale i statystyki, które mają trafić do publicznego linku.',
+  'share.close': 'Zamknij okno udostępniania',
+  'share.roomsTitle': '1. Wybierz sale',
+  'share.roomRequired': 'Wymagane wejście',
+  'share.statsTitle': '2. Wybierz statystyki do udostępnienia',
+  'share.noStatsAvailable':
+    'W tym muzeum nie ma jeszcze statystyk z katalogu do udostępnienia.',
+  'share.statAsOf': 'Stan na {date}',
+  'share.statInputsTitle': 'Uwzględnione dane wejściowe (odznaczenie wyklucza statystykę):',
+  'share.seedLabel': 'Publiczne ziarno układu (seed)',
+  'share.seedRegenerate': 'Wylosuj nowy seed',
+  'share.seedHint':
+    'Niezależne losowe ziarno (crypto.getRandomValues) oddzielone od prywatnego muzeum.',
+  'share.previewTitle': '3. Pełny podgląd dokładnie tego, co trafi do linku',
+  'share.previewSummary': 'Sale: {rooms} · Statystyki: {stats} · publiczny seed {seed}',
+  'share.previewJsonToggle': 'Pokaż dokładny JSON pakietu',
+  'share.d014Warning':
+    'Każdy, kto ma link, może odczytać zawarte w nim dane. Link nie jest szyfrowany.',
+  'share.copyLink': 'Kopiuj link udostępniania',
+  'share.copied': 'Skopiowano link udostępniania',
+  'share.exportPublicFile': 'Zapisz publiczny plik',
+  'share.urlReadyLabel': 'Wygenerowany link udostępniania (tylko do odczytu)',
+  'share.quotaFallbackExport': 'Eksportuj prywatną kopię .museum teraz',
 }
