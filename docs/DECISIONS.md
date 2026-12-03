@@ -74,5 +74,14 @@ Serwery dev/preview/e2e wyłącznie na 127.0.0.1 (Playwright już tak działa: p
 ## D-024 — Rola 13 łączona z 8 na MVP
 Storage & Sharing (src/storage, src/sharing, src/profiles) przejmuje agent Museum Statistics — zna schematy core i kontrakty statystyk (projekcja publiczna share wymaga wiedzy o inputs statystyk). Brak konfliktu plików z innymi agentami.
 
+## D-025 — Konwencje layoutu (E1-03)
+yaw = Object3D.rotation.y, przód modelu = +Z. position y = 0 to podłoga; wysokość oczu (1,65 m) dodaje kamera. Nadproże nad portalem (od door.height = 3,2 m) rysuje renderer. Szczegóły: `docs/handoff/E1-03.md`.
+
+## D-026 — Wyłączenie dostawcy claude od 2026-12-04 04:00 (decyzja użytkownika)
+Od tej chwili ani główny model, ani zapas żadnego agenta nie korzysta z dostawcy `claude`; modele Claude tylko przez `cursor`. Łańcuchy zapasowe agentów Generator, Statistics, Frontend, World i Reviewer przestawione na same modele Cursora (2026-12-03). Code Reviewer (17, z rolą 15 na MVP) powołany na cursor gpt-6.2-astra.
+
+## D-027 — Port e2e zależny od worktree
+`playwright.config.ts` wylicza port 4200–4899 z hasha katalogu (nadpisanie: `E2E_PORT`), tylko 127.0.0.1 — równoległe e2e agentów w różnych worktree nie kolidują.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
