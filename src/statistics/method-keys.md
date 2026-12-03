@@ -92,5 +92,7 @@ samego okresu; tabliczka zachowuje opis okresu źródłowego.
 | `period: activity-total / typical-year` | Suma za znany okres aktywności / zastępnik za typowy rok. Ranking dotyczy liczby przedstawianych jednostek, nie znaczenia życiowego. | Total for the known activity period / typical-year fallback. Ranking compares the number of units to depict, not life importance. |
 
 `activityClocks` zachowuje źródło, metodę i jednostki statystyki `.rate`. Brak stawki nie daje zegara z zerem.
+Stawka z kilku deklaracji jest co najmniej `calculated`. Gdy możliwe wartości wieku dają różne bieżące stawki, wynik jest `estimate` z `age.assumed` i granicami wieku. / A sum of declarations is at least calculated. A current rate that varies across possible ages is estimated and includes its age assumption.
+Do bilansu potrzeba potwierdzenia rozłączności każdej pary niezerowych czasów. Brak pytania o parę nie oznacza rozłączności. / A time budget requires evidence for every pair of positive durations; an unasked overlap question does not exclude overlap.
 `futureScenario` stosuje opisane wyżej metody `future-scenario` / `future-scenario-adjusted` dla wszystkich horyzontów i znanych stawek.
 Brak ekstrapolacji wieku końcowego. / Clocks retain the source daily rate; a missing rate is not zero. Scenarios never project an end age.

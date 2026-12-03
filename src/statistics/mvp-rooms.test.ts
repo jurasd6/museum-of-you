@@ -51,7 +51,10 @@ describe('daily budget and clocks', () => {
   it('returns calendar-day hours, original provenance and genuine unallocated time', () => {
     const { profile, stats } = data(answers)
     const h = hourglass(profile, stats)
-    expect(h).toMatchObject({ balanced: true, exceedsDay: false, hoursPerDay: 16, rest: { hoursPerDay: 8, share: 1 / 3 } })
+    expect(h).toMatchObject({ balanced: false, exceedsDay: false, hoursPerDay: 16 })
+    expect(h.rest).toBeUndefined()
+    const pair = data({ 'work-study': answers['work-study'], screen: answers.screen })
+    expect(hourglass(pair.profile, pair.stats)).toMatchObject({ balanced: true, rest: { hoursPerDay: 17 } })
     expect(h.activities.find(a => a.activity === 'movement')).toMatchObject({ hoursPerDay: 1, share: 1 / 24 })
     const clocks = activityClocks(stats)
     expect(clocks.map(c => [c.activity, c.hoursPerDay])).toEqual([['movement', 1], ['screen', 2], ['sleep', 8], ['work-study', 5]])
