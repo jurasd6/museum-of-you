@@ -13,7 +13,7 @@ async function openHarness(page: Page, errors: string[]) {
 
 const player = (page: Page) => page.evaluate(() => window.__museumDebug!.player)
 
-test('harness loads the fixture museum on a live WebGL canvas without console errors', async ({ page }) => {
+test('harness loads the generated museum on a live WebGL canvas without console errors', async ({ page }) => {
   const errors: string[] = []
   await openHarness(page, errors)
 
@@ -40,7 +40,8 @@ test('harness loads the fixture museum on a live WebGL canvas without console er
 test('holding W for ~1 s moves the camera; releasing stops it', async ({ page }) => {
   const errors: string[] = []
   await openHarness(page, errors)
-  await page.evaluate(() => window.__museumDebug!.teleport(8, 20, 0)) // wolne miejsce w atrium, na zachód od rzeźby
+  const atrium = await page.evaluate(() => window.__museumDebug!.rooms.find(r => r.kind === 'atrium')!.bounds)
+  await page.evaluate(([x, z]) => window.__museumDebug!.teleport(x!, z!, 0), [atrium.x + 4, atrium.z + atrium.depth - 4]) // wolny róg atrium, z dala od rzeźby i drzwi
   const before = await player(page)
 
   await page.keyboard.down('KeyW')
@@ -94,5 +95,24 @@ test('Home returns to the atrium spawn; focus loss clears held keys', async ({ p
   const after = await player(page)
   expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(0.3) // wejście wyzerowane po utracie fokusu
   await page.keyboard.up('KeyW')
+  expect(errors).toEqual([])
+})
+
+test('profile without data for a room (senior, empty Digital) still renders cleanly', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.goto('/harness.html?quality=low&profile=example-senior')
+  await page.waitForFunction(() => window.__museumDebug?.ready === true, null, { timeout: 60_000 })
+  expect(await page.evaluate(() => window.__museumDebug!.profileId)).toBe('example-senior')
+  const digital = await page.evaluate(() => window.__museumDebug!.rooms.find(r => r.kind === 'digital')!)
+  const hasExhibits = await page.evaluate(id => window.__museumDebug!.exhibits.some(e => e.roomId === id), digital.id)
+  expect(hasExhibits).toBe(false)
+  await page.evaluate(([x, z]) => window.__museumDebug!.teleport(x!, z!, 0), [digital.bounds.x + digital.bounds.width / 2, digital.bounds.z + digital.bounds.depth - 1.5])
+  await page.waitForTimeout(1000)
+  const stats = await page.evaluate(() => window.__museumDebug!.stats())
+  expect(stats.drawCalls).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })

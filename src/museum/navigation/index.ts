@@ -51,3 +51,9 @@ export function nearestExhibit(
 export function roomAt(layout: Pick<MuseumLayout, 'modules'>, x: number, z: number): string | undefined {
   return layout.modules.find(m => x >= m.bounds.x && x < m.bounds.x + m.bounds.width && z >= m.bounds.z && z < m.bounds.z + m.bounds.depth)?.roomId
 }
+
+/** Sale bez ¿adnego eksponatu (poza atrium) = brak danych; renderer pokazuje w nich tabliczkê `room.empty`. */
+export function findEmptyRooms(layout: MuseumLayout): MuseumLayout['rooms'] {
+  const occupied = new Set(layout.exhibits.map(e => e.roomId))
+  return layout.rooms.filter(room => room.kind !== 'atrium' && !occupied.has(room.id))
+}

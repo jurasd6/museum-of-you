@@ -3,7 +3,7 @@ import { MonumentalCounterView } from './MonumentalCounterView'
 import { ObjectWallView } from './ObjectWallView'
 import type { ExhibitView } from './types'
 
-export type { ExhibitLabel, ExhibitLabels, ExhibitView, ExhibitViewProps } from './types'
+export type { EmptyRoomLabel, EmptyRoomLabels, ExhibitLabel, ExhibitLabels, ExhibitView, ExhibitViewProps } from './types'
 export { Plaque, PlaqueStand } from './Plaque'
 export { objectWallLayout } from './wall-layout'
 export { timelineLayout } from './timeline-layout'

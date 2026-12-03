@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlayerState } from '../../camera'
 import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats } from '../MuseumScene'
-import { createFixtureLayout } from '../fixtures/museum-fixture'
-import { harnessLabel } from './labels'
+import type { MuseumLayout } from '../../core/schema'
+import { generateLayout, makeConfig, seedFromProfile, SLICE_ROOMS } from '../../museum/generator'
+import { exampleProfiles } from '../../museum/generator/fixtures/profiles'
+import { calculateStatistics } from '../../statistics'
+import { harnessEmptyRoom, harnessLabel } from './labels'
 
 /** Stan debugowy dostępny w e2e i w konsoli (`window.__museumDebug`) — tylko w trybie dev. */
 export interface MuseumDebug {
   readonly ready: boolean
+  /** Id przykładowego profilu, z którego wygenerowano muzeum (?profile=, domyślnie example-full). */
+  readonly profileId: string
   readonly player: PlayerState
   readonly nearestExhibitId: string | undefined
   readonly inspectedExhibitId: string | undefined
@@ -30,9 +35,18 @@ const hudStyle = {
   font: '13px/1.4 "Inter Variable", system-ui, sans-serif', pointerEvents: 'none', maxWidth: 420,
 } as const
 
-/** Podgląd i e2e sceny na fixture (dev-only). Po scaleniu generatora podmieniamy fixture na `generateLayout`. */
+const DEFAULT_PROFILE = 'example-full'
+
+/** Muzeum z prawdziwego generatora dla przykładowego (fikcyjnego) profilu — ten sam potok co w aplikacji. */
+function generateExample(profileId: string): MuseumLayout {
+  const example = exampleProfiles.find(p => p.id === profileId) ?? exampleProfiles.find(p => p.id === DEFAULT_PROFILE)!
+  return generateLayout(makeConfig(calculateStatistics(example.profile), seedFromProfile(example.profile), [...SLICE_ROOMS]))
+}
+
+/** Podgląd i e2e sceny na układzie z generatora (dev-only); ?profile=example-senior|example-student, ?quality=. */
 export function Harness() {
-  const layout = useMemo(() => createFixtureLayout(), [])
+  const profileId = useMemo(() => new URLSearchParams(location.search).get('profile') ?? DEFAULT_PROFILE, [])
+  const layout = useMemo(() => generateExample(profileId), [profileId])
   const quality = useMemo(() => parseQuality(new URLSearchParams(location.search).get('quality')), [])
   const [nearest, setNearest] = useState<string | undefined>()
   const [inspected, setInspected] = useState<string | undefined>()
@@ -43,6 +57,7 @@ export function Harness() {
   useEffect(() => {
     const debug: MuseumDebug = {
       get ready() { return api.current !== undefined },
+      profileId,
       get player() { return api.current?.getPlayer() ?? { x: NaN, z: NaN, yaw: 0, pitch: 0 } },
       get nearestExhibitId() { return state.current.nearest },
       get inspectedExhibitId() { return state.current.inspected },
@@ -56,7 +71,7 @@ export function Harness() {
     }
     window.__museumDebug = debug
     return () => { delete window.__museumDebug }
-  }, [layout])
+  }, [layout, profileId])
 
   const onNearest = useCallback((id: string | undefined) => { state.current.nearest = id; setNearest(id) }, [])
   const onInspect = useCallback((id: string) => { state.current.inspected = id; setInspected(id) }, [])
@@ -70,6 +85,7 @@ export function Harness() {
       <MuseumScene
         layout={layout}
         labels={harnessLabel}
+        emptyRoomLabel={harnessEmptyRoom}
         quality={quality}
         onInspect={onInspect}
         onExit={onExit}

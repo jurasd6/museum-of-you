@@ -64,8 +64,10 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel): 
   ctx.textAlign = 'left'
 
   ctx.fillStyle = BRASS
-  ctx.font = `600 26px ${FONT.ui}`
-  ctx.fillText(label.kindLabel.toUpperCase(), pad, 62)
+  if (label.kindLabel) {
+    ctx.font = `600 26px ${FONT.ui}`
+    ctx.fillText(label.kindLabel.toUpperCase(), pad, 62)
+  }
   ctx.fillRect(pad, 76, 72, 3)
 
   ctx.fillStyle = INK
@@ -74,10 +76,13 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel): 
   titleLines.forEach((line, i) => ctx.fillText(line, pad, 146 + i * 58))
 
   const valueY = 146 + titleLines.length * 58 + 76
-  fit(ctx, label.value, FONT.mono, 700, 84, inner)
-  ctx.fillText(label.value, pad, valueY)
-
   let y = valueY + 54
+  if (label.value) {
+    fit(ctx, label.value, FONT.mono, 700, 84, inner)
+    ctx.fillText(label.value, pad, valueY)
+  } else {
+    y = 146 + titleLines.length * 58 + 28 // zawiadomienie bez wartości (np. pusta sala)
+  }
   if (label.scaleLegend) {
     ctx.fillStyle = BRASS
     fit(ctx, label.scaleLegend, FONT.mono, 600, 34, inner, 22)
@@ -92,13 +97,13 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel): 
   ctx.globalAlpha = 0.6
   ctx.font = `500 24px ${FONT.ui}`
   ctx.textAlign = 'right'
-  ctx.fillText(label.hint, CANVAS_W - pad, CANVAS_H - 34)
+  if (label.hint) ctx.fillText(label.hint, CANVAS_W - pad, CANVAS_H - 34)
   ctx.globalAlpha = 1
 }
 
 const fontsFor = (label: ExhibitLabel): [string, string][] => [
   [`600 54px ${FONT.title}`, label.title],
-  [`700 84px ${FONT.mono}`, label.value + (label.scaleLegend ?? '')],
+  [`700 84px ${FONT.mono}`, (label.value || '0') + (label.scaleLegend ?? '')],
   [`400 27px ${FONT.ui}`, label.method + label.hint + label.kindLabel],
 ]
 

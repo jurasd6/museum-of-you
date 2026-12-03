@@ -1,5 +1,5 @@
 import type { Exhibit } from '../../core/schema'
-import type { ExhibitLabel } from '../../museum/exhibits/views'
+import type { EmptyRoomLabel, ExhibitLabel } from '../../museum/exhibits/views'
 
 /** Teksty harnessu (dev-only, angielskie literały) — aplikacja dostarcza własne przez słowniki i `Intl`. */
 const NAMES: Readonly<Record<string, { title: string; noun: string }>> = {
@@ -32,4 +32,9 @@ export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
     ...(legend && { scaleLegend: legend }),
     hint: '[E] Details',
   }
+}
+
+/** Tabliczka pustej sali (klucz `room.empty` po stronie aplikacji). */
+export function harnessEmptyRoom(): EmptyRoomLabel {
+  return { title: 'No data for this room yet', description: 'Add more details about your life to fill it.' }
 }

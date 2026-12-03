@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { Exhibit } from '../../../core/schema'
+import type { Exhibit, Room } from '../../../core/schema'
 
 /**
  * Teksty tabliczki 3D — gotowe stringi od aplikacji (język, formatowanie liczb, etykiety FACT/CALCULATED/ESTIMATE).
@@ -19,6 +19,14 @@ export interface ExhibitLabel {
   readonly hint: string
 }
 export type ExhibitLabels = (exhibit: Exhibit) => ExhibitLabel
+
+/** Tabliczka sali bez eksponatów (brak danych) — gotowe teksty od aplikacji (klucz i18n `room.empty`). */
+export interface EmptyRoomLabel {
+  readonly title: string
+  /** Wyjaśnienie, np. jak uzupełnić dane. */
+  readonly description?: string
+}
+export type EmptyRoomLabels = (room: Room) => EmptyRoomLabel
 
 /**
  * Układ lokalny widoku: początek = środek dolnej ściany bryły `exhibit.size` (XZ środka obrysu, Y dołu),

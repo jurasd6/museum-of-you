@@ -3,10 +3,11 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { spawnState, type PlayerState } from '../camera'
 import { DesktopControls } from '../controls/desktop/DesktopControls'
 import type { MuseumLayout } from '../core/schema'
-import type { ExhibitLabels } from '../museum/exhibits/views'
+import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
 import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
+import { EmptyRoomNotices } from './EmptyRoomNotices'
 import { Exhibits } from './Exhibits'
 import { PlayerContext } from './player-context'
 import { DEFAULT_QUALITY, QUALITY_PRESETS, type Quality } from './quality'
@@ -40,6 +41,8 @@ export interface MuseumSceneProps {
   readonly layout: MuseumLayout
   /** Teksty tabliczek 3D (gotowe stringi od aplikacji). */
   readonly labels: ExhibitLabels
+  /** Tabliczka sali bez eksponatów (brak danych, klucz `room.empty`). Bez propa sale bez eksponatów nie dostają tabliczki. */
+  readonly emptyRoomLabel?: EmptyRoomLabels
   /** E przy najbliższym eksponacie w zasięgu i polu widzenia. Kursor zostaje zwolniony. */
   readonly onInspect: (exhibitId: string) => void
   /** Esc przy zwolnionym kursorze (pierwszy Esc zwalnia Pointer Lock). */
@@ -77,7 +80,7 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
  * widoków, światło Modern Gallery i kontroler desktop (Pointer Lock, WASD, E, Home/R). Jakość: `low | medium | high`.
  */
 export function MuseumScene({
-  layout, labels, onInspect, onExit, quality = DEFAULT_QUALITY,
+  layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady, className, style,
 }: MuseumSceneProps) {
   const preset = QUALITY_PRESETS[quality]
@@ -104,6 +107,7 @@ export function MuseumScene({
           <Architecture layout={layout} />
           <AtriumSculpture layout={layout} />
           <Exhibits exhibits={layout.exhibits} labels={labels} />
+          <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
           <SceneLighting layout={layout} preset={preset} />
           <DesktopControls
             layout={layout}
