@@ -1,19 +1,36 @@
 # TASKS.md — backlog Museum of You
 
 Status: `todo` · `in-progress` · `review` · `done` · `blocked`. Edytuje tylko Orchestrator.
+Gałęzie: `agent/<rola>/<task-id>`, worktree `..\museum-of-you-wt\<task-id>` (D-010).
 
-## Etap 0 — Research i fundamenty (§52)
+## Etap 0 — Research i fundamenty (§52) — ZAMKNIĘTY
 
 | ID | Zadanie | Rola | Zależy od | Status |
 |----|---------|------|-----------|--------|
 | E0-01 | Research konkurencji i oryginalności (§5) → `docs/RESEARCH.md` z tabelą konkurencji | 1 | — | done (bramka §5: brak bezpośredniego odpowiednika) |
-| E0-02 | Zakres MVP i vertical slice, priorytety, decyzje produktowe → `docs/ROADMAP.md` | 0 | — | done |
-| E0-03 | Architektura, struktura `src/`, wersjonowane schematy danych (§42–43), interfejsy modułów, kontrakt generator ↔ renderer → `docs/ARCHITECTURE.md` | 3 | E0-02 | in-progress (`agent/architect/E0-03`) |
-| E0-04 | UX onboardingu Quick Museum, landing, HUD, design system v0, art direction Modern Gallery (§7, §8, §13, §44) → `docs/design/` | 2 | E0-02 | done (scalone 386596a) |
-| E0-05 | Weryfikacja kompatybilności bibliotek i szkielet repo (Vite + TS strict + Tailwind + ESLint + Vitest + Playwright), schematy Zod, PRNG | 3 | E0-03 | in-progress (razem z E0-03) |
-| E0-06 | Lista zadań etapu 1 (vertical slice §53) z AC i właścicielami | 0 | E0-03, E0-04 | todo |
+| E0-02 | Zakres MVP i vertical slice → `docs/ROADMAP.md` | 0 | — | done |
+| E0-03 | Architektura, schematy, kontrakty → `docs/ARCHITECTURE.md` | 3 | E0-02 | done (scalone 969907c) |
+| E0-04 | UX, design system v0, art direction Modern Gallery → `docs/design/` | 2 | E0-02 | done (scalone 386596a) |
+| E0-05 | Szkielet repo (Vite, TS strict, Tailwind, ESLint, Vitest, Playwright), schematy Zod, PRNG | 3 | E0-03 | done (scalone 969907c) |
+| E0-06 | Lista zadań etapu 1 z AC i właścicielami | 0 | E0-03, E0-04 | done |
 
-Bramka (§5): jeśli E0-01 znajdzie bezpośredni odpowiednik głównej mechaniki — Orchestrator informuje użytkownika przed kosztowną implementacją (etap 1).
+## Etap 1 — Vertical slice (§53, DoD w `docs/ROADMAP.md`)
 
-## Etap 1 — Vertical slice (§53) · Etap 2 — MVP (§54) · Etap 3 — Viral (§55) · Etap 4 (§56) · Etap 5 (§57)
-Rozpisuje Orchestrator po E0-06.
+Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (D-015).
+
+| ID | Zadanie | Rola / agent | Zależy od | Status |
+|----|---------|------|-----------|--------|
+| E1-00 | Kontrakt Quick: rozszerzenie ProfileInput (zainteresowania, podróże, nakładanie aktywności), katalog pytań Quick (`src/core/quick.ts`) + czysta funkcja odpowiedzi → ProfileInput, testy | 3 Architect | E0-05 | in-progress |
+| E1-01 | S1 Life Statistics Engine (`src/statistics/`) + biblioteka porównań v0 ze źródłami | 8 Statistics | E1-00 | todo |
+| E1-02 | S3/S4 faza A: czyste katalogi modułów (`museum/architecture`, `rooms`), definicje 3 typów eksponatów (`museum/exhibits/definitions`), `movePlayer` (`museum/physics`) + testy | 5+7+9 World | E0-05 | in-progress |
+| E1-03 | S2 Generator: makeConfig, generateLayout, validateLayout, fallback, mapa, siatka kolizji | 4 Generator | E1-01 (typy), E1-02 | todo |
+| E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-03 | todo |
+| E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 | todo |
+| E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu | 10 Frontend | E1-01, E1-03, E1-04, E1-05 | todo |
+| E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
+| E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |
+
+Bramka zamknięcia etapu 1: DoD z ROADMAP, Orchestrator sam uruchamia `npm ci`, typecheck, lint, test, build, test:e2e i przechodzi slice w przeglądarce.
+
+## Etap 2 — MVP (§54) · Etap 3 (§55) · Etap 4 (§56) · Etap 5 (§57)
+Rozpisuje Orchestrator po zamknięciu etapu 1. Znane: code-splitting bundla (1,14 MB, ostrzeżenie Vite) — Performance w etapie 2.

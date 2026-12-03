@@ -30,5 +30,23 @@ Główny katalog repo zawsze na `main` (edytuje Orchestrator: dokumenty koordyna
 ## D-011 — Bramka oryginalności zaliczona (2026-12-03)
 E0-01: nie znaleziono bezpośredniego odpowiednika (FPP + proceduralne muzeum z nawyków + fizyczna skala, local-first). Kontynuujemy bez pytania użytkownika. Nie twierdzimy „pierwszy na świecie” (§5). Wyróżnik do eksponowania: The Scale Room.
 
+## D-012 — Determinizm generatora v1 (propozycja Architekta, przyjęta)
+Seed = FNV-1a 32 z bajtów UTF-16LE kanonicznego JSON odpowiedzi + dnia odniesienia `asOf`; PRNG Mulberry32; seed zapamiętany przy edycji. Zmiana PRNG, kolejności losowań, katalogu modułów lub reguł grupowania → podniesienie generatorVersion.
+
+## D-013 — Trzy niezależne wersje
+`schemaVersion` (kształt danych), `generatorVersion` (algorytm), `formatVersion` (opakowanie linku). Migracje N→N+1 czyste i walidowane.
+
+## D-014 — Share v0
+Publiczna projekcja (wybrane sale i statystyki, osobny seed), JSON → gzip → base64url we fragmencie `#m=0.<gen>.<data>`. Limity: 8192 znaki całego URL, 64 KiB po rozpakowaniu, sprawdzane przed i w trakcie dekompresji. Bez zdjęć i prywatnego profilu. Nie jest szyfrowaniem — komunikat dla użytkownika.
+
+## D-015 — Obsada etapu 1 i limit Claude
+Role 5+7+9 połączone w jednego agenta Claude Sonnet („Museum World”) na slice — wspólne pliki sceny, eksponatów i ruchu, brak konfliktów. Agenci Claude (World, Generator) pracują po kolei: E1-02 → E1-03 → E1-04. Codex (Architect, Statistics, QA, Reviewer) i Gemini (Frontend) równolegle.
+
+## D-016 — Stos npm (E0-05)
+React 19.3.1, R3F 9.8.2, Three 0.187.0, Vite 8.4.1, TS 6.0.3 (TS 7 poza zakresem typescript-eslint), Tailwind 4.3.5, Zod 4.6.7, Vitest 5.1.2, Playwright 1.65.2. Drei, Zustand, Dexie, RTL — dodawane przy pierwszym użyciu (wersje sprawdzone w ARCHITECTURE §9).
+
+## D-017 — Identyfikatory statystyk slice'a
+Wspólny kontrakt ról 3/4/7/8 (stała w `src/core`, dodaje Architekt w E1-00). Sumy za życie: `coffee.total`, `tea.total`, `water.total`, `reading-pages.total`, `steps.total` (sztuki), `sleep.hours`, `work-study.hours`, `screen.hours`, `music.hours`, `movement.hours` (godziny), `life.days` (dni od urodzenia do asOf, zwykle estimate). Stawki dzienne: `<activity>.rate`. Pochodne: `<id>.years` itp. dopuszczalne, ale eksponaty slice'a wiążą się tylko z powyższymi. Brak danych → brak statystyki (nie zero).
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
