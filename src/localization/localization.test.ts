@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { quickAnswersToProfile, QUICK_MUSEUM_NAME, QUICK_QUESTIONS } from '../core/quick'
 import { ProfileInputSchema } from '../core/schema'
-import { calculateStatistics, compareStatistic, futureScenario } from '../statistics'
+import { calculateStatistics, collectionExtent, compareStatistic, futureScenario, hourglass, lifeTimeline, scaleCandidates, scaleStory, wallOfDays } from '../statistics'
 import {
   dictionaries,
   formatDate,
@@ -167,8 +167,55 @@ describe('localization', () => {
     const futureAdjusted = futureScenario(quickStats, 'coffee', 10, 3)
     const lifeComp = compareStatistic(quickStats.values.find(s => s.id === 'life.days')!)
     const sleepComp = compareStatistic(quickStats.values.find(s => s.id === 'sleep.hours')!)
-    for (const extra of [futureDefault, futureAdjusted, lifeComp, sleepComp]) {
+    const coffeeStat = quickStats.values.find(s => s.id === 'coffee.total')!
+    const stepsStat = quickStats.values.find(s => s.id === 'steps.total')!
+    const modelSize = { width: 0.08, height: 0.09, depth: 0.08 }
+    const extentLine = collectionExtent(coffeeStat, modelSize, 'line')
+    const extentStack = collectionExtent(coffeeStat, modelSize, 'stack')
+    const extentVolume = collectionExtent(100, modelSize, 'volume')
+    const scaleStories = [
+      ...scaleStory(coffeeStat, modelSize),
+      ...scaleStory(stepsStat),
+      ...scaleStory(quickStats.values.find(s => s.id === 'sleep.hours')!),
+      ...scaleCandidates(quickStats).flatMap(c => c.scaleStory),
+    ]
+    for (const extra of [
+      futureDefault,
+      futureAdjusted,
+      lifeComp,
+      sleepComp,
+      extentLine,
+      extentStack,
+      extentVolume,
+      ...scaleStories,
+    ]) {
       if (extra) allStats.push(extra)
+    }
+
+    // E2-01 MVP room method keys (wall-of-days, life-timeline, hourglass) + reference names
+    for (const methodKey of [
+      wallOfDays(quickProfile, quickStats)?.method,
+      lifeTimeline(quickProfile)?.method,
+      hourglass(quickProfile, quickStats).method,
+    ]) {
+      expect(methodKey).toBeDefined()
+      expect(dictionaries.en).toHaveProperty(methodKey!)
+      expect(dictionaries.pl).toHaveProperty(methodKey!)
+    }
+
+    for (const refKey of [
+      'ref.group-of-ten',
+      'ref.input-statistic',
+      'ref.liberty-torch',
+      'ref.liberty-hand',
+      'ref.goal-width',
+      'ref.crossbar',
+      'ref.metre-cube',
+      'ref.juice-box',
+      'ref.soda-can',
+    ]) {
+      expect(dictionaries.en).toHaveProperty(refKey)
+      expect(dictionaries.pl).toHaveProperty(refKey)
     }
 
     expect(allStats.length).toBeGreaterThan(25)

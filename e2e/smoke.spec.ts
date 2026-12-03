@@ -108,3 +108,62 @@ test('mobile viewport (390x844) renders landing and onboarding cleanly', async (
 
   expect(errors).toEqual([])
 })
+
+test('museum view opens Esc menu, toggles settings, and opens 2D map on desktop & mobile', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Build My Museum' }).click()
+  for (let step = 1; step <= 8; step++) {
+    await page.getByRole('button', { name: step % 2 === 0 ? 'Skip' : 'Next' }).click()
+  }
+  await page.getByRole('button', { name: 'Generate My Museum' }).click()
+  const enterButton = page.getByRole('button', { name: 'Enter Museum' })
+  await expect(enterButton).toBeEnabled({ timeout: 5000 })
+  await enterButton.click()
+
+  // HUD visible
+  await expect(page.getByTestId('museum-hud')).toBeVisible()
+  await expect(page.getByTestId('hud-room-label')).toHaveText('Atrium')
+  await expect(page.getByTestId('hud-reticle')).toBeVisible()
+
+  // Open Esc menu, adjust setting, switch to PL & back to EN
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-menu')).toBeVisible()
+  await page.getByTestId('settings-quality-high').click()
+  await expect(page.getByTestId('settings-quality-high')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('settings-lang-pl').click()
+  await expect(page.getByTestId('menu-resume-btn')).toContainText('Wznów')
+  await page.getByTestId('settings-lang-en').click()
+
+  // Open 2D Map from menu, travel to Hall of Habits
+  await page.getByTestId('menu-map-btn').click()
+  await expect(page.getByTestId('museum-map')).toBeVisible()
+  await expect(page.getByTestId('museum-map-svg')).toBeVisible()
+  await page.getByTestId('map-room-room-habits').click()
+  await expect(page.getByTestId('museum-map')).toHaveCount(0)
+  await expect(page.getByTestId('hud-room-label')).toHaveText('Hall of Habits')
+
+  // Open Map via M shortcut and close via Escape
+  await page.keyboard.press('m')
+  await expect(page.getByTestId('museum-map')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-map')).toHaveCount(0)
+
+  // Verify mobile viewport (390x844) usability for HUD, Menu, and Map
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByTestId('hud-menu-btn').click()
+  await expect(page.getByTestId('museum-menu')).toBeVisible()
+  await page.getByTestId('menu-map-btn').click()
+  await expect(page.getByTestId('museum-map')).toBeVisible()
+  await page.getByTestId('map-close-btn').click()
+  await expect(page.getByTestId('museum-map')).toHaveCount(0)
+
+  expect(errors).toEqual([])
+})

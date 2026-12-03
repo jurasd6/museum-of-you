@@ -246,6 +246,18 @@ export const en = {
     'Scenario with an adjusted rate (slider) × years × 365.25 — not a forecast',
   'stat.method.comparison-ratio':
     'Comparison = value ÷ reference value (source shown with the reference)',
+  'stat.method.extent-line': 'Gapless line length = count × model width; m ÷ 1000 → km',
+  'stat.method.extent-stack': 'Stack height without gaps or nesting = count × model height; m ÷ 1000 → km',
+  'stat.method.extent-volume':
+    'Sum of model bounding boxes = count × width × height × depth × 1000 L/m³; not material volume or cup capacity',
+  'stat.method.convert-time': 'Converted time = input duration × conversion factor; conventional year = 365.25 days',
+  'stat.method.groups-of-ten': 'Equivalent groups of ten units = value ÷ 10 (including fractional groups)',
+  'stat.method.wall-of-days':
+    'One row per year of age. Whole cells = difference of floored cumulative day boundaries (365.25 days/year); partialDay is the remaining fraction. These are not calendar dates.',
+  'stat.method.life-timeline':
+    'Rows and markers use half-open age intervals. A dated event maps to assumed age + (event day − reference day) ÷ 365.25. No history is drawn for an unknown start.',
+  'stat.method.hourglass':
+    'Share = activity hours in a typical week ÷ 168. Overlap, uncertainty or excess yields independent shares, not a budget.',
 
   // Statistics input keys (src/statistics/method-keys.md)
   'stat.input.declared': 'Declared value',
@@ -276,6 +288,15 @@ export const en = {
   'stat.input.value': 'Compared value',
   'stat.input.inputs.omitted': 'Omitted inputs',
   'stat.input.ratePrefix': 'Rate: {label}',
+  'stat.input.collection.count': 'Collection units before display rounding',
+  'stat.input.museum-model.width-metres': 'Museum model width (m)',
+  'stat.input.museum-model.height-metres': 'Museum model height (m)',
+  'stat.input.museum-model.depth-metres': 'Museum model depth (m)',
+  'stat.input.conversion.factor': 'Output units per input unit',
+  'stat.input.group.size': 'Display convention: 10 input units per group',
+  'stat.input.unknownStart': 'Record IDs without a known start',
+  'stat.input.rest': 'Time not allocated to supplied activities',
+  'quick.collection-count.label': 'Supplied model count',
 
   // Reference names (src/statistics/method-keys.md)
   'ref.earth-equator': "Earth's equatorial circumference",
@@ -286,6 +307,15 @@ export const en = {
   'ref.day': 'Day (24 h)',
   'ref.year': 'Year (365.25 days)',
   'ref.year-hours': 'Year in hours (8,766 h)',
+  'ref.group-of-ten': 'Display convention: 10 units per group',
+  'ref.input-statistic': 'Input statistic',
+  'ref.liberty-torch': 'Statue of Liberty from ground to torch tip',
+  'ref.liberty-hand': "Length of the Statue of Liberty's hand",
+  'ref.goal-width': 'Inside goal width',
+  'ref.crossbar': 'Height to underside of crossbar',
+  'ref.metre-cube': 'Volume of a cube with 1 m sides',
+  'ref.juice-box': 'Example 200 mL juice box (NIST)',
+  'ref.soda-can': 'Example 355 mL soda can (NIST)',
 
   // Units (plural rules)
   'stat.unit.count.one': 'item',
@@ -392,6 +422,41 @@ export const en = {
   'catalog.back': 'Back',
   'catalog.emptyRoom': 'No exhibits in this room for the current answers.',
   'catalog.exhibitCount': '{count} exhibits',
+
+  // HUD (docs/design/hud.md §1)
+  'hud.inspectPrompt': '[E] Inspect · {title}',
+  'hud.inspectDefault': '[E] Inspect',
+  'hud.controlsHelp': 'WASD Move · Shift Run · E Inspect · M Map · F Photo · Esc Menu',
+  'hud.mapButton': 'Map',
+  'hud.menuButton': 'Menu',
+
+  // Esc Menu & Settings (docs/design/hud.md §4)
+  'menu.title': 'Museum Menu',
+  'menu.close': 'Close menu',
+  'menu.resume': 'Resume exploring',
+  'menu.returnAtrium': 'Return to Atrium',
+  'menu.openMap': '2D Map',
+  'menu.openCatalog': 'Text Catalog (Accessibility)',
+  'menu.editAnswers': 'Edit Museum Data',
+  'menu.exitHome': 'Exit to Home',
+  'menu.settingsTitle': 'Settings',
+  'settings.sensitivity': 'Mouse / touch sensitivity',
+  'settings.quality': 'Graphics quality',
+  'settings.quality.low': 'Low',
+  'settings.quality.medium': 'Medium',
+  'settings.quality.high': 'High',
+  'settings.reducedMotion': 'Reduced motion',
+  'settings.reducedMotionDesc': 'Minimize transitions and exhibit motion',
+  'settings.language': 'Language',
+
+  // 2D Map (docs/design/hud.md §5)
+  'map.title': 'Museum Map',
+  'map.hint': 'Click any room on the floorplan or list to teleport there.',
+  'map.close': 'Close map',
+  'map.roomsListTitle': 'Rooms',
+  'map.travelAction': 'Teleport to {room}',
+  'map.playerMarker': 'You are here',
+  'map.empty': 'Room layout is not available yet.',
 } as const
 
 export type TranslationKey = keyof typeof en

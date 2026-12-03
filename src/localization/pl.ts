@@ -248,6 +248,21 @@ export const pl: Dictionary = {
     'Scenariusz ze zmienioną stawką (suwak) × lata × 365,25 — nie prognoza',
   'stat.method.comparison-ratio':
     'Porównanie = wartość ÷ wartość referencyjna (źródło przy referencji)',
+  'stat.method.extent-line': 'Długość rzędu bez odstępów = liczba × szerokość modelu; m ÷ 1000 → km',
+  'stat.method.extent-stack':
+    'Wysokość stosu bez odstępów i zagnieżdżania = liczba × wysokość modelu; m ÷ 1000 → km',
+  'stat.method.extent-volume':
+    'Suma objętości prostopadłościennych obwiedni = liczba × szerokość × wysokość × głębokość × 1000 l/m³; nie objętość materiału ani pojemność filiżanek',
+  'stat.method.convert-time':
+    'Czas w nowej jednostce = czas wejściowy × przelicznik; rok umowny = 365,25 dnia',
+  'stat.method.groups-of-ten':
+    'Równowartość grup po dziesięć jednostek = wartość ÷ 10 (także niepełne grupy)',
+  'stat.method.wall-of-days':
+    'Wiersz = rok życia. Pełne pola = różnica zaokrąglonych w dół skumulowanych granic dni (365,25 dnia/rok); partialDay to pozostały ułamek ostatniego dnia. Nie są to konkretne daty.',
+  'stat.method.life-timeline':
+    'Wiersze i oznaczenia obejmują przedziały [od, do). Daty rzutujemy na wiek: przyjęty wiek + (dzień zdarzenia − dzień odniesienia) ÷ 365,25. Bez początku nie rysujemy historii.',
+  'stat.method.hourglass':
+    'Udział = godziny aktywności w typowym tygodniu ÷ 168. Przy nakładaniu, niepewności lub przekroczeniu pokazujemy niezależne udziały, nie bilans.',
 
   // Statistics input keys (src/statistics/method-keys.md)
   'stat.input.declared': 'Wartość zadeklarowana',
@@ -278,6 +293,15 @@ export const pl: Dictionary = {
   'stat.input.value': 'Porównywana wartość',
   'stat.input.inputs.omitted': 'Pominięte wejścia',
   'stat.input.ratePrefix': 'Stawka: {label}',
+  'stat.input.collection.count': 'Liczba jednostek kolekcji przed zaokrągleniem',
+  'stat.input.museum-model.width-metres': 'Szerokość modelu muzealnego (m)',
+  'stat.input.museum-model.height-metres': 'Wysokość modelu muzealnego (m)',
+  'stat.input.museum-model.depth-metres': 'Głębokość modelu muzealnego (m)',
+  'stat.input.conversion.factor': 'Liczba jednostek wyjściowych na wejściową',
+  'stat.input.group.size': 'Umowna grupa wyświetlania: 10 jednostek wejściowych',
+  'stat.input.unknownStart': 'Identyfikatory rekordów bez znanego początku',
+  'stat.input.rest': 'Czas nieprzypisany do podanych aktywności',
+  'quick.collection-count.label': 'Podana liczba modeli',
 
   // Reference names (src/statistics/method-keys.md)
   'ref.earth-equator': 'Obwód Ziemi na równiku',
@@ -288,6 +312,15 @@ export const pl: Dictionary = {
   'ref.day': 'Doba (24 h)',
   'ref.year': 'Rok (365,25 dnia)',
   'ref.year-hours': 'Rok w godzinach (8 766 h)',
+  'ref.group-of-ten': 'Umowna grupa: 10 jednostek na grupę',
+  'ref.input-statistic': 'Przekazana statystyka',
+  'ref.liberty-torch': 'Statua Wolności od ziemi do końca pochodni',
+  'ref.liberty-hand': 'Długość dłoni Statuy Wolności',
+  'ref.goal-width': 'Odstęp między słupkami bramki',
+  'ref.crossbar': 'Wysokość do spodu poprzeczki',
+  'ref.metre-cube': 'Objętość sześcianu o boku 1 m',
+  'ref.juice-box': 'Przykładowy kartonik 200 ml (NIST)',
+  'ref.soda-can': 'Przykładowa puszka 355 ml (NIST)',
 
   // Units (Polish plural rules: one / few / many / other)
   'stat.unit.count.one': 'sztuka',
@@ -394,4 +427,39 @@ export const pl: Dictionary = {
   'catalog.back': 'Wstecz',
   'catalog.emptyRoom': 'Brak eksponatów w tej sali dla obecnych odpowiedzi.',
   'catalog.exhibitCount': 'Liczba eksponatów: {count}',
+
+  // HUD (docs/design/hud.md §1)
+  'hud.inspectPrompt': '[E] Zbadaj · {title}',
+  'hud.inspectDefault': '[E] Zbadaj',
+  'hud.controlsHelp': 'WASD Ruch · Shift Szybciej · E Zbadaj · M Mapa · F Foto · Esc Menu',
+  'hud.mapButton': 'Mapa',
+  'hud.menuButton': 'Menu',
+
+  // Esc Menu & Settings (docs/design/hud.md §4)
+  'menu.title': 'Menu muzeum',
+  'menu.close': 'Zamknij menu',
+  'menu.resume': 'Wznów zwiedzanie',
+  'menu.returnAtrium': 'Wróć do Atrium',
+  'menu.openMap': 'Mapa 2D',
+  'menu.openCatalog': 'Katalog tekstowy (Dostępność)',
+  'menu.editAnswers': 'Edytuj dane muzeum',
+  'menu.exitHome': 'Wyjdź na stronę główną',
+  'menu.settingsTitle': 'Ustawienia',
+  'settings.sensitivity': 'Czułość myszy / dotyku',
+  'settings.quality': 'Jakość grafiki',
+  'settings.quality.low': 'Niska',
+  'settings.quality.medium': 'Średnia',
+  'settings.quality.high': 'Wysoka',
+  'settings.reducedMotion': 'Ograniczony ruch',
+  'settings.reducedMotionDesc': 'Ogranicz przejścia i animacje eksponatów',
+  'settings.language': 'Język',
+
+  // 2D Map (docs/design/hud.md §5)
+  'map.title': 'Mapa muzeum',
+  'map.hint': 'Kliknij dowolną salę na planie lub liście, aby się tam przenieść.',
+  'map.close': 'Zamknij mapę',
+  'map.roomsListTitle': 'Sale',
+  'map.travelAction': 'Przejdź do: {room}',
+  'map.playerMarker': 'Twoja pozycja',
+  'map.empty': 'Układ sal nie jest jeszcze dostępny.',
 }
