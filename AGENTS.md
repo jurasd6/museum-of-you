@@ -48,6 +48,13 @@ Dostępni dostawcy: Claude (Pro), Codex (ChatGPT Plus), Antigravity (Gemini — 
 - Zadania szybkie (tłumaczenia, konfiguracja, dokumentacja, powtarzalne zmiany): Cursor Auto albo Gemini z effortem low.
 - Claude ma role 0, 4, 5, 7, 9 i jeden wspólny limit Claude Pro — nie uruchamiać ich równocześnie bez potrzeby. Codex: 3, 8, 12, 13, 15, 16, 17 — jeden limit ChatGPT Plus.
 - Role można łączyć (np. 5+9, 12+11), jeśli zmniejsza to koszty i konflikty plików. Decyzja Orchestratora, zapis w `docs/DECISIONS.md`.
+- **Modele zapasowe (obowiązkowe, decyzja użytkownika):** każdy agent ma `backupModels` z `automatic: true`, żeby praca szła dalej po wyczerpaniu limitu. Ustawiaj zaraz po create_agent przez `openbot.update_profile`. Łańcuchy (zawsze inny dostawca niż główny, bez Fable/Mythos):
+  - główny Claude Opus → codex `gpt-6.2-astra` → antigravity `gemini-4-hydrogen` → cursor `default[]`
+  - główny Claude Sonnet → codex `gpt-6.2-sol` → antigravity `gemini-4-hydrogen` → cursor `default[]`
+  - główny Codex Astra → claude `claude-opus-5-5` → antigravity `gemini-4-hydrogen` → cursor `default[]`
+  - główny Codex Sol → claude `claude-sonnet-5-5` → antigravity `gemini-4-hydrogen` → cursor `default[]`
+  - główny Gemini → cursor `default[]` → codex `gpt-6.2-sol` → claude `claude-sonnet-5-5`
+  - główny Cursor → antigravity `gemini-4-hydrogen` → codex `gpt-6.2-sol` → claude `claude-sonnet-5-5`
 - Nowych agentów tworzy Orchestrator (openbot.create_agent wg tabeli, sekcja „Museum of You”) albo prosi o to Tworzyciela.
 
 ## Własność katalogów (wstępna — Architect doprecyzuje)
