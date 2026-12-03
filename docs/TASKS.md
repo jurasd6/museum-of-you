@@ -6,7 +6,7 @@ Status: `todo` · `in-progress` · `review` · `done` · `blocked`. Edytuje tylk
 
 | ID | Zadanie | Rola | Zależy od | Status |
 |----|---------|------|-----------|--------|
-| E0-01 | Research konkurencji i oryginalności (§5) → `docs/RESEARCH.md` z tabelą konkurencji | 1 | — | in-progress |
+| E0-01 | Research konkurencji i oryginalności (§5) → `docs/RESEARCH.md` z tabelą konkurencji | 1 | — | done (bramka §5: brak bezpośredniego odpowiednika) |
 | E0-02 | Zakres MVP i vertical slice, priorytety, decyzje produktowe → `docs/ROADMAP.md` | 0 | — | done |
 | E0-03 | Architektura, struktura `src/`, wersjonowane schematy danych (§42–43), interfejsy modułów, kontrakt generator ↔ renderer → `docs/ARCHITECTURE.md` | 3 | E0-02 | in-progress (`agent/architect/E0-03`) |
 | E0-04 | UX onboardingu Quick Museum, landing, HUD, design system v0, art direction Modern Gallery (§7, §8, §13, §44) → `docs/design/` | 2 | E0-02 | in-progress (`agent/designer/E0-04`) |

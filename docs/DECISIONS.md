@@ -27,5 +27,8 @@ Eksponaty i architektura w etapie 1 z geometrii proceduralnej i materiałów kod
 ## D-010 — Worktree na agenta, main w głównym katalogu
 Główny katalog repo zawsze na `main` (edytuje Orchestrator: dokumenty koordynacyjne, merge). Każdy agent pracuje w `..\museum-of-you-wt\<task-id>` na gałęzi `agent/<rola>/<task-id>`. Role 3 i 18 (szkielet repo, E0-05) połączone na etap 0 — Architekt zna kontrakty, brak przekazania.
 
+## D-011 — Bramka oryginalności zaliczona (2026-12-03)
+E0-01: nie znaleziono bezpośredniego odpowiednika (FPP + proceduralne muzeum z nawyków + fizyczna skala, local-first). Kontynuujemy bez pytania użytkownika. Nie twierdzimy „pierwszy na świecie” (§5). Wyróżnik do eksponowania: The Scale Room.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.

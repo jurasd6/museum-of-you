@@ -9,4 +9,5 @@
   - Agent 2 — Museum Designer (antigravity / gemini-4-hydrogen, medium), id `agent-d937293a-6eb2-4e7a-8692-378c95eee71c` → E0-04.
   - Agent 3 — Museum Architect (codex / gpt-6.2-astra, high), id `agent-89324393-9615-4b48-881c-c74650077c84` → E0-03 + E0-05.
   - Agent 1 — Museum Researcher, id `agent-780aec5a-731c-4631-8b95-b228324b6e9d` → E0-01 (w toku).
-- Czekam na: raport researchu (bramka §5), ARCHITECTURE + szkielet, design v0. Potem E0-06 (zadania etapu 1).
+- E0-01 zakończone i przyjęte: `docs/RESEARCH.md` (20 pozycji). Brak bezpośredniego odpowiednika głównej mechaniki; najbliżej The Memory Palace (3D pokoje wspomnień, bez statystyk i skali) i Intel Museum of Me (2011, nieaktywny). Bramka §5 zaliczona — implementacja etapu 1 może ruszyć po E0-03/E0-04.
+- Czekam na: ARCHITECTURE + szkielet, design v0. Potem E0-06 (zadania etapu 1).
