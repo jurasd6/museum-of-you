@@ -79,3 +79,18 @@ Przy kilku rekordach tej samej aktywności klucze mają prefiks ID rekordu, np. 
 domyślnie pokazuje rząd. Bez fizycznej referencji ani wymiarów pokazuje grupy po dziesięć,
 nie zgaduje długości kroku ani rozmiaru przedmiotu. Statystyka stawki nadal dotyczy tego
 samego okresu; tabliczka zachowuje opis okresu źródłowego.
+
+## Sala Czasu i wybór instalacji MVP
+
+| Klucz lub pole | PL | EN |
+|---|---|---|
+| `stat.method.wall-of-days` | Wiersz = rok życia. Pełne pola = różnica zaokrąglonych w dół skumulowanych granic dni (365,25 dnia/rok); `partialDay` to pozostały ułamek ostatniego dnia. Nie są to konkretne daty. | One row per year of age. Whole cells = difference of floored cumulative day boundaries (365.25 days/year); `partialDay` is the remaining fraction. These are not calendar dates. |
+| `stat.method.life-timeline` | Wiersze i oznaczenia obejmują przedziały [od, do). Daty rzutujemy na wiek: przyjęty wiek + (dzień zdarzenia − dzień odniesienia) ÷ 365,25. Bez początku nie rysujemy historii. | Rows and markers use half-open age intervals. A dated event maps to assumed age + (event day − reference day) ÷ 365.25. No history is drawn for an unknown start. |
+| `unknownStart` | Identyfikatory rekordów bez znanego początku | Record IDs without a known start |
+| `stat.method.hourglass` | Udział = godziny aktywności w typowym tygodniu ÷ 168. Przy nakładaniu, niepewności lub przekroczeniu pokazujemy niezależne udziały, nie bilans. | Share = activity hours in a typical week ÷ 168. Overlap, uncertainty or excess yields independent shares, not a budget. |
+| `rest` | Czas nieprzypisany do podanych aktywności, nie „czas wolny”; tylko dla niesprzecznego, sumowalnego zestawu. | Time not allocated to the supplied activities, not “leisure”; only for a consistent additive set. |
+| `period: activity-total / typical-year` | Suma za znany okres aktywności / zastępnik za typowy rok. Ranking dotyczy liczby przedstawianych jednostek, nie znaczenia życiowego. | Total for the known activity period / typical-year fallback. Ranking compares the number of units to depict, not life importance. |
+
+`activityClocks` zachowuje źródło, metodę i jednostki statystyki `.rate`. Brak stawki nie daje zegara z zerem.
+`futureScenario` stosuje opisane wyżej metody `future-scenario` / `future-scenario-adjusted` dla wszystkich horyzontów i znanych stawek.
+Brak ekstrapolacji wieku końcowego. / Clocks retain the source daily rate; a missing rate is not zero. Scenarios never project an end age.
