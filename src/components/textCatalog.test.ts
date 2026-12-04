@@ -34,6 +34,7 @@ describe('TextCatalog', () => {
     expect(screen.getByRole('heading', { name: 'Hall of Time' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Hall of Habits' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Digital Hall' })).toBeTruthy()
+    expect(screen.getByTestId('catalog-atrium-overview').textContent).toContain('Alex Museum')
 
     expect(screen.getByText('Coffee Cups Wall')).toBeTruthy()
     expect(screen.getByText('Sleep Monument')).toBeTruthy()

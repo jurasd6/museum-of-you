@@ -641,6 +641,21 @@ export const en = {
   'catalog.back': 'Back',
   'catalog.emptyRoom': 'No exhibits in this room for the current answers.',
   'catalog.exhibitCount': '{count} exhibits',
+  'catalog.atrium.created': 'Museum founded',
+  'catalog.atrium.symbol': 'Personal museum symbol (from seed and interests)',
+  'catalog.atrium.topStats': 'Highlight statistics',
+  'catalog.atrium.signposts': 'Galleries from this atrium',
+  'catalog.atrium.map': 'Wall map of the building',
+
+  // Atrium orientation (§15 / E3-02)
+  'atrium.createdLabel': 'Founded',
+  'atrium.mapTitle': 'Museum plan',
+  'atrium.hereLabel': 'You are here · Atrium',
+  'atrium.topStatsTitle': 'Highlights',
+  'atrium.arrow.N': '↑',
+  'atrium.arrow.E': '→',
+  'atrium.arrow.S': '↓',
+  'atrium.arrow.W': '←',
 
   // HUD (docs/design/hud.md §1)
   'hud.inspectPrompt': '[E] Inspect · {title}',

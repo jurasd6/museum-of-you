@@ -1,6 +1,7 @@
 import { ArrowLeft, Box } from 'lucide-react'
-import type { Exhibit, MuseumLayout } from '../core/schema'
+import type { Exhibit, MuseumLayout, Statistic } from '../core/schema'
 import {
+  formatDate,
   formatStatisticHeadline,
   formatStatisticMethod,
   formatStatisticSource,
@@ -10,10 +11,13 @@ import {
 import { useTranslation } from '../localization/useTranslation'
 import { BrandMark } from './BrandMark'
 import { LanguageSwitch } from './LanguageSwitch'
+import { buildAtriumSignposts } from './atrium/atriumSignage'
 
 interface TextCatalogProps {
   layout: MuseumLayout
   museumTitle?: string
+  foundedOn?: string
+  topStats?: readonly Statistic[]
   onEditExhibit?: (exhibit: Exhibit) => void
   onBack?: () => void
   onOpen3D?: () => void
@@ -29,6 +33,8 @@ const KIND_BADGE_CLASS = {
 export function TextCatalog({
   layout,
   museumTitle,
+  foundedOn,
+  topStats = [],
   onEditExhibit,
   onBack,
   onOpen3D,
@@ -36,6 +42,7 @@ export function TextCatalog({
 }: TextCatalogProps) {
   const { locale, t, num } = useTranslation()
   const displayTitle = museumTitle?.trim() || t('app.untitledMuseum')
+  const signposts = buildAtriumSignposts(layout)
 
   return (
     <div className="min-h-dvh bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">
@@ -107,11 +114,77 @@ export function TextCatalog({
                   </span>
                 </div>
 
-                {roomExhibits.length === 0 ? (
+                {room.kind === 'atrium' && (
+                  <div
+                    data-testid="catalog-atrium-overview"
+                    className="space-y-3 rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-4"
+                  >
+                    <p className="font-display text-lg font-medium tracking-[-0.01em]">
+                      {displayTitle}
+                    </p>
+                    {foundedOn && (
+                      <p className="text-sm text-[var(--color-text-secondary)]">
+                        {t('catalog.atrium.created')}:{' '}
+                        <span className="font-mono-data text-[var(--color-text-primary)]">
+                          {formatDate(foundedOn, locale)}
+                        </span>
+                      </p>
+                    )}
+                    <p className="text-sm text-[var(--color-text-secondary)]">
+                      {t('catalog.atrium.symbol')}
+                    </p>
+                    <p className="text-sm text-[var(--color-text-secondary)]">
+                      {t('catalog.atrium.map')}
+                    </p>
+                    {signposts.length > 0 && (
+                      <div>
+                        <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
+                          {t('catalog.atrium.signposts')}
+                        </h3>
+                        <ul className="mt-1 flex flex-wrap gap-2">
+                          {signposts.map(sign => (
+                            <li
+                              key={sign.roomId}
+                              className="rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] px-2 py-1 text-sm"
+                            >
+                              {t(`room.kind.${sign.roomKind}`)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {topStats.length > 0 && (
+                      <div>
+                        <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
+                          {t('catalog.atrium.topStats')}
+                        </h3>
+                        <ul className="mt-2 space-y-1">
+                          {topStats.map(stat => {
+                            const headline = formatStatisticHeadline(stat, locale)
+                            const unit = formatUnitLabel(headline.rounded, stat.unit, locale)
+                            return (
+                              <li
+                                key={stat.id}
+                                className="flex flex-wrap items-baseline gap-2 text-sm"
+                              >
+                                <span className="font-mono-data text-[var(--color-text-primary)]">
+                                  {headline.formatted} {unit}
+                                </span>
+                                <span className="text-[var(--color-text-muted)]">{stat.id}</span>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {roomExhibits.length === 0 && room.kind !== 'atrium' ? (
                   <p className="py-3 text-sm text-[var(--color-text-muted)]">
                     {t('room.empty')}
                   </p>
-                ) : (
+                ) : roomExhibits.length > 0 ? (
                   <ul className="divide-y divide-[var(--color-border-subtle)] border-b border-[var(--color-border-subtle)]">
                     {roomExhibits.map(exhibit => {
                       const title = resolveMaybeTranslation(exhibit.title, locale)
@@ -204,7 +277,7 @@ export function TextCatalog({
                       )
                     })}
                   </ul>
-                )}
+                ) : null}
               </section>
             )
           })}

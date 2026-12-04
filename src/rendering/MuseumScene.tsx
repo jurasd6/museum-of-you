@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerspectiveCamera } from 'three'
 import { spawnState, type PlayerState } from '../camera'
@@ -99,6 +99,8 @@ export interface MuseumSceneProps {
   readonly mouseSensitivity?: number
   /** FOV kamery w trybie Foto; gdy brak — domyślne 70°. */
   readonly photoFov?: number
+  /** Dodatkowe obiekty R3F w atrium (nazwa, mapa, drogowskazy) — DOM/HUD zostaje poza canvasem. */
+  readonly sceneExtras?: ReactNode
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -191,7 +193,7 @@ export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady,
   controlMode = 'desktop', movementInputRef, reducedMotion = false, mouseSensitivity = 1,
-  photoFov, className, style,
+  photoFov, sceneExtras, className, style,
 }: MuseumSceneProps) {
   // Preset wyłącznie z QUALITY_PRESETS — World (E2-10) czyta te same pola cieni / spotLights.
   const preset = QUALITY_PRESETS[quality]
@@ -220,6 +222,7 @@ export function MuseumScene({
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
           <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
+          {sceneExtras}
           <SceneLighting layout={layout} preset={preset} quality={quality} />
           {controlMode === 'touch' && movementInputRef ? (
             <MobileSceneControls
