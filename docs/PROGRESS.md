@@ -70,6 +70,9 @@
 - **E2-15 przyjęte** (`8a2cb3e`): `reducedMotion` → Scale/Future/Atrium; czułość Esc→desktop; a11y 8/8, mobile e2e 1/1.
 - **E2-11 przyjęte** (`c807036`): Quick `pizza` + `km`, statistic-ids, object-wall; vitest 124 w zakresie. Zlecone E2-11b (Frontend UI). World: geometrie mesh pizza/kilometre jeśli brak.
 - **E2-12 przyjęte** (`bd0ad37` z `d958f4e`): horyzonty 1/5/10/20/50 + suwak stawki → `futureScenario` (sesja); disclaimer EN/PL w panelu i HUD; podświetlenie filaru w FutureScenarioView. typecheck✓; futureScenarioSession + futureHorizonControls + a11y OK. Localization 2 fail = brak i18n pizza/km (E2-11b).
+- **E2-14 przyjęte** (`dc8c61f`): QUALITY_PRESETS Low/Medium/High/Auto (cienie, DPR, instancing); menu + settingsStore; quality.test 111+.
+- **E2-10 przyjęte** (`7f8057b`): Scale Room WOW (wybór nawyku → przemiana 0,9 s, spot 3300K), atrium sculpture z `layout.sculpture` + pierścienie; zmerge z E2-15 reducedMotion. typecheck✓; views+rendering+a11y 126.
+- **Fala A zamknięta** (E2-10…E2-15). Zlecone: R-02 Reviewer; Frontend kończy E2-11b → potem E2-13.
 
 ## Pytania do użytkownika
 - (brak)
