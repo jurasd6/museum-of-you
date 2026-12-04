@@ -1,36 +1,60 @@
+import { ActivityClocksView } from './ActivityClocksView'
+import { CinemaScreenView } from './CinemaScreenView'
+import { FutureScenarioView } from './FutureScenarioView'
+import { HourglassView } from './HourglassView'
+import { HoursCorridorView } from './HoursCorridorView'
 import { LifeTimelineView } from './LifeTimelineView'
+import { MethodKioskView } from './MethodKioskView'
 import { MonumentalCounterView } from './MonumentalCounterView'
+import { ObjectStackView } from './ObjectStackView'
 import { ObjectWallView } from './ObjectWallView'
-import { PlaceholderExhibitView } from './PlaceholderExhibitView'
+import { PhysicalComparisonView } from './PhysicalComparisonView'
+import { ScaleRoomView } from './ScaleRoomView'
+import { ScreenWallView } from './ScreenWallView'
+import { SpatialChartView } from './SpatialChartView'
+import { WallOfDaysView } from './WallOfDaysView'
+import { Week168View } from './Week168View'
 import { GENERATOR_EXHIBIT_TYPES, MVP_PLACEHOLDER_VIEWS } from './mvp-types'
 import type { ExhibitView } from './types'
 
 export type { EmptyRoomLabel, EmptyRoomLabels, ExhibitLabel, ExhibitLabels, ExhibitView, ExhibitViewProps } from './types'
-export { GENERATOR_EXHIBIT_TYPES, MVP_PLACEHOLDER_VIEWS } from './mvp-types'
+export { GENERATOR_EXHIBIT_TYPES, FULL_EXHIBIT_VIEWS, MVP_PLACEHOLDER_VIEWS } from './mvp-types'
 export { Plaque, PlaqueStand } from './Plaque'
 export { PlaceholderExhibitView } from './PlaceholderExhibitView'
 export { objectWallLayout } from './wall-layout'
 export { timelineLayout } from './timeline-layout'
-
-const placeholderEntries = Object.fromEntries(
-  MVP_PLACEHOLDER_VIEWS.map(type => [type, PlaceholderExhibitView]),
-) as Record<string, ExhibitView>
+export { sampleScaleReveal, SCALE_REVEAL_DURATION, SCALE_REVEAL_16x9, SCALE_REVEAL_9x16 } from './scale-reveal'
 
 /**
- * Rejestr widoków: stabilny `type` eksponatu → komponent `View({ exhibit })` (+ opcjonalny `label` z tekstami tabliczki).
- * `exhibitDefinitions` (slice v1) ⊂ typy generatora MVP; brakujące typy mają placeholder do czasu pełnej sztuki.
+ * Rejestr widoków E2-09: pełne proceduralne widoki PBR dla wszystkich typów generatora MVP
+ * (bez `atrium-sculpture` — rysuje renderer).
  */
 export const exhibitViews: Readonly<Record<string, ExhibitView>> = Object.freeze({
   'object-wall': ObjectWallView,
-  'life-timeline': LifeTimelineView,
+  'object-stack': ObjectStackView,
   'monumental-counter': MonumentalCounterView,
-  ...placeholderEntries,
+  'life-timeline': LifeTimelineView,
+  'wall-of-days': WallOfDaysView,
+  'week-168': Week168View,
+  hourglass: HourglassView,
+  'activity-clocks': ActivityClocksView,
+  'screen-wall': ScreenWallView,
+  'hours-corridor': HoursCorridorView,
+  'cinema-screen': CinemaScreenView,
+  'spatial-chart': SpatialChartView,
+  'future-scenario': FutureScenarioView,
+  'scale-room': ScaleRoomView,
+  'physical-comparison': PhysicalComparisonView,
+  'method-kiosk': MethodKioskView,
 })
 
 /** Każdy typ z generatora (bez rzeźby atrium) ma widok w rejestrze. */
 export function assertGeneratorViewsRegistered(): void {
   for (const type of GENERATOR_EXHIBIT_TYPES) {
     if (!Object.hasOwn(exhibitViews, type)) throw new Error(`missing exhibit view: ${type}`)
+  }
+  if (MVP_PLACEHOLDER_VIEWS.length > 0) {
+    throw new Error(`unexpected placeholders: ${MVP_PLACEHOLDER_VIEWS.join(',')}`)
   }
 }
 

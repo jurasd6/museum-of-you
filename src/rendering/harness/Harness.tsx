@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlayerState } from '../../camera'
 import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats } from '../MuseumScene'
 import type { MuseumLayout } from '../../core/schema'
-import { generateLayout, makeConfig, seedFromProfile, SLICE_ROOMS } from '../../museum/generator'
+import { buildMvpInputs, generateLayout, makeConfig, MVP_ROOMS, seedFromProfile } from '../../museum/generator'
 import { exampleProfiles } from '../../museum/generator/fixtures/profiles'
 import { calculateStatistics } from '../../statistics'
 import { harnessEmptyRoom, harnessLabel } from './labels'
@@ -37,10 +37,15 @@ const hudStyle = {
 
 const DEFAULT_PROFILE = 'example-full'
 
-/** Muzeum z prawdziwego generatora dla przykładowego (fikcyjnego) profilu — ten sam potok co w aplikacji. */
+/** Muzeum MVP (6 sal) z projekcjami `mvp` — podgląd pełnych widoków E2-09 w harnessie. */
 function generateExample(profileId: string): MuseumLayout {
   const example = exampleProfiles.find(p => p.id === profileId) ?? exampleProfiles.find(p => p.id === DEFAULT_PROFILE)!
-  return generateLayout(makeConfig(calculateStatistics(example.profile), seedFromProfile(example.profile), [...SLICE_ROOMS]))
+  const statistics = calculateStatistics(example.profile)
+  const seed = seedFromProfile(example.profile)
+  return generateLayout({
+    ...makeConfig(statistics, seed, [...MVP_ROOMS]),
+    mvp: buildMvpInputs(example.profile, statistics, seed),
+  })
 }
 
 /** Podgląd i e2e sceny na układzie z generatora (dev-only); ?profile=example-senior|example-student, ?quality=. */

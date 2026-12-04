@@ -24,12 +24,13 @@ function made(type: string, statistic: Statistic): Exhibit {
 }
 
 describe('rejestr widoków ↔ definicje', () => {
-  it('definicje slice v1 mają widoki; generator MVP ma widok (pełny lub placeholder) dla każdego typu', () => {
+  it('definicje slice v1 i wszystkie typy generatora MVP mają pełne widoki (E2-09)', () => {
     for (const definition of exhibitDefinitions) {
       expect(typeof getExhibitView(definition.type)).toBe('function')
     }
     for (const type of GENERATOR_EXHIBIT_TYPES) {
       expect(typeof getExhibitView(type)).toBe('function')
+      expect(getExhibitView(type)?.name).not.toBe('PlaceholderExhibitView')
     }
   })
   it('nieznany typ → brak widoku (zostaje w katalogu tekstowym), także dla nazw z prototypu', () => {
@@ -166,5 +167,68 @@ describe('instalacje mieszczą się w galerii standardowej', () => {
       const def = exhibitDefinitions.find(d => d.type === e.type)!
       expect(exhibitFitsRoom(def.measure(e.statistic), interior)).toBe(true)
     }
+  })
+})
+
+describe('E2-09 layouty i Scale Reveal', () => {
+  it('choreografia 9,5 s: start makro, finał panorama; reduced-motion skacze', async () => {
+    const { sampleScaleReveal, SCALE_REVEAL_DURATION } = await import('./scale-reveal')
+    const start = sampleScaleReveal(0)
+    expect(start.position[1]).toBeCloseTo(1.18, 2)
+    expect(start.fov).toBe(36)
+    const end = sampleScaleReveal(SCALE_REVEAL_DURATION)
+    expect(end.done).toBe(true)
+    expect(end.position[2]).toBeGreaterThan(7)
+    expect(end.fov).toBe(64)
+    const reduced = sampleScaleReveal(1, { reducedMotion: true })
+    expect(reduced.done).toBe(true)
+    expect(reduced.fov).toBe(64)
+  })
+
+  it('object-stack ≤ 800 instancji; scale-room Low ≤ 1000', async () => {
+    const { objectStackLayout } = await import('./stack-layout')
+    const { scaleRoomLayout } = await import('./scale-layout')
+    const stack = objectStackLayout({
+      ...made('object-wall', stat('coffee.total', 50_000)),
+      type: 'object-stack',
+      size: [2.4, 2.8, 2.4],
+      params: { type: 'object-stack', arrangement: 'stack' },
+      scale: objectWallScale(50_000),
+    })
+    expect(stack.fullModels).toBeLessThanOrEqual(800)
+    expect(stack.positions.length).toBe(stack.fullModels * 3)
+    const scale = scaleRoomLayout({
+      ...made('object-wall', stat('coffee.total', 500_000)),
+      type: 'scale-room',
+      size: [12, 6.8, 4],
+      params: {
+        type: 'scale-room',
+        candidates: [{
+          activity: 'coffee', period: 'activity-total', statistic: stat('coffee.total', 500_000),
+          scaleStory: [stat('coffee.total', 500_000)], suggestedType: 'scale-room',
+        }],
+      },
+    }, true)
+    expect(scale.count).toBeLessThanOrEqual(1000)
+    expect(scale.heroZ).toBe(9.5)
+  })
+
+  it('wall-of-days buduje kafelki z params.rows', async () => {
+    const { wallOfDaysLayout } = await import('./days-layout')
+    const layout = wallOfDaysLayout({
+      ...made('life-timeline', stat('life.days', 3650, 'day')),
+      type: 'wall-of-days',
+      size: [8.45, 2.8, 0.2],
+      params: {
+        type: 'wall-of-days',
+        rows: [
+          { startAge: 0, endAge: 1, firstCell: 0, cells: 365 },
+          { startAge: 1, endAge: 2, firstCell: 365, cells: 365 },
+        ],
+        partialDay: 0.4,
+      },
+    }, true)
+    expect(layout.cellCount).toBeGreaterThan(100)
+    expect(layout.usePlanes).toBe(true)
   })
 })

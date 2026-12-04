@@ -1,0 +1,51 @@
+import { useMemo } from 'react'
+import { FUTURE_HORIZONS } from '../../../statistics'
+import { MergedBoxes } from '../../../rendering/MergedBoxes'
+import { PlaqueStand } from './Plaque'
+import { box } from './shared'
+import type { ExhibitViewProps } from './types'
+
+/** Pięć filarów horyzontów 1–50 lat (installations-mvp §3.14). */
+export function FutureScenarioView({ exhibit, label }: ExhibitViewProps) {
+  const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
+  const [w, , d] = exhibit.size
+  const base = useMemo(() => [box(-w / 2, 0, -d / 2, w / 2, 0.25, d / 2)], [w, d])
+
+  const pillars = useMemo(() => {
+    const rate = params?.rate.value ?? exhibit.statistic.value
+    const values = FUTURE_HORIZONS.map(years => Math.max(0, rate * years * 365.25))
+    const max = Math.max(...values, 1)
+    return FUTURE_HORIZONS.map((years, i) => {
+      const value = values[i]!
+      const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
+      const h = Math.min(3.1, Math.max(0.15, 3.1 * (value / max)))
+      return {
+        years,
+        base: [box(x - 0.375, 0.25, -0.375, x + 0.375, 0.25 + h, 0.375)],
+        glass: [box(x - 0.46, 0.25, -0.46, x + 0.46, 0.25 + h * 1.08, 0.46)],
+      }
+    })
+  }, [params, exhibit.statistic.value, w])
+
+  const ticks = useMemo(
+    () => FUTURE_HORIZONS.map((_, i) => {
+      const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
+      return box(x - 0.08, 0.25, d / 2 - 0.2, x + 0.08, 0.28, d / 2 - 0.05)
+    }),
+    [w, d],
+  )
+
+  return (
+    <group>
+      <MergedBoxes boxes={base} material="plinthDark" castShadow />
+      <MergedBoxes boxes={ticks} material="brass" />
+      {pillars.map(p => (
+        <group key={p.years}>
+          <MergedBoxes boxes={p.base} material="oak" castShadow />
+          <MergedBoxes boxes={p.glass} material="glass" />
+        </group>
+      ))}
+      {label && <PlaqueStand label={label} position={[w / 2 + 0.4, 0, d / 2]} />}
+    </group>
+  )
+}
