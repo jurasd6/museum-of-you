@@ -1,11 +1,69 @@
 /**
  * Rig świateł Atrium i Scale Room — installations-mvp.md §6.2.
  * Czyste dane (pozycje lokalne sali / Hero); renderer mnoży intensywność przez SPOT_CANDELA.
+ * Sun/hemi per sala: `ambientForRoomKind` — lokalne spoty poniżej, bez duplikacji sun/hemi.
  */
 import type { Quality } from '../../rendering/quality'
 
 export const GALLERY_KELVIN = '#FFE6C7'
 export const DAY_KELVIN = '#FFF8EE'
+export const HEMI_SKY = '#FFFDF8'
+export const HEMI_GROUND = '#C8C2B8'
+
+/** Rodzaje sal z layoutu — tylko `scale` ma osobny ambient; reszta jak atrium (§6.2). */
+export type AmbientRoomKind = 'atrium' | 'time' | 'habits' | 'digital' | 'future' | 'scale'
+
+/**
+ * Globalne sun + hemi dla sali (SceneLighting). Pozycja sun względem środka sali XZ.
+ * Intensywność Low osobno od Med/High — zgodnie z tabelą §6.2.
+ */
+export interface AmbientSunHemi {
+  readonly id: 'atr' | 'sc'
+  readonly sunOffset: readonly [number, number, number]
+  readonly sunColor: string
+  readonly sunIntensityLow: number
+  readonly sunIntensityMedHigh: number
+  readonly hemiSky: string
+  readonly hemiGround: string
+  readonly hemiSkyIntensity: number
+  readonly hemiGroundIntensity: number
+}
+
+/** atr.hemi + atr.sun — Atrium i domyślne galerie. */
+export const ATR_AMBIENT: AmbientSunHemi = {
+  id: 'atr',
+  sunOffset: [2.5, 10.0, 4.0],
+  sunColor: DAY_KELVIN,
+  sunIntensityLow: 0.95,
+  sunIntensityMedHigh: 1.1,
+  hemiSky: HEMI_SKY,
+  hemiGround: HEMI_GROUND,
+  hemiSkyIntensity: 0.65,
+  hemiGroundIntensity: 0.35,
+}
+
+/** sc.hemi + sc.sun — Scale Room (ciemniejszy hemi = dramat). */
+export const SC_AMBIENT: AmbientSunHemi = {
+  id: 'sc',
+  sunOffset: [-1.5, 9.5, 6.0],
+  sunColor: DAY_KELVIN,
+  sunIntensityLow: 0.9,
+  sunIntensityMedHigh: 1.05,
+  hemiSky: HEMI_SKY,
+  hemiGround: HEMI_GROUND,
+  hemiSkyIntensity: 0.6,
+  hemiGroundIntensity: 0.32,
+}
+
+/** Per-sala sun/hemi: tylko `scale` → sc.*; pozostałe → atr.*. */
+export function ambientForRoomKind(kind: AmbientRoomKind | string | undefined): AmbientSunHemi {
+  return kind === 'scale' ? SC_AMBIENT : ATR_AMBIENT
+}
+
+/** Intensywność Directional z §6.2 dla presetu jakości. */
+export function sunIntensityFor(ambient: AmbientSunHemi, quality: Quality): number {
+  return quality === 'low' ? ambient.sunIntensityLow : ambient.sunIntensityMedHigh
+}
 
 /** Jednostka intensywności Point/Spot w scenie (jak SceneLighting.SPOT_CANDELA). */
 export const RIG_CANDELA = 8.5

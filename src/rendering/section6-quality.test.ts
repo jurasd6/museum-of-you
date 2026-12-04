@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import {
+  ATR_AMBIENT,
   ATR_SCULPT_FILL,
   ATR_SCULPT_SPOT,
+  SC_AMBIENT,
   SC_HERO_FILL,
   SC_HERO_SPOT,
   SC_MATRIX_FILL,
   SC_MATRIX_SPOT_A,
   SC_MATRIX_SPOT_B,
   TRIS_CAP,
+  ambientForRoomKind,
   atriumLocalLights,
   scaleLocalLights,
+  sunIntensityFor,
 } from '../museum/lighting'
 import { objectModelTris } from '../museum/exhibits/views/objects'
 import {
@@ -55,6 +59,31 @@ describe('E2-18 §6.2 rig świateł', () => {
 
   it('shadow bias Directional z §6.2', () => {
     expect(LIGHT_SPECS.shadowBias).toBe(-0.00015)
+  })
+
+  it('F-12: atr.sun/hemi i sc.sun/hemi — pozycje i Low vs Med/High', () => {
+    expect(ATR_AMBIENT).toMatchObject({
+      sunOffset: [2.5, 10, 4],
+      sunIntensityLow: 0.95,
+      sunIntensityMedHigh: 1.1,
+      hemiSkyIntensity: 0.65,
+      hemiGroundIntensity: 0.35,
+      sunColor: '#FFF8EE',
+    })
+    expect(SC_AMBIENT).toMatchObject({
+      sunOffset: [-1.5, 9.5, 6],
+      sunIntensityLow: 0.9,
+      sunIntensityMedHigh: 1.05,
+      hemiSkyIntensity: 0.6,
+      hemiGroundIntensity: 0.32,
+    })
+    expect(ambientForRoomKind('atrium')).toBe(ATR_AMBIENT)
+    expect(ambientForRoomKind('habits')).toBe(ATR_AMBIENT)
+    expect(ambientForRoomKind('scale')).toBe(SC_AMBIENT)
+    expect(sunIntensityFor(ATR_AMBIENT, 'low')).toBe(0.95)
+    expect(sunIntensityFor(ATR_AMBIENT, 'high')).toBe(1.1)
+    expect(sunIntensityFor(SC_AMBIENT, 'low')).toBe(0.9)
+    expect(sunIntensityFor(SC_AMBIENT, 'medium')).toBe(1.05)
   })
 })
 

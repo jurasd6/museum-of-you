@@ -143,7 +143,7 @@ function LiveAtriumScene({
       <PlayerContext.Provider value={player}>
         <Architecture layout={layout} />
         <AtriumSculpture layout={layout} reducedMotion={reducedMotion || !animate} quality="low" />
-        <SceneLighting layout={layout} preset={preset} />
+        <SceneLighting layout={layout} preset={preset} quality="low" />
         <OrbitCamera center={center} animate={animate} />
       </PlayerContext.Provider>
     </Canvas>
