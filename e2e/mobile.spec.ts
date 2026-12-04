@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test'
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
+  // F-06: touch HUD tylko przy (pointer: coarse) — isMobile wymusza coarse w Chromium
+  isMobile: true,
 })
 
 test('mobile harness (390x844, hasTouch): joystick drag gives forward > 0, interact tap triggers interact, touch targets >= 44px', async ({

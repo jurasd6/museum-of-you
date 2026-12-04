@@ -182,10 +182,67 @@ test('Esc opens and closes museum menu', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('Foto (F) opens photo mode overlay and exits', async ({ page }) => {
+  const errors = await collectErrors(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()
+  await enterMuseumFromBuilding(page)
+  await assertLiveAtriumGeometry(page)
+
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('photo-mode')).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('photo-toolbar')).toBeVisible()
+  await expect(page.getByTestId('photo-capture-btn')).toBeVisible()
+  await expect(page.getByTestId('photo-fov-slider')).toBeVisible()
+
+  await page.getByTestId('photo-exit-btn').click()
+  await expect(page.getByTestId('photo-mode')).toHaveCount(0)
+  await expect(page.getByTestId('museum-hud')).toBeVisible()
+
+  expect(errors).toEqual([])
+})
+
+test('Esc menu toggles reducedMotion; tour Tab still teleports', async ({ page }) => {
+  const errors = await collectErrors(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()
+  await enterMuseumFromBuilding(page)
+  await assertLiveAtriumGeometry(page)
+
+  const before = await page.evaluate(() => {
+    const p = window.__museumAppDebug!.player
+    return { x: p.x, z: p.z }
+  })
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-menu')).toBeVisible()
+  const toggle = page.getByTestId('settings-reduced-motion')
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await page.getByTestId('menu-resume-btn').click()
+  await expect(page.getByTestId('museum-menu')).toHaveCount(0)
+
+  // Tour bez FPP: Tab → następny eksponat (teleport)
+  await page.keyboard.press('Tab')
+  await expect
+    .poll(async () => {
+      const p = await page.evaluate(() => {
+        const pl = window.__museumAppDebug!.player
+        return { x: pl.x, z: pl.z }
+      })
+      return Math.hypot(p.x - before.x, p.z - before.z)
+    }, { timeout: 10_000 })
+    .toBeGreaterThan(0.5)
+
+  expect(errors).toEqual([])
+})
+
 test.describe('museum mobile HUD (390×844, hasTouch)', () => {
   test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
+    isMobile: true,
   })
 
   test('touch museum shows MobileControls; joystick and map/menu do not overlap', async ({ page }) => {
@@ -196,7 +253,7 @@ test.describe('museum mobile HUD (390×844, hasTouch)', () => {
 
     await assertLiveAtriumGeometry(page)
     await expect(page.getByTestId('museum-empty-canvas')).toHaveCount(0)
-    // E2-07b: touch → MobileControls zamiast desktop HUD
+    // E2-07b + F-06: coarse pointer → MobileControls zamiast desktop HUD
     await expect(page.getByTestId('mobile-controls')).toBeVisible()
     await expect(page.getByTestId('museum-hud')).toHaveCount(0)
 
@@ -225,6 +282,15 @@ test.describe('museum mobile HUD (390×844, hasTouch)', () => {
     await expect(page.getByTestId('museum-map')).toBeVisible()
     await page.getByTestId('map-close-btn').click()
     await expect(page.getByTestId('museum-map')).toHaveCount(0)
+
+    // Menu → reducedMotion toggle (smoke a11y na mobile)
+    await menuBtn.tap()
+    await expect(page.getByTestId('museum-menu')).toBeVisible()
+    await page.getByTestId('settings-reduced-motion').tap()
+    await expect(page.getByTestId('settings-reduced-motion')).toHaveAttribute('aria-checked', 'true')
+    await page.getByTestId('menu-resume-btn').tap()
+    await expect(page.getByTestId('museum-menu')).toHaveCount(0)
+    await expect(page.getByTestId('mobile-controls')).toBeVisible()
 
     expect(errors).toEqual([])
   })
