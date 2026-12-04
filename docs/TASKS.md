@@ -96,3 +96,19 @@ Prace przygotowawcze (już zrobione):
 | F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | done (scalone `1ee56e2` z `a8051e0`) |
 | F-08 | R-02 W2: `detectTouchPrimary` = tylko `(pointer: coarse)` jak `detectInputMode` | 3 Architect | R-02 | done (scalone `21eb63e` z `4a99675`) |
 | E2-17 | QA e2e MVP desktop+mobile (Playwright) | 11 Mobile | R-02 lub po falach A | done (scalone `1df758f` z `fdfffd5`; 10/10) |
+
+### Etap 2+ — audyt 21 punktów MVP na żywej aplikacji (2026-12-04, D-028)
+
+Ustalenia audytu (127.0.0.1:5173, demo + własne muzeum): landing, demo, onboarding 9 kroków, generator 4 sal, mapa/teleport, Foto, share, zapis/edycja, katalog, presety, PL/EN, build działają. Braki: aplikacja generuje tylko `SLICE_ROOMS` (brak Sali Przyszłości i Scale Room), Atrium nie pokazuje nazwy/daty/symbolu/mapy/drogowskazów/top statystyk (§15), scena wygląda płasko (materiały/światło/bryły), brak budżetów PERFORMANCE.md, brak e2e przejścia sal w `prefers-reduced-motion`.
+
+| ID | Zadanie (ROADMAP #) | Rola / agent | Zależy od | Status |
+|----|---------|------|-----------|--------|
+| E3-01 | #4/#9/#10 Włącz `future` + `scale` do realnej aplikacji: `buildMuseum`/`persistence`/demo używają `MVP_ROOMS`, mapa i nawigacja pokazują 6 sal, Scale Room osiągalny (wybór nawyku → transformacja), Future Room z suwakami; determinizm i migracje bez regresji | 4 Generator (+ World konsultacja) | — | in-progress (gałąź agent/generator/E3-01) |
+| E3-02 | #5 Atrium §15: nazwa muzeum, data, symbol, top statystyki, mapa ścienna i drogowszki w 3D (DOM/3D labels), wpis w katalogu tekstowym; bez psucia Foto/share | 10 Frontend | — | in-progress (gałąź agent/frontend/E3-02) |
+| F-15 | Szybka poprawka wizualna wg art-direction §1–§2: jasny sufit `#E3E0D9` zamiast ciemnooliwkowego, bez plam „hotspot” na suficie, drewno `#B08B5E` r0.62 (nie „karton”), mosiądz metal 0.85 + env, ściany `#EDEBE6`; Scale Room: nawyk bez własnej bryły nie jako kubki, ciemne tło za matrycą → ściana galerii | 5+7+9 World | — | in-progress (gałąź agent/world/F-15) |
+| F-16 | Tabliczki: surowy klucz i18n `stat.method.habit-total` widoczny na tabliczce Scale; mapa: etykiety małych sal nieczytelne (min. 11px / skrót) | 10 Frontend | po E3-02 | todo |
+| E3-03 | #10/#5/#7/#8 Duża przebudowa grafiki (rzeźba atrium, tekstury proceduralne, detal architektury, półki Scale, tożsamość eksponatów, AO/kontakt cienie) | World + Designer | **zgoda użytkownika** na propozycję | blocked (czeka na zatwierdzenie) |
+| E3-04 | #12/#20 e2e: wejście do muzeum i przejście do innej sali przy `prefers-reduced-motion` (mapa + ruch), Foto, mobile HUD; regresja slice-flow/mobile | 11 Mobile | — | in-progress (gałąź agent/mobile/E3-04) |
+| E3-05 | #19/#46 PERFORMANCE.md: budżety (tris, draw calls, DPR, frametime Low/Med/High), audyt instancingu i LOD, test/harness pomiaru; poprawki tylko jeśli budżet przekroczony | 3 Architect | — | in-progress (gałąź agent/architect/E3-05) |
+| E3-06 | Spec dużej przebudowy wizualnej E3-03 (rzeźba atrium, tekstury CanvasTexture, detal architektury, półki Scale §371) z wartościami liczbowymi i budżetem tris → `docs/design/audyt-mvp.md`; bez kodu | 2 Designer | — | in-progress (gałąź agent/designer/E3-06) |
+| E3-07 | Review końcowy po E3-01…E3-06: potwierdzenie 21 punktów na żywej aplikacji + bezpieczeństwo importu/linków | 17 Reviewer | E3-01…E3-06 | todo |
