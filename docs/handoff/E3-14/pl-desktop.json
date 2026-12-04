@@ -1,0 +1,331 @@
+{
+ "tag": "pl-desktop",
+ "errors": [],
+ "rooms": [
+  "atrium",
+  "time",
+  "habits",
+  "digital",
+  "future",
+  "scale"
+ ],
+ "exhibits": [
+  {
+   "id": "exhibit.life-timeline.life.days",
+   "title": "Oś życia",
+   "text": "Oś życia≈ 12 419dniSzacunekKładka przez Twoje lata: każdy odcinek to rok życia, a kolorowe pasy pokazują, kiedy nawyki trwały.Skąd ta liczbaSzacunek z wieku — nie znamy dokładnej daty urodzenia.Źródło danychSzybka konfiguracja · WiekEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.week-168.sleep.rate",
+   "title": "Tydzień: 168 godzin",
+   "text": "Tydzień: 168 godzin168 godz. · udziały osobnoFaktCały tydzień w 168 polach, jedno pole to jedna godzina; kolory pokazują, na co ją przeznaczasz.Skąd ta liczbaTyle dziennie, jak w Twojej odpowiedzi.Źródło danychDeklaracja: Przeciętny senEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.monumental-counter.sleep.hours",
+   "title": "Monument snu",
+   "text": "Monument snu≈ 93 139godzinSzacunekŁączny czas snu w jednej liczbie.Dla porównaniaGdyby zebrać te godziny w jeden ciąg, bez przerw: około 10,6 roku.Rok liczymy umownie jako 365,25 dnia.Skąd ta liczbaSzacunek: dzisiejszy sen przyjęty na całe życie. Niemowlęta śpią dłużej.Źródło danychDeklaracja: Przeciętny senEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.hourglass.sleep.rate",
+   "title": "Klepsydra doby",
+   "text": "Klepsydra doby24 godz. · udziały osobnoFaktJedna doba, 24 godziny, podzielona na Twoje zajęcia. Zajęcia, które się nakładają, pokazujemy osobno, bez sumy.Skąd ta liczbaTyle dziennie, jak w Twojej odpowiedzi.Źródło danychDeklaracja: Przeciętny senEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.wall-of-days.life.days",
+   "title": "Ściana dni",
+   "text": "Ściana dni≈ 12 419dniSzacunekKażdy kafelek to jeden Twój dzień, każdy rząd to rok życia.Skąd ta liczbaSzacunek z wieku — nie znamy dokładnej daty urodzenia.Źródło danychSzybka konfiguracja · WiekEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.activity-clocks.sleep.rate",
+   "title": "Zegary zajęć",
+   "text": "Zegary zajęćSen · 7,5 godz. dziennieFaktKażda tarcza to jedna doba; mosiężny wycinek pokazuje, ile godzin dziennie zajmuje dane zajęcie.Skąd ta liczbaTyle dziennie, jak w Twojej odpowiedzi.Źródło danychDeklaracja: Przeciętny senEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.physical-comparison.coffee.total",
+   "title": "Skala: kawa",
+   "text": "Skala: kawa≈ 11 688filiżanek kawySzacunekModele w jednym rzędzie obok znanego miejsca — widać, jak daleko sięgnęłyby.Dla porównaniaRząd modeli z muzeum miałby 1,17 km. To wymiary modelu w muzeum.Minimalna długość boiska międzynarodowego: 0,1 km. Twój wynik to około 11,7 raza tyle.Skąd ta liczbaTwoja dzienna porcja przez każdy dzień od 18. roku życia, bez przerw.Źródło danychDeklaracja: KawaEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-stack.reading-pages.total",
+   "title": "Stos: czytanie",
+   "text": "Stos: czytanie≈ 160 710przeczytanych stronSzacunekTe same przeczytane strony ułożone jeden na drugim, żeby było widać, jak rośnie ich liczba.Dla porównaniaJeden model na cokole to strona. Ściana ma ich 160, po 1000 przeczytanych stron każdy.Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skala fizyczna1 model = 1000 stron160 modeli + 710 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 12. roku życia, bez przerw.Źródło danychDeklaracja: CzytanieEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.coffee.total",
+   "title": "Ściana: kawa",
+   "text": "Ściana: kawa≈ 11 688filiżanek kawySzacunekŚciana pokazuje wszystkie filiżanki kawy jako małe modele. Przed nią stoi jeden w naturalnym rozmiarze.Dla porównaniaJeden model na cokole to filiżanka. Ściana ma ich 1168, po 10 filiżanek kawy każdy.Skala fizyczna1 model = 10 filiżanek1168 modeli + 8 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 18. roku życia, bez przerw.Źródło danychDeklaracja: KawaEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.steps.total",
+   "title": "Ściana: kroki",
+   "text": "Ściana: kroki≈ 70 128 000krokówSzacunekŚciana pokazuje wszystkie kroki jako małe modele. Przed nią stoi jeden w naturalnym rozmiarze.Dla porównaniaJeden model na cokole to krok. Ściana ma ich 701, po 100 000 kroków każdy.Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skala fizyczna1 model = 100 000 kroków701 modeli + 28 000 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 10. roku życia, bez przerw.Źródło danychDeklaracja: KrokiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.tea.total",
+   "title": "Ściana: herbata",
+   "text": "Ściana: herbata≈ 8036kubków herbatySzacunekŚciana pokazuje wszystkie kubki herbaty jako małe modele. Przed nią stoi jeden w naturalnym rozmiarze.Dla porównaniaJeden model na cokole to kubek. Ściana ma ich 803, po 10 kubków herbaty każdy.Skala fizyczna1 model = 10 kubków803 modeli + 6 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 12. roku życia, bez przerw.Źródło danychDeklaracja: HerbataEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.reading-pages.total",
+   "title": "Ściana: czytanie",
+   "text": "Ściana: czytanie≈ 160 710przeczytanych stronSzacunekŚciana pokazuje wszystkie przeczytane strony jako małe modele. Przed nią stoi jeden w naturalnym rozmiarze.Dla porównaniaJeden model na cokole to strona. Ściana ma ich 160, po 1000 przeczytanych stron każdy.Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skala fizyczna1 model = 1000 stron160 modeli + 710 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 12. roku życia, bez przerw.Źródło danychDeklaracja: CzytanieEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.water.total",
+   "title": "Ściana: woda",
+   "text": "Ściana: woda≈ 61 362szklanki wodySzacunekŚciana pokazuje wszystkie szklanki wody jako małe modele. Przed nią stoi jeden w naturalnym rozmiarze.Dla porównaniaJeden model na cokole to szklanka. Ściana ma ich 61, po 1000 szklanek wody każdy.Skala fizyczna1 model = 1000 szklanek61 modeli + 362 resztySkąd ta liczbaTwoja dzienna porcja przez każdy dzień od 6. roku życia, bez przerw.Źródło danychDeklaracja: WodaEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.hours-corridor.music.year-hours",
+   "title": "Korytarz godzin: muzyka",
+   "text": "Korytarz godzin: muzyka548godzinObliczeniePrzechodzisz przez bramki — każda to odcinek Twojego czasu słuchania.Dla porównaniaTo około 23 pełnych dób, jedna po drugiej.Skąd ta liczbaTyle godzin w roku przy Twoim tempie.Źródło danychDeklaracja: Słuchanie muzykiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.spatial-chart.sleep.year-hours",
+   "title": "Kolumny roku",
+   "text": "Kolumny roku2739,4 godz. w roku — SenObliczenieKażda kolumna to jedno zajęcie: im wyższa, tym więcej godzin w typowym roku.Dla porównaniaTo około 114 pełnych dób, jedna po drugiej.Skąd ta liczbaTyle godzin w roku przy Twoim tempie.Źródło danychDeklaracja: Przeciętny senEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.monumental-counter.screen.year-hours",
+   "title": "Monument ekranu",
+   "text": "Monument ekranu1644godzinyObliczenieTyle godzin przed ekranem w typowym roku. Bez sumy za całe życie, bo nie znamy początku.Dla porównaniaTo około 68 pełnych dób, jedna po drugiej.Skąd ta liczbaTyle godzin w roku przy Twoim tempie.Źródło danychDeklaracja: Czas przed ekranem dziennieEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.screen-wall.screen.year-hours",
+   "title": "Ściana ekranów",
+   "text": "Ściana ekranów1644godzinyObliczenieKażdy ekran na ścianie to stała liczba godzin przed ekranem.Dla porównaniaTo około 68 pełnych dób, jedna po drugiej.Skąd ta liczbaTyle godzin w roku przy Twoim tempie.Źródło danychDeklaracja: Czas przed ekranem dziennieEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.cinema-screen.screen.rate",
+   "title": "Kino czasu",
+   "text": "Kino czasu4,5 godz. dziennieFaktSpokojny pokaz z Twoich liczb: ile godzin dziennie ekran, muzyka i praca.Skąd ta liczbaTyle dziennie, jak w Twojej odpowiedzi.Źródło danychDeklaracja: Czas przed ekranem dziennieEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.future-scenario.steps.future-10y",
+   "title": "Scenariusz: kroki",
+   "text": "Scenariusz: kroki≈ 29 220 000krokówSzacunekPięć kolumn: tyle wyszłoby przy dzisiejszym tempie za 1, 5, 10, 20 i 50 lat. Suwak zmienia tempo.Scenariusz matematyczny — nie prognozaHoryzont1 l.5 l.10 l.20 l.50 l.Stawka dzienna8000 krokDla porównaniaNie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skąd ta liczbaGdyby Twoje dzisiejsze tempo trwało 10 lat. To nie prognoza.Źródło danychDeklaracja: KrokiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": "l.5",
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.method-kiosk.future",
+   "title": "Kiosk scenariuszy",
+   "text": "Kiosk scenariuszy8000krokówFaktWybierz nawyk i horyzont, przesuń suwak i zobacz, jak zmienia się wynik. Tu też przeczytasz, jak go liczymy.Dla porównaniaNie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skąd ta liczbaTyle dziennie, jak w Twojej odpowiedzi.Źródło danychDeklaracja: KrokiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.scale-room.steps.total",
+   "title": "The Scale Room",
+   "text": "The Scale Room≈ 70 128 000krokówSzacunekJeden przedmiot w naturalnym rozmiarze na cokole, a za nim wszystkie, półka po półce. Zmień nawyk, a sala zmieni skalę.Dla porównaniaDla porządku: to 7 012 800 grup po dziesięć. To umowne liczenie, nie prawdziwy przelicznik.Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skąd ta liczbaTwoja dzienna porcja przez każdy dzień od 10. roku życia, bez przerw.Źródło danychDeklaracja: KrokiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.method-kiosk.scale",
+   "title": "Kiosk skali",
+   "text": "Kiosk skali≈ 70 128 000krokówSzacunekWybierz nawyk, a sala zmieni się w jego skalę.Dla porównaniaNie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.Skąd ta liczbaTwoja dzienna porcja przez każdy dzień od 10. roku życia, bez przerw.Źródło danychDeklaracja: KrokiEdytuj te dane",
+   "calc": "Szczegóły obliczenia",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  }
+ ],
+ "walk": {
+  "p0": {
+   "x": 18,
+   "z": 12,
+   "yaw": 1.5707963267948966,
+   "pitch": 0
+  },
+  "p1": {
+   "x": 16.349999999999998,
+   "z": 12,
+   "yaw": 1.5707963267948966,
+   "pitch": 0
+  },
+  "moved": 1.6500000000000021
+ },
+ "teleportHud": [
+  [
+   "atrium",
+   "Atrium",
+   "18.0",
+   "12.0"
+  ],
+  [
+   "time",
+   "Atrium",
+   "12.0",
+   "33.5"
+  ],
+  [
+   "habits",
+   "Sala Czasu",
+   "25.5",
+   "12.0"
+  ],
+  [
+   "digital",
+   "Sala Cyfrowa",
+   "12.0",
+   "-9.5"
+  ],
+  [
+   "future",
+   "Sala Przyszłości",
+   "-16.0",
+   "-17.5"
+  ],
+  [
+   "scale",
+   "The Scale Room",
+   "-9.5",
+   "12.0"
+  ]
+ ]
+}

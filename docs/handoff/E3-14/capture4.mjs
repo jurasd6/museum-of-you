@@ -1,0 +1,17 @@
+/* eslint-disable */
+import { chromium } from '@playwright/test'
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } }); const page = await ctx.newPage()
+await page.goto('http://127.0.0.1:5174/')
+await page.getByRole('button', { name: 'PL', exact: true }).first().click()
+await page.getByRole('button', { name: /demo/i }).first().click()
+const enter = page.getByRole('button', { name: /Wejd/i }); await enter.waitFor({ state: 'visible', timeout: 60000 }); await page.waitForTimeout(1500); await enter.click()
+await page.waitForFunction(() => window.__museumAppDebug?.ready === true, null, { timeout: 120000 }); await page.waitForTimeout(2000)
+const c = await page.evaluate(() => { const r = window.__museumAppDebug.rooms.find(r => r.kind === 'atrium').bounds; return { x: r.x + r.width / 2, z: r.z + r.depth / 2 } })
+await page.evaluate(([x, z]) => window.__museumAppDebug.teleport(x, z + 2.7, Math.PI), [c.x, c.z])
+await page.getByTestId('hud-interact-prompt').waitFor({ timeout: 15000 }).catch(() => console.log('no prompt'))
+console.log('prompt', await page.getByTestId('hud-interact-prompt').innerText().catch(() => null))
+await page.waitForTimeout(1500); await page.keyboard.press('e'); await page.waitForTimeout(1500)
+const panel = page.getByTestId('sculpture-panel'); const ok = await panel.isVisible().catch(() => false)
+console.log('ok', ok); if (ok) console.log((await panel.innerText()).replace(/\n+/g, ' | '))
+await page.screenshot({ path: 'docs/handoff/E3-14/pl-desktop-sculpture-panel.png' }); await browser.close()

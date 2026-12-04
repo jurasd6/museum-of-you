@@ -1,0 +1,331 @@
+{
+ "tag": "en-desktop",
+ "errors": [],
+ "rooms": [
+  "atrium",
+  "time",
+  "habits",
+  "digital",
+  "future",
+  "scale"
+ ],
+ "exhibits": [
+  {
+   "id": "exhibit.life-timeline.life.days",
+   "title": "Life Timeline",
+   "text": "Life Timeline≈ 12,419daysEstimateA walkway through your years: each section is a year of life, coloured bands show when your habits were going.Where this number comes fromEstimated from your age — we don't know your exact birth date.Data sourceQuick Onboarding · AgeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.week-168.sleep.rate",
+   "title": "A Week: 168 Hours",
+   "text": "A Week: 168 Hours168 h · shares shown separatelyFactA whole week in 168 cells, one cell per hour; colours show what you use it for.Where this number comes fromPer day, as in your answer.Data sourceDeclared: Average sleepEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.monumental-counter.sleep.hours",
+   "title": "Sleep Monument",
+   "text": "Sleep Monument≈ 93,139hoursEstimateTotal time asleep in one number.In comparisonPut end to end without a break, that is about 10.6 years.A year is counted by convention as 365.25 days.Where this number comes fromEstimate: today's sleep applied to your whole life. Infants sleep longer.Data sourceDeclared: Average sleepEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.hourglass.sleep.rate",
+   "title": "Hourglass of a Day",
+   "text": "Hourglass of a Day24 h · shares shown separatelyFactOne day of 24 hours split between your activities. Overlapping activities are shown separately, with no total.Where this number comes fromPer day, as in your answer.Data sourceDeclared: Average sleepEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.wall-of-days.life.days",
+   "title": "Wall of Days",
+   "text": "Wall of Days≈ 12,419daysEstimateEach tile is one of your days, each row is a year of life.Where this number comes fromEstimated from your age — we don't know your exact birth date.Data sourceQuick Onboarding · AgeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.activity-clocks.sleep.rate",
+   "title": "Activity Clocks",
+   "text": "Activity ClocksSleep · 7.5 h a dayFactEach dial is one day; the brass wedge shows how many hours a day the activity takes.Where this number comes fromPer day, as in your answer.Data sourceDeclared: Average sleepEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.physical-comparison.coffee.total",
+   "title": "Scale: coffee",
+   "text": "Scale: coffee≈ 11,688cups of coffeeEstimateModels in a single row next to a known place — to see how far they would reach.In comparisonA row of the museum models would be 1.17 km long. These are the sizes of the models in the museum.Minimum international football pitch length: 0.1 km. Your total is about 11.7 times that.Where this number comes fromYour daily amount, every day since age 18, minus any breaks.Data sourceDeclared: CoffeeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-stack.reading-pages.total",
+   "title": "Stack: reading",
+   "text": "Stack: reading≈ 160,710pages readEstimateThe same pages read stacked one on another so you can see the number grow.In comparisonOne model on the plinth is a page. The wall holds 160, each standing for 1,000 pages read.We don't convert this into a distance or height — we don't know your stride or your books.Physical scale1 model = 1,000 pages160 models + 710 remainderWhere this number comes fromYour daily amount, every day since age 12, minus any breaks.Data sourceDeclared: ReadingEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.coffee.total",
+   "title": "Wall: coffee",
+   "text": "Wall: coffee≈ 11,688cups of coffeeEstimateThe wall shows all the cups of coffee as models. One at natural size stands in front of it.In comparisonOne model on the plinth is a cup. The wall holds 1,168, each standing for 10 cups of coffee.Physical scale1 model = 10 cups1,168 models + 8 remainderWhere this number comes fromYour daily amount, every day since age 18, minus any breaks.Data sourceDeclared: CoffeeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.steps.total",
+   "title": "Wall: steps",
+   "text": "Wall: steps≈ 70,128,000stepsEstimateThe wall shows all the steps as models. One at natural size stands in front of it.In comparisonOne model on the plinth is a step. The wall holds 701, each standing for 100,000 steps.We don't convert this into a distance or height — we don't know your stride or your books.Physical scale1 model = 100,000 steps701 models + 28,000 remainderWhere this number comes fromYour daily amount, every day since age 10, minus any breaks.Data sourceDeclared: StepsEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.tea.total",
+   "title": "Wall: tea",
+   "text": "Wall: tea≈ 8,036cups of teaEstimateThe wall shows all the cups of tea as models. One at natural size stands in front of it.In comparisonOne model on the plinth is a cup. The wall holds 803, each standing for 10 cups of tea.Physical scale1 model = 10 cups803 models + 6 remainderWhere this number comes fromYour daily amount, every day since age 12, minus any breaks.Data sourceDeclared: TeaEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.reading-pages.total",
+   "title": "Wall: reading",
+   "text": "Wall: reading≈ 160,710pages readEstimateThe wall shows all the pages read as models. One at natural size stands in front of it.In comparisonOne model on the plinth is a page. The wall holds 160, each standing for 1,000 pages read.We don't convert this into a distance or height — we don't know your stride or your books.Physical scale1 model = 1,000 pages160 models + 710 remainderWhere this number comes fromYour daily amount, every day since age 12, minus any breaks.Data sourceDeclared: ReadingEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.object-wall.water.total",
+   "title": "Wall: water",
+   "text": "Wall: water≈ 61,362glasses of waterEstimateThe wall shows all the glasses of water as models. One at natural size stands in front of it.In comparisonOne model on the plinth is a glass. The wall holds 61, each standing for 1,000 glasses of water.Physical scale1 model = 1,000 glasses61 models + 362 remainderWhere this number comes fromYour daily amount, every day since age 6, minus any breaks.Data sourceDeclared: WaterEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": true,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.hours-corridor.music.year-hours",
+   "title": "Hours Corridor: music",
+   "text": "Hours Corridor: music548hoursCalculatedYou walk through gates, one for each stretch of your listening time.In comparisonThat is about 23 whole days, back to back.Where this number comes fromHours in one year at your pace.Data sourceDeclared: Listening to musicEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.spatial-chart.sleep.year-hours",
+   "title": "Year in Columns",
+   "text": "Year in Columns2,739.4 h a year — SleepCalculatedEach column is one activity: the taller it is, the more hours in a typical year.In comparisonThat is about 114 whole days, back to back.Where this number comes fromHours in one year at your pace.Data sourceDeclared: Average sleepEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.monumental-counter.screen.year-hours",
+   "title": "Screen Monument",
+   "text": "Screen Monument1,644hoursCalculatedThat many hours in front of screens in a typical year. No lifetime total, because the start is unknown.In comparisonThat is about 68 whole days, back to back.Where this number comes fromHours in one year at your pace.Data sourceDeclared: Daily screen timeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.screen-wall.screen.year-hours",
+   "title": "Screen Wall",
+   "text": "Screen Wall1,644hoursCalculatedEach screen on the wall stands for a set number of hours in front of screens.In comparisonThat is about 68 whole days, back to back.Where this number comes fromHours in one year at your pace.Data sourceDeclared: Daily screen timeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.cinema-screen.screen.rate",
+   "title": "Time Cinema",
+   "text": "Time Cinema4.5 h a dayFactA quiet show built from your numbers: hours a day on screens, music and work.Where this number comes fromPer day, as in your answer.Data sourceDeclared: Daily screen timeEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.future-scenario.steps.future-10y",
+   "title": "Scenario: steps",
+   "text": "Scenario: steps≈ 29,220,000stepsEstimateFive columns: what you would have at today's pace in 1, 5, 10, 20 and 50 years. The slider changes the pace.Mathematical scenario — not a forecastHorizon1y5y10y20y50yDaily rate8,000 stepIn comparisonWe don't convert this into a distance or height — we don't know your stride or your books.Where this number comes fromIf your pace today stayed the same for 10 years. Not a forecast.Data sourceDeclared: StepsEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.method-kiosk.future",
+   "title": "Scenario Kiosk",
+   "text": "Scenario Kiosk8,000stepsFactPick a habit and a horizon, move the slider and watch the result change. You can also read how it is worked out.In comparisonWe don't convert this into a distance or height — we don't know your stride or your books.Where this number comes fromPer day, as in your answer.Data sourceDeclared: StepsEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.scale-room.steps.total",
+   "title": "The Scale Room",
+   "text": "The Scale Room≈ 70,128,000stepsEstimateOne object at natural size on a pedestal, and behind it all of them, shelf by shelf. Switch habits to change the hall.In comparisonFor counting: that is 7,012,800 groups of ten. A counting convention, not a real-world conversion.We don't convert this into a distance or height — we don't know your stride or your books.Where this number comes fromYour daily amount, every day since age 10, minus any breaks.Data sourceDeclared: StepsEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": "real-world",
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  },
+  {
+   "id": "exhibit.method-kiosk.scale",
+   "title": "Scale Kiosk",
+   "text": "Scale Kiosk≈ 70,128,000stepsEstimatePick a habit and the hall changes to its scale.In comparisonWe don't convert this into a distance or height — we don't know your stride or your books.Where this number comes fromYour daily amount, every day since age 10, minus any breaks.Data sourceDeclared: StepsEdit this data",
+   "calc": "Calculation details",
+   "flags": {
+    "raw": null,
+    "formulaOutside": false,
+    "noBadge": false,
+    "noOrigin": false
+   }
+  }
+ ],
+ "walk": {
+  "p0": {
+   "x": 18,
+   "z": 12,
+   "yaw": 1.5707963267948966,
+   "pitch": 0
+  },
+  "p1": {
+   "x": 16.521160000001636,
+   "z": 12,
+   "yaw": 1.5707963267948966,
+   "pitch": 0
+  },
+  "moved": 1.478839999998364
+ },
+ "teleportHud": [
+  [
+   "atrium",
+   "Atrium",
+   "18.0",
+   "12.0"
+  ],
+  [
+   "time",
+   "Atrium",
+   "12.0",
+   "33.5"
+  ],
+  [
+   "habits",
+   "Hall of Habits",
+   "25.5",
+   "12.0"
+  ],
+  [
+   "digital",
+   "Digital Hall",
+   "12.0",
+   "-9.5"
+  ],
+  [
+   "future",
+   "Hall of Future",
+   "-16.0",
+   "-17.5"
+  ],
+  [
+   "scale",
+   "The Scale Room",
+   "-9.5",
+   "12.0"
+  ]
+ ]
+}
