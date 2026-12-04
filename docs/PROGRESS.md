@@ -88,8 +88,10 @@
 - **F-10 przyjęte** (`607f694` z `f9f0601`): gość widzi `guest.refreshNotice` (EN/PL) w HUD i Esc — odświeżenie wraca do `#m=…`; share/projekcja bez zmian. Testy HUD/menu/i18n **20/20**.
 - **STOP użytkownika (2026-12-04 ~19:05 Europe/Warsaw):** praca zespołu wstrzymana. Przerwano ture: World (E2-18c), Mobile (E2-19), Frontend (E2-22), Reviewer (R-03). Rutyna „Museum MVP ciągła falanga” **pauza**. Na `main` ostatnie scalone: E2-18, E2-21, F-10 (`ccc889d`+). Wznowienie tylko na wyraźne polecenie użytkownika. Nie zlecać nic do czasu wznowienia.
 - **WZNOWIENIE (2026-12-04, polecenie użytkownika przez Tworzyciela):** STOP odwołany. Modele bez zmian (Grok 4.7 low / zapas Cursor Auto). Zlecone ponownie: World E2-18c, Mobile E2-19, Frontend E2-22, Reviewer R-03. E2-13, E2-11b, E2-16, E2-11-meshes, E2-21, R-02, E2-17, E2-18, F-10 już done na main. Publikacja #21 nadal wymaga zgody.
-- **E2-19 przyjęte** (bez commita — `@ c18a457` = main): e2e slice-flow+mobile **10/10** po E2-18; Foto F, reducedMotion, touch HUD OK. In-progress: World E2-18c, Frontend E2-22, Reviewer R-03.
+- **E2-19 przyjęte** (bez commita — `@ c18a457` = main): e2e slice-flow+mobile **10/10** po E2-18; Foto F, reducedMotion, touch HUD OK.
+- **E2-22 przyjęte** (`ca53edd` / `4d2b999`): żywy mini-podgląd atrium Low na landingu (orbit, pause offscreen/RM, SVG bez WebGL); testy landing/i18n OK.
+- **R-03 przyjęte** (`ed5ee73`): 0 krytycznych, 2 ważne (W1 `#m=` vs prywatna sesja; W2 global sun/hemi ≠ §6.2), 2 drobne. Zlecone: F-11 Frontend, F-12 World (po E2-18c), F-13 Frontend, F-14 Architect. In-progress: World E2-18c.
 
 ## Pytania do użytkownika
-- Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie). Wznowienie zespołu: 2026-12-04, STOP odwołany.
+- Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.

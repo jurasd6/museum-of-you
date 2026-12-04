@@ -84,8 +84,12 @@ Prace przygotowawcze (już zrobione):
 | E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | done (scalone `6dc36ab` z `780750e`) |
 | E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | done (scalone `0418b56`; base `/museum-of-you/`, `.nojekyll`; bez publikacji) |
 | F-10 | R-02 D2: po udanym share gość widzi, że odświeżenie wraca do linku (komunikat; hash zostaje, D-014) | 10 Frontend | R-02, E2-08, E2-21 | done (scalone `607f694` z `f9f0601`; guest.refreshNotice HUD+Esc) |
-| E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | in-progress (wznowione 2026-12-04; gałąź agent/frontend/E2-22) |
-| R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | in-progress (wznowione 2026-12-04; gałąź agent/reviewer/R-03) |
+| E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | done (scalone `ca53edd` / `4d2b999`; Low R3F atrium + SVG fallback) |
+| R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | done (scalone `ed5ee73`; 0 krytycznych, 2 ważne, 2 drobne; `docs/reviews/R-03.md`) |
+| F-11 | R-03 W1: `#m=` nie kasuje prywatnej sesji bez potwierdzenia (confirm albo stash; Dexie OK) | 10 Frontend | R-03 | todo |
+| F-12 | R-03 W2: per-sala sun/hemi §6.2 w SceneLighting (nie tylko lokalny rig) | 5+7+9 World | R-03, E2-18 | todo |
+| F-13 | R-03 D2: guest.refreshNotice widoczny także w trybie Foto | 10 Frontend | R-03, F-10 | todo |
+| F-14 | R-03 D1: JSDoc QualityHints — tylko `(pointer: coarse)` (F-08) | 3 Architect | R-03, F-08 | todo |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |
 | F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | done (scalone `1ee56e2` z `a8051e0`) |
 | F-08 | R-02 W2: `detectTouchPrimary` = tylko `(pointer: coarse)` jak `detectInputMode` | 3 Architect | R-02 | done (scalone `21eb63e` z `4a99675`) |
