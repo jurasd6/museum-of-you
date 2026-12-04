@@ -319,9 +319,11 @@ export function MuseumView({
 
   const handleTravel = useCallback(
     (roomId: string) => {
-      setLocalRoomId(roomId)
       const dest = travelDestination(layout, roomId)
-      if (dest) sceneApi.current?.teleport(dest.x, dest.z, dest.yaw)
+      if (dest && sceneApi.current) {
+        sceneApi.current.teleport(dest.x, dest.z, dest.yaw)
+        setLocalRoomId(roomId)
+      }
       travelTo?.(roomId)
       setOverlay('none')
     },
@@ -544,7 +546,7 @@ export function MuseumView({
             {...(!guestMode ? { onEditExhibit: () => onEditAnswers() } : {})}
             onBack={() => setOverlay('none')}
             onOpen3D={() => setOverlay('none')}
-            webGlAvailable
+            webGlAvailable={webGl}
           />
         </div>
       )}

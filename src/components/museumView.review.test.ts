@@ -22,7 +22,7 @@ function blockRoomInterior(layout: ReturnType<typeof buildMuseum>['layout'], roo
   ]
 }
 
-it.fails('E1-08: mapa nie zmienia etykiety sali, gdy teleport nie ma wolnego miejsca', () => {
+it('E1-08: mapa nie zmienia etykiety sali, gdy teleport nie ma wolnego miejsca', () => {
   const built = buildMuseum({ coffee: { value: 2, fromAge: 18 }, age: 25 }, '2026-12-04')
   const habits = built.layout.rooms.find(r => r.kind === 'habits')!
   blockRoomInterior(built.layout, habits.id)
@@ -43,7 +43,7 @@ it.fails('E1-08: mapa nie zmienia etykiety sali, gdy teleport nie ma wolnego mie
   expect(screen.getByTestId('hud-room-label').textContent).toBe('Atrium')
 })
 
-it.fails('E1-08: katalog bez WebGL nie obiecuje powrotu do 3D', () => {
+it('E1-08: katalog bez WebGL nie obiecuje powrotu do 3D', () => {
   const built = buildMuseum({}, '2026-12-04')
   const labels = createMuseumSceneLabels('en', n => String(n))
   render(
