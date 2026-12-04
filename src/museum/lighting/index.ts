@@ -1,21 +1,27 @@
 import type { Exhibit, MuseumLayout } from '../../core/schema'
 import { LIGHT_SPECS } from '../materials/palette'
+import { ATR_AMBIENT } from './rig'
 
 export { LIGHT_SPECS } from '../materials/palette'
 export {
+  ATR_AMBIENT,
   ATR_SCULPT_FILL,
   ATR_SCULPT_SPOT,
   GALLERY_KELVIN,
   RIG_CANDELA,
+  SC_AMBIENT,
   SC_HERO_FILL,
   SC_HERO_SPOT,
   SC_MATRIX_FILL,
   SC_MATRIX_SPOT_A,
   SC_MATRIX_SPOT_B,
   TRIS_CAP,
+  ambientForRoomKind,
   atriumLocalLights,
   scaleLocalLights,
+  sunIntensityFor,
 } from './rig'
+export type { AmbientRoomKind, AmbientSunHemi } from './rig'
 
 type Layout = Pick<MuseumLayout, 'lights' | 'exhibits' | 'modules' | 'rooms'>
 export type Vec3 = readonly [x: number, y: number, z: number]
@@ -78,5 +84,8 @@ export function pickNearestLights(candidates: readonly LightCandidate[], at: Vec
 /** Przyciąga współrzędną do siatki texeli mapy cieni, żeby cienie nie migotały przy ruchu gracza. */
 export const snapToTexel = (value: number, texel: number): number => (texel > 0 ? Math.round(value / texel) * texel : value)
 
-/** Kierunek światła dziennego: z góry, od strony południowo-zachodniej (stały — render deterministyczny). */
-export const SUN_OFFSET: Vec3 = [-9, 16, 11]
+/**
+ * @deprecated F-12: użyj `ambientForRoomKind(...).sunOffset` (atr.sun / sc.sun z §6.2).
+ * Zostawione jako alias atr.sun dla starych importów.
+ */
+export const SUN_OFFSET: Vec3 = ATR_AMBIENT.sunOffset

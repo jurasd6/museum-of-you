@@ -220,7 +220,7 @@ export function MuseumScene({
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
           <Exhibits exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
-          <SceneLighting layout={layout} preset={preset} />
+          <SceneLighting layout={layout} preset={preset} quality={quality} />
           {controlMode === 'touch' && movementInputRef ? (
             <MobileSceneControls
               layout={layout}
