@@ -5,7 +5,15 @@ import type { Locale, PluralForms } from './types'
 
 export type { Locale, PluralForms, TranslationKey, Dictionary }
 export { formatDate, formatNumber, formatPlural, interpolate, resolveLocale }
-export { describeExhibitComparison, formatYears } from './exhibitCompare'
+export { describeExhibitComparison, describeStoryLines, formatYears } from './exhibitCompare'
+export { collectionValueLabel } from './collectionLabels'
+export {
+  SCALE_CAPTION_REDUCED_STEPS,
+  SCALE_CAPTION_STEPS,
+  scaleCaptionStepAt,
+  scaleCaptionText,
+  type ScaleCaptionStep,
+} from './scaleCaption'
 export {
   formatStatisticHeadline,
   formatStatisticInputValue,

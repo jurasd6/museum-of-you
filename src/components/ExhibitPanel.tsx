@@ -8,6 +8,7 @@ import {
   formatStatisticSource,
   formatStatisticUnit,
   formatUnitLabel,
+  collectionValueLabel,
   describeExhibitComparison,
   resolveMaybeTranslation,
 } from '../localization'
@@ -60,6 +61,7 @@ export function ExhibitPanel({
   const headline = formatStatisticHeadline(exhibit.statistic, locale)
   const unitLabel = formatStatisticUnit(exhibit.statistic, headline.rounded, locale, 'full')
   const comparison = describeExhibitComparison(exhibit, locale)
+  const collectionValue = collectionValueLabel(exhibit, locale)
   const method = formatStatisticMethod(exhibit.statistic, locale)
   const source = formatStatisticSource(exhibit.statistic.source, locale)
   const showScaleLegend = Boolean(exhibit.scale && exhibit.scale.unitsPerModel > 1)
@@ -96,9 +98,11 @@ export function ExhibitPanel({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <span className="font-mono-data text-[clamp(2rem,3vw,2.75rem)] leading-[1.05] font-medium tracking-[-0.02em]">
-              {headline.formatted}
+              {collectionValue ?? headline.formatted}
             </span>
-            <span className="text-sm text-[var(--color-hud-text-secondary)]">{unitLabel}</span>
+            {!collectionValue && (
+              <span className="text-sm text-[var(--color-hud-text-secondary)]">{unitLabel}</span>
+            )}
           </div>
           <div>
             <span

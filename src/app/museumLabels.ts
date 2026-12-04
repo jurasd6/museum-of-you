@@ -1,5 +1,6 @@
 import type { Locale, TranslationKey } from '../localization'
 import {
+  collectionValueLabel,
   formatStatisticHeadline,
   formatStatisticMethod,
   formatStatisticUnit,
@@ -31,7 +32,7 @@ export function createMuseumSceneLabels(
         : undefined
     return {
       title,
-      value: `${headline.formatted} ${unitLabel}`.trim(),
+      value: collectionValueLabel(exhibit, locale) ?? `${headline.formatted} ${unitLabel}`.trim(),
       kindLabel: t(`stat.kind.${exhibit.statistic.kind}`),
       method: method.description,
       ...(scaleLegend && { scaleLegend }),

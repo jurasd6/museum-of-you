@@ -1,7 +1,13 @@
-import type { Exhibit } from '../core/schema'
-import { translate, type TranslationKey } from './index'
+import type { Exhibit, Statistic } from '../core/schema'
+import { dictionaries, translate, type TranslationKey } from './index'
 import { formatNumber } from './format'
-import { formatStatisticUnit, formatUnitLabel, habitOfStatistic } from './statistics'
+import {
+  formatStatisticInputValue,
+  formatStatisticUnit,
+  formatUnitLabel,
+  habitOfStatistic,
+  resolveStatisticInputLabel,
+} from './statistics'
 import type { Locale } from './types'
 
 /** Godziny w roku wg konwencji produktu §9 (365,25 doby). */
@@ -13,6 +19,52 @@ export function formatYears(years: number, locale: Locale): string {
   const value = years < 20 ? Math.round(years * 10) / 10 : Math.round(years)
   const number = formatNumber(value, locale, { maximumFractionDigits: years < 20 ? 1 : 0 })
   return `${number} ${formatUnitLabel(value, 'year', locale)}`
+}
+
+const SKIP_REFS = new Set(['day', 'year', 'year-hours', 'group-of-ten', 'input-statistic'])
+
+function storyOf(exhibit: Exhibit): readonly Statistic[] {
+  const p = exhibit.params
+  if (!p) return []
+  if (p.type === 'physical-comparison') return p.scaleStory
+  if (p.type === 'scale-room') return p.candidates[0]?.scaleStory ?? []
+  if (p.type === 'monumental-counter') return p.comparisons ?? []
+  return []
+}
+
+/**
+ * E3-19 (exhibit-copy §4 A/B/E): zdania ze statystyk porównań zwróconych przez silnik (`scaleStory`/`compareStatistic`),
+ * z wartością i źródłem referencji oraz kwalifikatorem (półoś, dolna granica, przykład). Bez własnych przeliczników.
+ */
+export function describeStoryLines(story: readonly Statistic[], locale: Locale): string[] {
+  const lines: string[] = []
+  const intl = locale === 'pl' ? 'pl-PL' : 'en-US'
+  for (const s of story) {
+    if (s.method === 'stat.method.extent-line' && s.unit === 'km') {
+      const len = `${formatNumber(Math.round(s.value * 100) / 100, locale, { maximumFractionDigits: 2 })} ${formatUnitLabel(s.value, 'km', locale)}`
+      lines.push(translate(locale, 'plaque.compare.row', { len }))
+    } else if (s.method === 'stat.method.groups-of-ten') {
+      lines.push(translate(locale, 'plaque.compare.groups', { g: formatNumber(Math.round(s.value), locale) }))
+    } else if (s.method === 'stat.method.comparison-ratio') {
+      const ref = s.inputs.find(i => i.key.startsWith('ref.'))
+      if (!ref) continue
+      const id = ref.key.replace('ref.', '')
+      if (SKIP_REFS.has(id)) continue
+      const params = { ref: resolveStatisticInputLabel(ref.key, locale).label, refValue: formatStatisticInputValue(ref, locale) }
+      if (s.value >= 1) {
+        const r = s.value < 20 ? Math.round(s.value * 10) / 10 : Math.round(s.value)
+        const times = translate(locale, ('plaque.times.' + new Intl.PluralRules(intl).select(r)) as TranslationKey)
+        lines.push(translate(locale, 'plaque.compare.ratioUp', { ...params, r: formatNumber(r, locale, { maximumFractionDigits: 1 }), times }))
+      } else if (s.value * 100 < 1) {
+        lines.push(translate(locale, 'plaque.compare.ratioTiny', params))
+      } else {
+        lines.push(translate(locale, 'plaque.compare.ratioDown', { ...params, p: formatNumber(Math.round(s.value * 100), locale) }))
+      }
+      const note = 'plaque.refnote.' + id
+      if (Object.hasOwn(dictionaries.en, note)) lines.push(translate(locale, note as TranslationKey))
+    }
+  }
+  return lines
 }
 
 /**
@@ -51,6 +103,7 @@ export function describeExhibitComparison(exhibit: Exhibit, locale: Locale): str
       lines.push(translate(locale, 'plaque.compare.model1', { model, models }))
     }
   }
+  lines.push(...describeStoryLines(storyOf(exhibit), locale))
   if (habit === 'steps' || habit === 'reading-pages') {
     lines.push(translate(locale, 'plaque.compare.noRef'))
   }

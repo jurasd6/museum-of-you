@@ -87,6 +87,7 @@ describe.each(sources)('E3-18: eksponaty 6 sal — %s', (_name, built) => {
         ...Object.fromEntries(describeExhibitComparison(e, locale).map((c, i) => [`compare.${i}`, c])),
       }
       for (const [field, text] of Object.entries(texts)) {
+        expect(text, `${e.id} ${field} (${locale}) = ${String(text)}`).toBeTypeOf('string')
         expect(text, `${e.id} ${field} (${locale})`).not.toMatch(RAW_KEY)
         expect(text, `${e.id} ${field} (${locale})`).not.toMatch(/\{[a-zA-Z]+\}/)
         if (field !== 'plaque.value') expect(text, `${e.id} ${field} bez wzoru (${locale})`).not.toMatch(FORMULA)
