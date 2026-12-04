@@ -648,6 +648,7 @@ export const pl: Dictionary = {
   'settings.quality.low': 'Niska',
   'settings.quality.medium': 'Średnia',
   'settings.quality.high': 'Wysoka',
+  'settings.quality.auto': 'Auto',
   'settings.reducedMotion': 'Ograniczony ruch',
   'settings.reducedMotionDesc': 'Ogranicz przejścia i animacje eksponatów',
   'settings.language': 'Język',

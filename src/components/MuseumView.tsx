@@ -20,7 +20,7 @@ import { useTranslation } from '../localization/useTranslation'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { roomAt, travelDestination } from '../museum/navigation'
 import type { MuseumSceneApi } from '../rendering/MuseumScene'
-import type { Quality } from '../rendering/MuseumScene'
+import { resolveQuality } from '../rendering/quality'
 import type { DataCode } from '../profiles'
 import { ExhibitPanel } from './ExhibitPanel'
 import { LiveMuseumSceneSlot, playerMapPosition } from './LiveMuseumSceneSlot'
@@ -288,7 +288,7 @@ export function MuseumView({
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
   const scenePaused = overlay !== 'none' || Boolean(activeExhibit)
   const movementPaused = scenePaused || settings.reducedMotion
-  const sceneQuality: Quality = settings.graphicsQuality
+  const sceneQuality = resolveQuality(settings.graphicsQuality, { touch: touchControls })
 
   const handleAccessibleNavigate = useCallback((target: NavigationTarget) => {
     cancelGlideRef.current?.()

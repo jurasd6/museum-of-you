@@ -279,7 +279,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (
         settings.quality === 'low' ||
         settings.quality === 'medium' ||
-        settings.quality === 'high'
+        settings.quality === 'high' ||
+        settings.quality === 'auto'
       ) {
         settingsStore.setGraphicsQuality(settings.quality)
       }
@@ -373,7 +374,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (
         settings.quality === 'low' ||
         settings.quality === 'medium' ||
-        settings.quality === 'high'
+        settings.quality === 'high' ||
+        settings.quality === 'auto'
       ) {
         settingsStore.setGraphicsQuality(settings.quality)
       }

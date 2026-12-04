@@ -14,11 +14,12 @@ import {
   X,
 } from 'lucide-react'
 import { describeDataError } from '../app/persistence'
-import type { GraphicsQuality, MuseumSettings } from '../app/settingsStore'
+import type { MuseumSettings } from '../app/settingsStore'
 import { MAX_SENSITIVITY, MIN_SENSITIVITY } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
 import { useTranslation } from '../localization/useTranslation'
 import type { DataCode } from '../profiles'
+import { GRAPHICS_QUALITY_OPTIONS } from '../rendering/quality'
 
 export interface MuseumMenuProps {
   open: boolean
@@ -41,7 +42,7 @@ export interface MuseumMenuProps {
   onExitHome: () => void
 }
 
-const QUALITY_OPTIONS: readonly GraphicsQuality[] = ['low', 'medium', 'high']
+const QUALITY_OPTIONS = GRAPHICS_QUALITY_OPTIONS
 
 export function MuseumMenu({
   open,

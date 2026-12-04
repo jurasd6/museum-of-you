@@ -1,4 +1,5 @@
 import type { Box } from '../../../rendering/boxes'
+import { QUALITY_PRESETS } from '../../../rendering/quality'
 
 /** AABB lokalny (jak w ObjectWallView / MonumentalCounterView). */
 export const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({
@@ -29,6 +30,6 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Limit instancji na mobile/Low (installations-mvp §5). */
-export const LOW_INSTANCE_CAP = 1000
-export const DESKTOP_INSTANCE_CAP = 2000
+/** Limit instancji na mobile/Low — źródło: QUALITY_PRESETS (E2-14). */
+export const LOW_INSTANCE_CAP = QUALITY_PRESETS.low.maxInstances
+export const DESKTOP_INSTANCE_CAP = QUALITY_PRESETS.medium.maxInstances

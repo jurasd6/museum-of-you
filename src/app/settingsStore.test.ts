@@ -30,7 +30,7 @@ describe('settingsStore', () => {
 
     const reducedStore = createSettingsStore()
     expect(reducedStore.getState().reducedMotion).toBe(true)
-    expect(reducedStore.getState().graphicsQuality).toBe('medium')
+    expect(reducedStore.getState().graphicsQuality).toBe('auto')
     expect(reducedStore.getState().mouseSensitivity).toBe(1.0)
 
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({

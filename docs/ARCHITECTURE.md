@@ -150,7 +150,15 @@ Adapter desktop mapuje WASD/strzałki, Shift, mysz/Pointer Lock, E i Esc. Mobile
 
 Fragment `#m=0.<generatorVersion>.<base64url>` przenosi bajty UTF-8 JSON → gzip → base64url bez dopełnienia. Nagłówek i pola JSON muszą być zgodne. Proponowany limit aplikacyjny to **8192 znaki całego URL** i **64 KiB rozpakowanego JSON**. Dekoder sprawdza długość przed odkodowaniem i zlicza bajty podczas dekompresji strumieniowej, przerywając po przekroczeniu budżetu. Sprawdza alfabet, strukturę, wersje i limity tablic. Duży pakiet użytkownik zapisuje jako plik po podglądzie dokładnie tej samej projekcji publicznej. Prywatną migawkę eksportuje się osobną akcją. Import rozróżnia publiczny plik po formatVersion. Każdy posiadacz linku może przeczytać dane. Kompresja i base64url nie zapewniają szyfrowania. Fragment przetwarzamy lokalnie.
 
-**Wątki i wydajność.** Etap 1 wykonuje krótki przebieg synchronicznie. Mierzymy koszt obliczeń i przestoje UI. Powtarzalne zadania przekraczające 50 ms na urządzeniu docelowym (np. duży rzut lub import) przenosimy do modułowego Web Workera. Wiadomości przenoszą wersję, ID zlecenia i dane JSON. UI ignoruje spóźniony wynik po edycji. Renderowanie, zdarzenia DOM i Pointer Lock pozostają przy głównym wątku. W MVP profilujemy czas generacji, draw calls, trójkąty i pamięć. Presety Low/Medium/High/Auto kontrolują DPR, oświetlenie, cienie i zasięg szczegółów. Cele do pomiaru to ok. 60 FPS desktop i 30 FPS mobile.
+**Wątki i wydajność.** Etap 1 wykonuje krótki przebieg synchronicznie. Mierzymy koszt obliczeń i przestoje UI. Powtarzalne zadania przekraczające 50 ms na urządzeniu docelowym (np. duży rzut lub import) przenosimy do modułowego Web Workera. Wiadomości przenoszą wersję, ID zlecenia i dane JSON. UI ignoruje spóźniony wynik po edycji. Renderowanie, zdarzenia DOM i Pointer Lock pozostają przy głównym wątku. W MVP profilujemy czas generacji, draw calls, trójkąty i pamięć. Cele do pomiaru to ok. 60 FPS desktop i 30 FPS mobile.
+
+**Presety jakości (E2-14 / ROADMAP #19).** Kontrakt w `src/rendering/quality.ts`:
+
+- `GraphicsQuality` = `low | medium | high | auto` — preferencja w `settingsStore` / imporcie (schema profilu już zna `auto`).
+- `Quality` = `low | medium | high` — poziom rozwiązany dla `MuseumScene` (Canvas `dpr`, cienie, pula świateł).
+- `resolveQuality(preference, { touch })`: Auto → **Low** na touch, **Medium** na desktop; bez benchmarku. Detekcja: `maxTouchPoints` lub `(pointer: coarse)`.
+- `QUALITY_PRESETS[level]`: `dpr`, `antialias`, `shadows`, `shadowMapSize`, `maxLights` (= `spotLights` dla SceneLighting/World), `maxInstances` (próg InstancedMesh; Low 1000, Medium/High 2000). Ultra poza MVP.
+- App (`MuseumView`) rozwiązuje Auto przed przekazaniem do sceny; World czyta te same pola presetu — bez osobnego API świateł.
 
 ## 8. Wejście do E0-06
 

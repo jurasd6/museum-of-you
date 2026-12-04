@@ -88,7 +88,8 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
 
 /**
  * Zwiedzalne muzeum 3D w pierwszej osobie, odtwarzane wyłącznie z `MuseumLayout`: architektura, eksponaty z rejestru
- * widoków, światło Modern Gallery i kontroler desktop (Pointer Lock, WASD, E, Home/R). Jakość: `low | medium | high`.
+ * widoków, światło Modern Gallery i kontroler desktop (Pointer Lock, WASD, E, Home/R).
+ * Jakość: rozwiązany poziom `low | medium | high` (preferencję `auto` rozwiązuje app przez `resolveQuality`).
  */
 export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
@@ -96,6 +97,7 @@ export function MuseumScene({
   controlMode = 'desktop', movementInputRef, reducedMotion = false, mouseSensitivity = 1,
   className, style,
 }: MuseumSceneProps) {
+  // Preset wyłącznie z QUALITY_PRESETS — World (E2-10) czyta te same pola cieni / spotLights.
   const preset = QUALITY_PRESETS[quality]
   const player = useRef<PlayerState>(spawnState(layout))
   const api = useMemo(() => ({

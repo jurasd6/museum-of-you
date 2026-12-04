@@ -218,13 +218,16 @@ describe('światło Modern Gallery', () => {
 })
 
 describe('presety jakości', () => {
-  it('low bez cieni, medium/high z cieniem od jednego źródła; liczba świateł i DPR rosną', () => {
+  it('low bez cieni, medium/high z cieniem od jednego źródła; liczba świateł, DPR i instancje rosną', () => {
     expect(QUALITY_PRESETS.low.shadows).toBe(false)
     expect(QUALITY_PRESETS.medium.shadows && QUALITY_PRESETS.high.shadows).toBe(true)
+    expect(QUALITY_PRESETS.low.maxLights).toBe(QUALITY_PRESETS.low.spotLights)
     expect(QUALITY_PRESETS.low.spotLights).toBeLessThan(QUALITY_PRESETS.medium.spotLights)
     expect(QUALITY_PRESETS.medium.spotLights).toBeLessThan(QUALITY_PRESETS.high.spotLights)
     expect(QUALITY_PRESETS.low.dpr[1]).toBeLessThanOrEqual(QUALITY_PRESETS.medium.dpr[1])
     expect(QUALITY_PRESETS.medium.dpr[1]).toBeLessThanOrEqual(QUALITY_PRESETS.high.dpr[1])
+    expect(QUALITY_PRESETS.low.maxInstances).toBe(1000)
+    expect(QUALITY_PRESETS.medium.maxInstances).toBe(2000)
     expect(QUALITY_PRESETS[DEFAULT_QUALITY]).toBeDefined()
   })
 })

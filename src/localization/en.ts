@@ -643,6 +643,7 @@ export const en = {
   'settings.quality.low': 'Low',
   'settings.quality.medium': 'Medium',
   'settings.quality.high': 'High',
+  'settings.quality.auto': 'Auto',
   'settings.reducedMotion': 'Reduced motion',
   'settings.reducedMotionDesc': 'Minimize transitions and exhibit motion',
   'settings.language': 'Language',

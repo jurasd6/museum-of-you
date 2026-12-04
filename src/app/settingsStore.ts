@@ -1,6 +1,10 @@
 import { create } from 'zustand'
+import {
+  DEFAULT_GRAPHICS_QUALITY,
+  type GraphicsQuality,
+} from '../rendering/quality'
 
-export type GraphicsQuality = 'low' | 'medium' | 'high'
+export type { GraphicsQuality }
 
 export interface MuseumSettings {
   mouseSensitivity: number
@@ -35,7 +39,7 @@ export interface SettingsStoreState extends MuseumSettings {
 export function createSettingsStore(initialReducedMotion = detectPrefersReducedMotion()) {
   return create<SettingsStoreState>(set => ({
     mouseSensitivity: DEFAULT_SENSITIVITY,
-    graphicsQuality: 'medium',
+    graphicsQuality: DEFAULT_GRAPHICS_QUALITY,
     reducedMotion: initialReducedMotion,
     setMouseSensitivity: value => set({ mouseSensitivity: clampMouseSensitivity(value) }),
     setGraphicsQuality: graphicsQuality => set({ graphicsQuality }),
@@ -52,7 +56,7 @@ export function createSettingsStore(initialReducedMotion = detectPrefersReducedM
     resetSettings: () =>
       set({
         mouseSensitivity: DEFAULT_SENSITIVITY,
-        graphicsQuality: 'medium',
+        graphicsQuality: DEFAULT_GRAPHICS_QUALITY,
         reducedMotion: detectPrefersReducedMotion(),
       }),
   }))
