@@ -61,53 +61,6 @@ export function drawTitlePlate(
   ctx.fillText(opts.dateLabel, pad, h - 42)
 }
 
-export function drawSignpost(
-  ctx: CanvasRenderingContext2D,
-  opts: { label: string; arrow: string },
-): void {
-  const w = ctx.canvas.width
-  const h = ctx.canvas.height
-  ctx.fillStyle = '#1A1917'
-  ctx.fillRect(0, 0, w, h)
-  ctx.fillStyle = PAPER
-  ctx.font = `600 52px ${FONT_TITLE}`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(`${opts.arrow}  ${opts.label}`, w / 2, h / 2)
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-}
-
-export function drawTopStat(
-  ctx: CanvasRenderingContext2D,
-  opts: { kindLabel: string; title: string; value: string; method: string },
-): void {
-  const w = ctx.canvas.width
-  const h = ctx.canvas.height
-  const pad = 40
-  ctx.fillStyle = PAPER
-  ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = 'rgba(36,36,34,0.16)'
-  ctx.lineWidth = 3
-  ctx.strokeRect(14, 14, w - 28, h - 28)
-  ctx.fillStyle = BRASS
-  ctx.font = `700 26px ${FONT_UI}`
-  ctx.fillText(opts.kindLabel.toUpperCase(), pad, 52)
-  ctx.fillRect(pad, 64, 72, 4)
-  ctx.fillStyle = INK
-  ctx.font = `600 40px ${FONT_TITLE}`
-  wrap(ctx, opts.title, w - pad * 2, 2).forEach((line, i) => {
-    ctx.fillText(line, pad, 120 + i * 46)
-  })
-  ctx.font = `700 48px ${FONT_MONO}`
-  ctx.fillText(opts.value, pad, 240)
-  ctx.fillStyle = MUTED
-  ctx.font = `400 24px ${FONT_UI}`
-  wrap(ctx, opts.method, w - pad * 2, 3).forEach((line, i) => {
-    ctx.fillText(line, pad, 290 + i * 30)
-  })
-}
-
 export function drawWallMap(
   ctx: CanvasRenderingContext2D,
   layout: MuseumLayout,

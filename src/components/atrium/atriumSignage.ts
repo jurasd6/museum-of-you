@@ -18,7 +18,9 @@ export interface AtriumPanelPose {
 const SIGN_Y = 3.55
 const TITLE_Y = 2.35
 const MAP_Y = 1.65
-const STAT_Y = 1.35
+/** Połowa szerokości paneli ściennych (tablica tytułowa 3,2 m, mapa 2,6 m). */
+const TITLE_HALF_WIDTH = 1.6
+const MAP_HALF_WIDTH = 1.3
 
 function moduleRoomId(layout: MuseumLayout, moduleId: string): string | undefined {
   return layout.modules.find(m => m.id === moduleId)?.roomId
@@ -35,18 +37,70 @@ function facingFromDoor(doorBounds: { x: number; width: number; z: number; depth
   return dz >= 0 ? 'S' : 'N'
 }
 
+/**
+ * Obrót panelu tak, by jego przód (+Z lokalnie, kierunek (sin θ, cos θ)) patrzył do wnętrza atrium.
+ * E3-15: wcześniej znak był odwrócony — tablice stały czołem do ściany, a od wnętrza widać było
+ * ciemny tył stalowej ramy (czarne pasy nad przejściami i za rzeźbą).
+ */
 function rotationForInwardFacing(facing: Cardinal): number {
-  // Mesh faces −Z by default; rotate so the panel faces into the atrium.
   switch (facing) {
     case 'N':
-      return Math.PI
-    case 'S':
       return 0
+    case 'S':
+      return Math.PI
     case 'E':
-      return Math.PI / 2
-    case 'W':
       return -Math.PI / 2
+    case 'W':
+      return Math.PI / 2
   }
+}
+
+/** Przedział [a, b] wzdłuż ściany zajęty przez przejścia (z marginesem), dla danej ściany atrium. */
+function doorSpansOnWall(
+  layout: MuseumLayout,
+  atrium: Room,
+  facing: Cardinal,
+  margin: number,
+): [number, number][] {
+  const b = atrium.bounds
+  const alongX = facing === 'N' || facing === 'S'
+  const wallCoord = facing === 'N' ? b.z : facing === 'S' ? b.z + b.depth : facing === 'W' ? b.x : b.x + b.width
+  const spans: [number, number][] = []
+  for (const door of layout.doors) {
+    const d = door.bounds
+    // Otwór leży na tej ścianie, gdy jego środek jest w pobliżu linii ściany (prostopadle do niej).
+    const doorCoord = alongX ? d.z + d.depth / 2 : d.x + d.width / 2
+    if (Math.abs(doorCoord - wallCoord) > 0.5) continue
+    spans.push(alongX ? [d.x - margin, d.x + d.width + margin] : [d.z - margin, d.z + d.depth + margin])
+  }
+  return spans
+}
+
+/**
+ * Środek panelu wzdłuż ściany: najpierw preferowany, potem przesunięcia, byle panel nie zasłaniał przejścia.
+ * Zwraca współrzędną wzdłuż ściany (x dla N/S, z dla E/W).
+ */
+function clearCenterAlongWall(
+  layout: MuseumLayout,
+  atrium: Room,
+  facing: Cardinal,
+  preferred: number,
+  halfWidth: number,
+): number {
+  const b = atrium.bounds
+  const alongX = facing === 'N' || facing === 'S'
+  const lo = alongX ? b.x : b.z
+  const hi = alongX ? b.x + b.width : b.z + b.depth
+  const spans = doorSpansOnWall(layout, atrium, facing, 0.3)
+  const clamp = (c: number) => Math.min(hi - 1.8 - halfWidth, Math.max(lo + 1.8 + halfWidth, c))
+  const offsets = [0, -3.5, 3.5, -7, 7, -10.5, 10.5]
+  for (const off of offsets) {
+    const c = clamp(preferred + off)
+    const a = c - halfWidth
+    const z = c + halfWidth
+    if (spans.every(([sa, sb]) => z <= sa || a >= sb)) return c
+  }
+  return clamp(preferred)
 }
 
 function inwardOffset(facing: Cardinal, meters: number): [number, number] {
@@ -157,24 +211,30 @@ export function buildAtriumTitlePose(layout: MuseumLayout): AtriumPanelPose | nu
   if (Math.abs(dx) >= Math.abs(dz)) facing = dx >= 0 ? 'E' : 'W'
   else facing = dz >= 0 ? 'S' : 'N'
 
-  const inset = 0.08
-  let x = acx
-  let z = acz
+  const along = clearCenterAlongWall(
+    layout,
+    atrium,
+    facing,
+    facing === 'N' || facing === 'S' ? acx : acz,
+    TITLE_HALF_WIDTH,
+  )
+  const [x, z] = wallPoint(atrium, facing, along, 0.08)
+  return { position: [x, TITLE_Y, z], rotationY: rotationForInwardFacing(facing) }
+}
+
+/** Punkt na ścianie: `along` wzdłuż ściany, `inset` od jej płaszczyzny do wnętrza. */
+function wallPoint(atrium: Room, facing: Cardinal, along: number, inset: number): [number, number] {
+  const b = atrium.bounds
   switch (facing) {
     case 'N':
-      z = atrium.bounds.z + inset
-      break
+      return [along, b.z + inset]
     case 'S':
-      z = atrium.bounds.z + atrium.bounds.depth - inset
-      break
+      return [along, b.z + b.depth - inset]
     case 'E':
-      x = atrium.bounds.x + atrium.bounds.width - inset
-      break
+      return [b.x + b.width - inset, along]
     case 'W':
-      x = atrium.bounds.x + inset
-      break
+      return [b.x + inset, along]
   }
-  return { position: [x, TITLE_Y, z], rotationY: rotationForInwardFacing(facing) }
 }
 
 /** Mapa ścienna — lewy bok względem kierunku wejścia (z spawnu na środek). */
@@ -196,61 +256,16 @@ export function buildAtriumWallMapPose(layout: MuseumLayout): AtriumPanelPose | 
         ? 'W'
         : 'E'
 
-  const inset = 0.08
-  let x = acx
-  let z = acz
-  switch (facing) {
-    case 'N':
-      z = atrium.bounds.z + inset
-      x = atrium.bounds.x + atrium.bounds.width * 0.28
-      break
-    case 'S':
-      z = atrium.bounds.z + atrium.bounds.depth - inset
-      x = atrium.bounds.x + atrium.bounds.width * 0.72
-      break
-    case 'E':
-      x = atrium.bounds.x + atrium.bounds.width - inset
-      z = atrium.bounds.z + atrium.bounds.depth * 0.28
-      break
-    case 'W':
-      x = atrium.bounds.x + inset
-      z = atrium.bounds.z + atrium.bounds.depth * 0.28
-      break
-  }
+  const b = atrium.bounds
+  const preferred =
+    facing === 'N'
+      ? b.x + b.width * 0.28
+      : facing === 'S'
+        ? b.x + b.width * 0.72
+        : b.z + b.depth * 0.28
+  const along = clearCenterAlongWall(layout, atrium, facing, preferred, MAP_HALF_WIDTH)
+  const [x, z] = wallPoint(atrium, facing, along, 0.08)
   return { position: [x, MAP_Y, z], rotationY: rotationForInwardFacing(facing) }
-}
-
-/** Odległość boczna tablic Top Stat od osi spawn→rzeźba (m): poza promieniem 1,8 m + przejście ≥ 2,2 m. */
-export const TOP_STAT_LATERAL = 4.6
-
-/**
- * Tablice Top Stat — E3-11: w układzie osi wejścia (spawn → rzeźba), nigdy na tej osi.
- * Wcześniej slot `cx + 4,2` wypadał między spawnem a totemem i pokazywał graczowi czarny tył tablicy.
- * Teraz: dwie po bokach przed rzeźbą + jedna z boku za nią; każda zwrócona frontem do spawnu,
- * ≥ 40° od osi widoku startowego przy bliskich slotach — totem zostaje odsłonięty także w wąskim FOV telefonu.
- */
-export function buildAtriumTopStatPoses(layout: MuseumLayout, count: number): AtriumPanelPose[] {
-  const atrium = layout.rooms.find(r => r.kind === 'atrium')
-  if (!atrium || count <= 0) return []
-  const sculpture = layout.sculpture?.position
-  const cx = sculpture?.[0] ?? atrium.bounds.x + atrium.bounds.width / 2
-  const cz = sculpture?.[2] ?? atrium.bounds.z + atrium.bounds.depth / 2
-  const [sx, , sz] = layout.spawn
-  let fx = cx - sx
-  let fz = cz - sz
-  const len = Math.hypot(fx, fz)
-  if (len < 1e-6) { fx = 0; fz = -1 } else { fx /= len; fz /= len }
-  // Prawa strona względem kierunku patrzenia (północ = −Z): r = (−fz, fx).
-  const rx = -fz
-  const rz = fx
-  const slot = (side: number, forward: number): AtriumPanelPose => {
-    const px = cx + rx * TOP_STAT_LATERAL * side + fx * forward
-    const pz = cz + rz * TOP_STAT_LATERAL * side + fz * forward
-    // Front panelu (+Z lokalnie) w stronę spawnu: obrót θ daje kierunek (sin θ, cos θ).
-    return { position: [px, STAT_Y, pz], rotationY: Math.atan2(sx - px, sz - pz) }
-  }
-  const slots: AtriumPanelPose[] = [slot(-1, -1.0), slot(1, -1.0), slot(-1, 2.6)]
-  return slots.slice(0, Math.min(count, slots.length))
 }
 
 /** Deterministic brass emblem (seed + interests) — 3 overlapping primitives. */

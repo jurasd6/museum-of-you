@@ -27,7 +27,7 @@ export const ExhibitNode = memo(function ExhibitNode({
   if (!View) return null
   return (
     <group position={[exhibit.position[0], exhibit.position[1], exhibit.position[2]]} rotation={[0, exhibit.yaw, 0]}>
-      <View exhibit={exhibit} label={label} reducedMotion={reducedMotion} quality={quality} />
+      <View exhibit={exhibit} label={label} labelFor={labels} reducedMotion={reducedMotion} quality={quality} />
     </group>
   )
 })

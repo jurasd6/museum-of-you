@@ -28,6 +28,40 @@ export function formatUnitLabel(count: number, unit: StatUnit, locale: Locale): 
   return dict[key] ?? dict[`stat.unit.${unit}.other`]
 }
 
+const HABIT_IDS = new Set(['coffee', 'tea', 'water', 'pizza', 'reading-pages', 'steps', 'km'])
+
+/** Id nawyku z id statystyki (np. coffee.total → coffee), jeśli ma własną nazwę jednostki (exhibit-copy §1.1). */
+export function habitOfStatistic(statisticId: string): string | null {
+  const head = statisticId.split('.')[0] ?? ''
+  return HABIT_IDS.has(head) ? head : null
+}
+
+/**
+ * E3-18: jednostka przy liczbie. Nawyki mają własne nazwy (nie generyczne „sztuk”/„items”): skrót na tabliczce
+ * (short), pełna nazwa w panelu i katalogu (full). Godziny: „h”/„godz.” na tabliczce.
+ */
+export function formatStatisticUnit(
+  statistic: Pick<Statistic, 'id' | 'unit'>,
+  count: number,
+  locale: Locale,
+  form: 'short' | 'full' = 'full',
+): string {
+  const intlLocale = locale === 'pl' ? 'pl-PL' : 'en-US'
+  const category = new Intl.PluralRules(intlLocale).select(Math.abs(count))
+  const habit = habitOfStatistic(statistic.id)
+  const countLike =
+    statistic.unit === 'count' || statistic.unit === 'page' || statistic.unit === 'step' || statistic.unit === 'km'
+  if (habit && countLike) {
+    const key = 'plaque.' + (form === 'short' ? 'unit' : 'noun') + '.' + habit + '.' + category
+    if (hasTranslationKey(key)) return translate(locale, key)
+  }
+  if (form === 'short' && statistic.unit === 'hour') {
+    const key = 'plaque.unit.hour.' + category
+    if (hasTranslationKey(key)) return translate(locale, key)
+  }
+  return formatUnitLabel(count, statistic.unit, locale)
+}
+
 export function formatValueWithUnit(value: number, unit: StatUnit, locale: Locale): string {
   return formatPlural(value, locale, unitForms(unit, locale))
 }
@@ -42,8 +76,12 @@ export function formatStatisticHeadline(
   statistic: Pick<Statistic, 'value' | 'kind'>,
   locale: Locale,
 ): { rounded: number; formatted: string } {
-  const rounded = roundStatisticValue(statistic.value)
-  const numStr = formatNumber(rounded, locale, { maximumFractionDigits: 1 })
+  // exhibit-copy §2.1: wartość dodatnia poniżej 0,1 to „< 0,1”, nigdy „0”.
+  const tiny = statistic.value > 0 && statistic.value < 0.1
+  const rounded = tiny ? 0.1 : roundStatisticValue(statistic.value)
+  const numStr = tiny
+    ? translate(locale, 'plaque.value.tiny')
+    : formatNumber(rounded, locale, { maximumFractionDigits: 1 })
   return {
     rounded,
     formatted: statistic.kind === 'estimate' ? `≈ ${numStr}` : numStr,
@@ -55,6 +93,41 @@ export function resolveStatisticMethodLabel(methodKey: string, locale: Locale): 
     return translate(locale, methodKey)
   }
   return methodKey
+}
+
+/** E3-18 (exhibit-copy §3): jedno zdanie zwykłymi słowami — skąd liczba, bez wzoru. Brak szablonu → etykieta techniczna. */
+export function resolveStatisticOrigin(
+  methodKey: string,
+  locale: Locale,
+  inputs: readonly StatInput[] = [],
+): string {
+  const name = methodKey.replace('stat.method.', '')
+  const get = (key: string) => inputs.find(item => item.key === key)
+  const startAge = get('start.age')
+  const years = get('horizon.years')
+  const rate = get('rate')
+  const ref = inputs.find(item => item.key.startsWith('ref.'))
+  if (name === 'habit-total' && startAge && typeof startAge.value === 'number') {
+    return translate(locale, 'plaque.how.habit-total', { startAge: formatNumber(startAge.value, locale) })
+  }
+  if (name === 'habit-total') return translate(locale, 'plaque.how.habit-total.plain')
+  if (name === 'future-scenario' && years && typeof years.value === 'number') {
+    return translate(locale, 'plaque.how.future-scenario', { years: formatNumber(years.value, locale) })
+  }
+  if (name === 'future-scenario-adjusted' && years && rate && typeof years.value === 'number') {
+    return translate(locale, 'plaque.how.future-scenario-adjusted', {
+      years: formatNumber(years.value, locale),
+      rate: formatStatisticInputValue(rate, locale),
+    })
+  }
+  if (name === 'comparison-ratio' && ref) {
+    return translate(locale, 'plaque.how.comparison-ratio', { ref: resolveStatisticInputLabel(ref.key, locale).label })
+  }
+  const key = 'plaque.how.' + name
+  if (name.startsWith('future-scenario') || name === 'comparison-ratio' || !hasTranslationKey(key)) {
+    return resolveStatisticMethodLabel(methodKey, locale)
+  }
+  return translate(locale, key)
 }
 
 export function resolveStatisticInputLabel(rawKey: string, locale: Locale): {
@@ -134,7 +207,10 @@ export interface FormattedInputItem {
 }
 
 export interface FormattedStatisticMethod {
+  /** Zwykłe słowa: skąd liczba (E3-18). */
   description: string
+  /** Techniczna etykieta metody (do rozwijanego „Pokaż obliczenie”). */
+  calculation: string
   formula: string
   inputs: FormattedInputItem[]
 }
@@ -143,7 +219,8 @@ export function formatStatisticMethod(
   statistic: Statistic,
   locale: Locale,
 ): FormattedStatisticMethod {
-  const description = resolveStatisticMethodLabel(statistic.method, locale)
+  const calculation = resolveStatisticMethodLabel(statistic.method, locale)
+  const description = resolveStatisticOrigin(statistic.method, locale, statistic.inputs)
   const inputs: FormattedInputItem[] = statistic.inputs.map(item => ({
     key: item.key,
     label: resolveStatisticInputLabel(item.key, locale).label,
@@ -176,7 +253,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(rate, locale)} × ${formatStatisticInputValue(activeYears, locale)} × ${fmtExact(Number(daysPerYear.value), locale)} = ${resultText}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.habit-total-dates':
     case 'stat.method.hours-total-dates':
@@ -184,7 +261,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(rate, locale)} × ${formatStatisticInputValue(activeDays, locale)} = ${resultText}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.year-total':
     case 'stat.method.year-hours':
@@ -192,42 +269,42 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(rate, locale)} × ${fmtExact(Number(daysPerYear.value), locale)} = ${resultText}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.life-days':
       if (ageInput && daysPerYear) {
         formula = `${formatStatisticInputValue(ageInput, locale)} × ${fmtExact(Number(daysPerYear.value), locale)} ${eq} ${resultText}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.rate-days-per-week':
       if (declared && daysPerWeek) {
         formula = `${formatStatisticInputValue(declared, locale)} × ${fmtExact(Number(daysPerWeek.value), locale)} ÷ 7 = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.rate-per-week':
       if (declared && daysPerWeek) {
         formula = `${formatStatisticInputValue(declared, locale)} ÷ ${fmtExact(Number(daysPerWeek.value), locale)} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.rate-per-month':
       if (declared && monthsPerYear && daysPerYear) {
         formula = `${formatStatisticInputValue(declared, locale)} × ${fmtExact(Number(monthsPerYear.value), locale)} ÷ ${fmtExact(Number(daysPerYear.value), locale)} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.rate-per-year':
       if (declared && daysPerYear) {
         formula = `${formatStatisticInputValue(declared, locale)} ÷ ${fmtExact(Number(daysPerYear.value), locale)} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     case 'stat.method.future-scenario':
     case 'stat.method.future-scenario-adjusted':
@@ -235,7 +312,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(rate, locale)} × ${formatStatisticInputValue(horizonYears, locale)} × ${fmtExact(Number(daysPerYear.value), locale)} ≈ ${resultText}`
         break
       }
-      formula = `${description} ≈ ${resultText}`
+      formula = `${calculation} ≈ ${resultText}`
       break
     case 'stat.method.comparison-ratio': {
       const valInput = findInput(statistic.inputs, 'value')
@@ -244,7 +321,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(valInput, locale)} ÷ ${formatStatisticInputValue(refInput, locale)} = ${fmtExact(statistic.value, locale)}`
         break
       }
-      formula = `${description} = ${fmtExact(statistic.value, locale)}`
+      formula = `${calculation} = ${fmtExact(statistic.value, locale)}`
       break
     }
     case 'stat.method.rate-declared':
@@ -253,7 +330,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(declared, locale)} → ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} = ${resultText}`
+      formula = `${calculation} = ${resultText}`
       break
     case 'stat.method.extent-line':
     case 'stat.method.extent-stack':
@@ -266,7 +343,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(countInput, locale)} × ${dimsExpr} × ${factor} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} = ${resultText}`
+      formula = `${calculation} = ${resultText}`
       break
     }
     case 'stat.method.convert-time': {
@@ -276,7 +353,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(valInput, locale)} × ${fmtExact(Number(factor.value), locale)} ${eq} ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} ${eq} ${resultText}`
+      formula = `${calculation} ${eq} ${resultText}`
       break
     }
     case 'stat.method.groups-of-ten': {
@@ -286,7 +363,7 @@ export function formatStatisticMethod(
         formula = `${formatStatisticInputValue(valInput, locale)} ÷ ${fmtExact(Number(groupSize.value), locale)} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
         break
       }
-      formula = `${description} = ${resultText}`
+      formula = `${calculation} = ${resultText}`
       break
     }
     default:
@@ -294,7 +371,7 @@ export function formatStatisticMethod(
       break
   }
 
-  return { description, formula, inputs }
+  return { description, calculation, formula, inputs }
 }
 
 export function resolveMaybeTranslation(keyOrText: string, locale: Locale): string {

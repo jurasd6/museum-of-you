@@ -57,7 +57,7 @@ describe('F-16 method keys on plaques', () => {
     const harness = harnessLabel(exhibit)
     for (const method of [app.method, harness.method]) {
       expect(method).not.toMatch(/stat\.method\.habit-total/)
-      expect(method.toLowerCase()).toMatch(/daily rate|active years|365/)
+      expect(method.toLowerCase()).toMatch(/daily amount|since you started|breaks/)
     }
   })
 })

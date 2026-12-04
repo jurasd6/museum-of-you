@@ -1,4 +1,4 @@
-# DECISIONS.md
+﻿# DECISIONS.md
 
 ## D-001 — Modele i dostawcy (2026-12-03)
 Sprawdzone w OpenBot: Claude (opus-5-5, sonnet-5-5, haiku-5-5), Codex (gpt-6.2-astra — najmocniejszy wg użytkownika, gpt-6.2-sol), Antigravity (gemini-4-hydrogen jedyny), Cursor (Auto i in.). Zakaz modeli dodatkowo płatnych (Fable, Mythos). Przydział ról w `AGENTS.md`.
@@ -91,3 +91,6 @@ Claude nieużywany (limit użytkownika). W Cursorze: composer-2.5 / Auto. Codex:
 
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
+
+## D-030 (2026-12-04) Max 2 agentów naraz
+Komputer użytkownika przeciążony: maks. 2 agentów równolegle (zmiana względem D-028). Kolejka: 1) czarne paski nad drzwiami + usunięcie tabliczek z atrium (World E3-15), 2) opisy wystaw (Frontend E3-18), 3) E3-12 i szlify, 4) Reviewer E3-14. Ciężkie komendy (pełny vitest, e2e, build) tylko przy odbiorze, po jednej naraz; bez dodatkowych serwerów dev; modele bez zmian.

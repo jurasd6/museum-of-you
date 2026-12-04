@@ -6,6 +6,7 @@ import { SLICE_ROOMS, generateLayout, makeConfig, seedFromProfile } from '../mus
 import { exampleProfiles } from '../museum/generator/fixtures/profiles'
 import { calculateStatistics } from '../statistics'
 import { useAppStore } from '../app/store'
+import { pickAtriumTopStats } from './atrium/atriumTopStats'
 import { TextCatalog } from './TextCatalog'
 
 afterEach(() => {
@@ -36,15 +37,36 @@ describe('TextCatalog', () => {
     expect(screen.getByRole('heading', { name: 'Digital Hall' })).toBeTruthy()
     expect(screen.getByTestId('catalog-atrium-overview').textContent).toContain('Alex Museum')
 
-    expect(screen.getByText('Coffee Cups Wall')).toBeTruthy()
+    expect(screen.getByText('Wall: coffee')).toBeTruthy()
     expect(screen.getByText('Sleep Monument')).toBeTruthy()
     expect(screen.getByText('Life Timeline')).toBeTruthy()
-    expect(screen.getByText('Screen Time / Year Monument')).toBeTruthy()
+    expect(screen.getByText('Screen Monument')).toBeTruthy()
 
     const editButtons = screen.getAllByRole('button', { name: 'Edit this data' })
     expect(editButtons.length).toBe(layout.exhibits.length)
     fireEvent.click(editButtons[0]!)
     expect(onEditExhibit).toHaveBeenCalledTimes(1)
+  })
+
+  it('E3-15: atrium highlights and gallery directions are text in the catalog, EN and PL', () => {
+    const profile = exampleProfiles[0]!.profile
+    const statistics = calculateStatistics(profile)
+    const layout = generateLayout(
+      makeConfig(statistics, seedFromProfile(profile), [...SLICE_ROOMS]),
+    )
+    const topStats = pickAtriumTopStats(statistics, 3)
+    expect(topStats.length).toBeGreaterThan(0)
+    const cases = [
+      { locale: 'en' as const, highlights: 'Highlight statistics', galleries: 'Galleries from this atrium' },
+      { locale: 'pl' as const, highlights: 'Najważniejsze statystyki', galleries: 'Sale wychodzące z atrium' },
+    ]
+    for (const c of cases) {
+      useAppStore.getState().setLocale(c.locale)
+      const view = render(createElement(TextCatalog, { layout, topStats }))
+      expect(screen.getAllByText(c.highlights).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(c.galleries).length).toBeGreaterThan(0)
+      view.unmount()
+    }
   })
 
   it('displays calm room.empty guidance when a room has no data (example-senior without digital stats)', () => {

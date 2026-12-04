@@ -385,7 +385,7 @@ test('E3-07 desktop 1600×900 — MVP checklist walkthrough', async ({ page, con
 
   // Security UI: bad hash
   await page.goto('/#m=0.1.corrupted_fragment!!!')
-  await expect(page.getByTestId('hash-error-banner')).toBeVisible()
+  await expect(page.getByTestId('museum-hash-error')).toBeVisible()
   const hashErrShot = await shot(page, 'security-hash-error')
 
   results.push({

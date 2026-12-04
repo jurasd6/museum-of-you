@@ -18,7 +18,11 @@ test('landing shows real example stats without developer placeholder texts and s
   // No developer strings visible on landing
   await expect(page.getByText('3D Museum Preview Slot')).toHaveCount(0)
   await expect(page.getByText(/Reserved for/i)).toHaveCount(0)
-  await expect(page.getByText(/Live preview/i)).toHaveCount(0)
+  // E2-22: żywy podgląd Atrium ma prawidłowy podpis; stare teksty zastępcze nadal zakazane.
+  await expect(page.getByTestId('landing-preview-caption')).toHaveText(
+    'Live preview · Modern Gallery (Demo Profile)',
+  )
+  await expect(page.getByText(/Live preview slot|placeholder/i)).toHaveCount(0)
   await expect(page.getByText(/12-meter/i)).toHaveCount(0)
 
   // Real statistics-backed example exhibits
@@ -112,6 +116,7 @@ test('mobile viewport (390x844) renders landing and onboarding cleanly', async (
 test('museum view opens Esc menu, toggles settings, and opens 2D map on desktop & mobile', async ({
   page,
 }) => {
+  test.setTimeout(120_000) // wolne WebGL/CI: dwie karty i scena przekraczały 30 s
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -211,6 +216,7 @@ test('share dialog creates #m=... link and opens guest museum in a new tab witho
   page,
   context,
 }) => {
+  test.setTimeout(120_000) // wolne WebGL/CI: dwie karty i scena przekraczały 30 s
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {

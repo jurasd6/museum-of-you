@@ -7,6 +7,7 @@ import { LandingPage } from '../components/LandingPage'
 import { BuildingScreen } from '../components/BuildingScreen'
 import { BuildErrorScreen } from '../components/BuildErrorScreen'
 import { GuestShareConfirmDialog } from '../components/GuestShareConfirmDialog'
+import { HashErrorToast } from '../components/HashErrorToast'
 import { MuseumView } from '../components/MuseumView'
 import { QuickOnboardingShell } from '../onboarding/QuickOnboardingShell'
 import { StepFields } from '../onboarding/StepFields'
@@ -272,6 +273,7 @@ export function App() {
   return (
     <>
       {guestShareConfirm}
+      {hashErrorCode && <HashErrorToast code={hashErrorCode} onDismiss={clearHashError} />}
       <MuseumView
         {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
         layout={sessionLayout}

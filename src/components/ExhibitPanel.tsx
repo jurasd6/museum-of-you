@@ -6,7 +6,9 @@ import {
   formatStatisticHeadline,
   formatStatisticMethod,
   formatStatisticSource,
+  formatStatisticUnit,
   formatUnitLabel,
+  describeExhibitComparison,
   resolveMaybeTranslation,
 } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
@@ -56,7 +58,8 @@ export function ExhibitPanel({
   const title = resolveMaybeTranslation(exhibit.title, locale)
   const description = resolveMaybeTranslation(exhibit.description, locale)
   const headline = formatStatisticHeadline(exhibit.statistic, locale)
-  const unitLabel = formatUnitLabel(headline.rounded, exhibit.statistic.unit, locale)
+  const unitLabel = formatStatisticUnit(exhibit.statistic, headline.rounded, locale, 'full')
+  const comparison = describeExhibitComparison(exhibit, locale)
   const method = formatStatisticMethod(exhibit.statistic, locale)
   const source = formatStatisticSource(exhibit.statistic.source, locale)
   const showScaleLegend = Boolean(exhibit.scale && exhibit.scale.unitsPerModel > 1)
@@ -131,6 +134,20 @@ export function ExhibitPanel({
             />
           )}
 
+        {/* 4c. Comparison (E3-18): model count, days/years — only from exhibit data */}
+        {comparison.length > 0 && (
+          <div data-testid="exhibit-compare" className="space-y-1 border-t border-[var(--color-hud-border)] pt-4">
+            <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-hud-text-secondary)] uppercase">
+              {t('panel.compareTitle')}
+            </h3>
+            {comparison.map(line => (
+              <p key={line} className="text-sm leading-relaxed text-[var(--color-hud-text-secondary)]">
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
+
         {/* 5. Physical scale legend (when unitsPerModel > 1) */}
         {showScaleLegend && exhibit.scale && (
           <div className="space-y-1 border-t border-[var(--color-hud-border)] pt-4">
@@ -139,7 +156,7 @@ export function ExhibitPanel({
             </h3>
             <p className="font-mono-data text-sm text-[var(--color-hud-text-primary)]">
               {t('panel.scaleRule', {
-                units: `${num(exhibit.scale.unitsPerModel)} ${formatUnitLabel(exhibit.scale.unitsPerModel, exhibit.statistic.unit, locale)}`,
+                units: `${num(exhibit.scale.unitsPerModel)} ${formatStatisticUnit(exhibit.statistic, exhibit.scale.unitsPerModel, locale, 'short')}`,
               })}
             </p>
             <p className="font-mono-data text-xs text-[var(--color-hud-text-secondary)]">
@@ -153,29 +170,42 @@ export function ExhibitPanel({
           </div>
         )}
 
-        {/* 6. Calculation method & inputs */}
+        {/* 6. Where the number comes from (plain words; calculation folded away) */}
         <div className="space-y-2 border-t border-[var(--color-hud-border)] pt-4">
           <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-hud-text-secondary)] uppercase">
-            {t('panel.methodTitle')}
+            {t('panel.originTitle')}
           </h3>
-          <p className="text-xs leading-relaxed text-[var(--color-hud-text-secondary)]">
+          <p
+            data-testid="exhibit-origin"
+            className="text-sm leading-relaxed text-[var(--color-hud-text-secondary)]"
+          >
             {method.description}
           </p>
-          <p className="font-mono-data rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-solid)] px-3 py-2 text-xs leading-relaxed text-[var(--color-hud-text-primary)]">
-            {method.formula}
-          </p>
-          {method.inputs.length > 0 && (
-            <dl className="space-y-1 pt-1 text-xs">
-              {method.inputs.map(item => (
-                <div key={item.key} className="flex items-baseline justify-between gap-2">
-                  <dt className="text-[var(--color-hud-text-secondary)]">{item.label}</dt>
-                  <dd className="font-mono-data text-[var(--color-hud-text-primary)]">
-                    {item.formattedValue}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
+          <details data-testid="exhibit-calculation" className="text-xs">
+            <summary className="min-h-[32px] cursor-pointer py-1 text-[var(--color-hud-text-secondary)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+              {t('panel.showCalculation')}
+            </summary>
+            <div className="space-y-2 pt-2">
+              <p className="leading-relaxed text-[var(--color-hud-text-secondary)]">
+                {method.calculation}
+              </p>
+              <p className="font-mono-data rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-solid)] px-3 py-2 leading-relaxed text-[var(--color-hud-text-primary)]">
+                {method.formula}
+              </p>
+              {method.inputs.length > 0 && (
+                <dl className="space-y-1 pt-1">
+                  {method.inputs.map(item => (
+                    <div key={item.key} className="flex items-baseline justify-between gap-2">
+                      <dt className="text-[var(--color-hud-text-secondary)]">{item.label}</dt>
+                      <dd className="font-mono-data text-[var(--color-hud-text-primary)]">
+                        {item.formattedValue}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </details>
         </div>
 
         {/* 7. Data source */}
