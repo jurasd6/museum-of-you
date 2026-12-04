@@ -76,6 +76,7 @@ Prace przygotowawcze (już zrobione):
 | E2-13 | #16 Eksport zdjęcia: tryb F, ukrycie HUD, FOV, 9:16/1:1/16:9/4:5, PNG/JPEG | 10 Frontend (+ World capture) | E1-06 | todo (po E2-11b) |
 | E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | todo |
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | in-progress (`agent/frontend/E2-11b`) |
+| E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | in-progress (`agent/world/E2-11-meshes`) |
 | E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | todo |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | in-progress (`agent/reviewer/R-02`) |
 | E2-17 | QA e2e MVP desktop+mobile (Playwright) | 11 Mobile | R-02 lub po falach A | todo |
