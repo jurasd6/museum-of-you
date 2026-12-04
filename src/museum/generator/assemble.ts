@@ -1,4 +1,4 @@
-import type { MuseumConfig, MuseumLayout } from '../../core/schema'
+import { SculptureParametersSchema, type MuseumConfig, type MuseumLayout } from '../../core/schema'
 import { PORTAL_HEIGHT, PORTAL_WIDTH, WALL_THICKNESS, oppositeFacing, portalBounds, type Facing, type Rect, type Socket } from '../architecture'
 import { exhibitSolids, facingVector, interactionPoint, interiorOf, rectCenter, round4, roundRect, subtractIntervals } from '../layout'
 import { buildCollisionGrid } from '../physics'
@@ -149,7 +149,7 @@ export function assembleLayout(config: MuseumConfig, draft: Draft, fallback: boo
 
   const sculptureFootprint = roundRect({ x: acx - ATRIUM_SCULPTURE_SIZE / 2, z: acz - ATRIUM_SCULPTURE_SIZE / 2, width: ATRIUM_SCULPTURE_SIZE, depth: ATRIUM_SCULPTURE_SIZE })
   const sculpture: NonNullable<MuseumLayout['sculpture']> = {
-    ...structuredClone(config.mvp?.sculpture ?? sculptureParameters(config.statistics, config.seed)),
+    ...SculptureParametersSchema.parse(config.mvp?.sculpture ?? sculptureParameters(config.statistics, config.seed)),
     position: at3(acx, 0, acz), footprint: sculptureFootprint,
   }
   const collision = buildCollisionGrid({

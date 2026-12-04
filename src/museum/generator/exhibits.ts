@@ -1,5 +1,5 @@
 import type { ExhibitDefinition } from '../../core/contracts'
-import type { Exhibit, ExhibitParams, MuseumConfig, Statistic } from '../../core/schema'
+import { ExhibitParamsSchema, StatisticSchema, type Exhibit, type ExhibitParams, type MuseumConfig, type Statistic } from '../../core/schema'
 import { activityClocks, futureScenario, scaleCandidates, scaleStory, type ObjectSize } from '../../statistics'
 import type { Facing, Rect } from '../architecture'
 import { getExhibitDefinition, objectKindFor, objectWallCount, objectWallScale } from '../exhibits/definitions'
@@ -108,11 +108,12 @@ interface Draft {
 
 function plan(d: Draft): PlannedExhibit {
   const idPart = d.key ?? d.statistic.id
-  const textBase = d.key !== undefined ? `exhibit.${d.type}.${d.key}`
+  const sliceType = d.type === 'life-timeline' || d.type === 'monumental-counter' || d.type === 'object-wall'
+  const textBase = sliceType ? `exhibit.${d.type}.${d.statistic.id}` : d.key !== undefined ? `exhibit.${d.type}.${d.key}`
     : COLLECTION_TYPES.has(d.type) ? `exhibit.${d.type}` : `exhibit.${d.type}.${activityOf(d.statistic.id)}`
   return {
     id: `exhibit.${d.type}.${idPart}`, type: d.type, roomKind: d.roomKind, statistic: d.statistic, measured: d.measured,
-    geometry: d.geometry ?? d.type, title: `${textBase}.title`, description: `${textBase}.desc`,
+    geometry: d.geometry ?? d.type, title: `${textBase}.title`, description: `${textBase}.description`,
     ...(d.params && { params: d.params }), ...(d.pedestal && { pedestal: d.pedestal }),
     interaction: ACTIVATE.has(d.type) ? 'activate' : 'inspect', animation: ANIMATION[d.type] ?? 'still',
     rank: RANK[d.type] ?? 5, area: requiredArea(d.measured, d.pedestal),
@@ -272,13 +273,13 @@ export function buildExhibit(p: PlannedExhibit, roomId: string, center: readonly
   const footprint = roundRect(footprintFor(center, size, facing))
   const exhibit: Exhibit = {
     schemaVersion: 1, id: p.id, type: p.type, roomId, title: p.title, description: p.description,
-    statistic: structuredClone(statistic), confidence: CONFIDENCE[statistic.kind], geometry: p.geometry,
+    statistic: StatisticSchema.parse(statistic), confidence: CONFIDENCE[statistic.kind], geometry: p.geometry,
     position: [round4(center[0]), 0, round4(center[1])], yaw: yawForFacing(facing), size,
     space: {
       footprint, ...(p.pedestal && { pedestalFootprint: roundRect(pedestalRect(footprint, facing, p.pedestal)) }),
       clearance: measured.clearance, mount: measured.mount,
     },
-    ...(p.params && { params: structuredClone(p.params) }),
+    ...(p.params && { params: ExhibitParamsSchema.parse(p.params) }),
     interaction: p.interaction, animation: p.animation, privacy: 'private',
   }
   if (measured.scale) exhibit.scale = { ...measured.scale }

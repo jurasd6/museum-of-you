@@ -81,6 +81,8 @@ export function generateLayoutReport(input: MuseumConfig, options: GenerateOptio
   if (config.generatorVersion !== GENERATOR_VERSION) {
     throw new GenerationError('UNSUPPORTED_GENERATOR_VERSION', [`generatorVersion ${config.generatorVersion} ≠ ${GENERATOR_VERSION}`])
   }
+  const unsafe = config.statistics.values.find(s => Math.abs(s.value) > Number.MAX_SAFE_INTEGER)
+  if (unsafe) throw new GenerationError('INVALID_CONFIG', [`statistic-range: ${unsafe.id}`])
   const planned = planExhibits(config)
   const furnish = cachedFurnisher()
   const fitted = new Map(config.rooms.map(kind => [kind, fitRoomPlans(kind, planned.filter(p => p.roomKind === kind), furnish)]))

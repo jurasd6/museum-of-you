@@ -99,7 +99,8 @@ describe('generateLayout v2', () => {
       const layout = generateLayout(configFor(i))
       if (layout.sculpture) {
         seen.add('atrium-sculpture')
-        const { position: _position, footprint: _footprint, ...parameters } = layout.sculpture
+        const { height, elements, accents, twist, timeShares } = layout.sculpture
+        const parameters = { height, elements, accents, twist, timeShares }
         expect(SculptureParametersSchema.safeParse(parameters).success).toBe(true)
       }
       for (const e of layout.exhibits) {
@@ -108,8 +109,8 @@ describe('generateLayout v2', () => {
         if (e.params) {
           expect(ExhibitParamsSchema.parse(e.params).type).toBe(e.type)
         } else expect(e.type).toBe('life-timeline')
-        expect(e.title).toMatch(/^exhibit\.[a-z0-9-]+(\.[a-z0-9-]+)?\.title$/)
-        expect(e.description).toBe(e.title.replace(/\.title$/, '.desc'))
+        expect(e.title).toMatch(/^exhibit\.[a-z0-9-]+(\.[a-z0-9-]+)*\.title$/)
+        expect(e.description).toBe(e.title.replace(/\.title$/, '.description'))
         expect(e.privacy).toBe('private')
       }
     }

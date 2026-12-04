@@ -9,7 +9,7 @@ import {
   rectContains, rectsOverlap,
 } from './geometry'
 import { FIXED_FOOTPRINTS, PARAMS_REQUIRED, SCALE_HERO_PEDESTAL, exhibitBodies, exhibitSolids } from './installations'
-import { canReach, explore, segmentFree } from './reachability'
+import { canReach, explore, latticeDimensions, segmentFree } from './reachability'
 
 type Module = MuseumLayout['modules'][number]
 
@@ -42,6 +42,7 @@ export const validateLayout: ValidateLayout = input => {
   const parsed = MuseumLayoutSchema.safeParse(input)
   if (!parsed.success) return parsed.error.issues.map(i => `schema: ${i.path.join('.') || '(root)'} ${i.message}`)
   const layout = parsed.data
+  if (!latticeDimensions(layout.collision)) return ['grid-node-limit']
   const issues: string[] = []
   const add = (message: string) => { issues.push(message) }
 
@@ -130,6 +131,21 @@ export const validateLayout: ValidateLayout = input => {
     }
   }
 
+  // Kolejność prostokątów nie ma znaczenia, liczba kopii ma.
+  const rectKey = (r: Rect) => [r.x, r.z, r.width, r.depth].join(',')
+  const remaining = new Map<string, number>()
+  for (const solid of layout.collision.solids) {
+    const key = rectKey(solid)
+    remaining.set(key, (remaining.get(key) ?? 0) + 1)
+  }
+  const requireSolid = (solid: Rect, owner: string) => {
+    const key = rectKey(solid), count = remaining.get(key) ?? 0
+    if (!count) add(`collision-missing: ${owner}`)
+    else if (count === 1) remaining.delete(key)
+    else remaining.set(key, count - 1)
+  }
+  for (const wall of layout.walls) requireSolid(wall.bounds, wall.id)
+
   // 6. Eksponaty: obrys zgodny z rozmiarem i yaw, w wnętrzu własnej sali, bez nakładania, prześwit, ściana dla 'wall'.
   for (const e of layout.exhibits) {
     const room = rooms.get(e.roomId)
@@ -155,6 +171,12 @@ export const validateLayout: ValidateLayout = input => {
       const [fw, fd] = facing === 'N' || facing === 'S' ? fixed : [fixed[1], fixed[0]]
       if (Math.abs(f.width - fw) > EPS || Math.abs(f.depth - fd) > EPS) add(`exhibit-fixed: ${e.id} obrys ≠ ${fixed[0]}×${fixed[1]} m`)
     }
+    if (e.type === 'object-wall' && layout.generatorVersion >= 2) {
+      const [vx, vz] = facingVector(facing)
+      const [cx, cz] = rectCenter(f)
+      const distance = e.size[2] / 2 + 0.25
+      if (!pedestal || !sameRect(pedestal, { x: cx + vx * distance - 0.225, z: cz + vz * distance - 0.225, width: 0.45, depth: 0.45 })) add(`exhibit-pedestal: ${e.id}`)
+    }
     if (e.type === 'scale-room') {
       const expected = footprintFor(xz(e.position), [0, 0, 0], facing)
       const [vx, vz] = facingVector(facing)
@@ -163,7 +185,7 @@ export const validateLayout: ValidateLayout = input => {
       if (!pedestal || !sameRect(pedestal, want)) add(`exhibit-pedestal: ${e.id} cokół Hero niezgodny`)
     }
     for (const s of exhibitSolids(e)) {
-      if (!layout.collision.solids.some(x => sameRect(x, s))) add(`collision-missing: ${e.id}`)
+      requireSolid(s, e.id)
     }
     if (e.space.mount === 'wall') {
       if (!backEdgeTouches(interior, f, facing)) add(`exhibit-wall: ${e.id} nie przylega do ściany`)
@@ -192,13 +214,21 @@ export const validateLayout: ValidateLayout = input => {
     }
   }
   const sculpture = layout.sculpture
+  if (layout.generatorVersion >= 2 && !sculpture) add('missing-sculpture')
+  if (layout.generatorVersion >= 2 && layout.spawnYaw === undefined) add('missing-spawn-yaw')
+  if (atrium && (sculpture || layout.generatorVersion === 1)) {
+    const [cx, cz] = rectCenter(atrium.bounds)
+    const base = { x: cx - 1.8, z: cz - 1.8, width: 3.6, depth: 3.6 }
+    if (!sculpture) requireSolid(base, 'sculpture')
+    else if (!sameRect(sculpture.footprint, base)) add('sculpture-footprint')
+  }
   if (sculpture) {
     const f = sculpture.footprint
     const [cx, cz] = rectCenter(f)
     if (Math.abs(cx - sculpture.position[0]) > EPS || Math.abs(cz - sculpture.position[2]) > EPS) add('sculpture-position: środek obrysu ≠ position')
     if (atrium && !rectContains(interiorOf(atrium.bounds), f, EPS)) add('sculpture-outside-atrium')
     for (const e of layout.exhibits) if (exhibitBodies(e).some(b => rectsOverlap(b, f, EPS))) add(`sculpture-overlap: ${e.id}`)
-    if (!layout.collision.solids.some(x => sameRect(x, f))) add('collision-missing: sculpture')
+    requireSolid(f, 'sculpture')
   }
   for (const l of layout.lights) if (!rooms.has(l.roomId)) add(`light-room: ${l.roomId}`)
 
@@ -226,5 +256,6 @@ export const validateLayout: ValidateLayout = input => {
       if (!canReach(c, reach, [cx, cz], PLAYER_RADIUS) || !segmentFree(c, front, back, PLAYER_RADIUS)) add(`corridor-blocked: ${e.id}`)
     }
   }
+  if (remaining.size) add('collision-unexpected')
   return issues
 }
