@@ -77,3 +77,40 @@ it('F-20: uszkodzony #m= przy prywatnym muzeum ustawia hashErrorCode i nie zmien
   useAppStore.getState().clearHashError()
   expect(useAppStore.getState().hashErrorCode).toBeNull()
 })
+
+/** F-21: poprawny `#m=` w otwartym prywatnym muzeum bez snapshotu/seedu (demo) — to samo potwierdzenie co F-11. */
+it('F-21: poprawny #m= w prywatnym muzeum bez snapshotu/seedu wymaga potwierdzenia; anuluj zostaje, zgoda wchodzi jako gość', async () => {
+  const store = useAppStore.getState()
+  store.resetOnboarding()
+  store.setMuseumName('Src')
+  store.patchAnswers({ age: 30, coffee: { value: 1, fromAge: 20 } })
+  store.finalizeOnboarding('2026-12-04')
+  const snap = useAppStore.getState().activeSnapshot!
+  const pkg = buildSharePackage(snap, {
+    rooms: ['atrium'],
+    publicSeed: snap.config.seed + 3,
+    statistics: shareChoices(snap).filter(s => s.id === 'coffee.total'),
+  })
+  const base = 'https://museum.example/museum-of-you/'
+  const fragment = await encodeShareFragment(pkg, base)
+
+  const layout = useAppStore.getState().activeLayout
+  useAppStore.setState({ view: 'museum', mode: 'private', activeSnapshot: null, activeSeed: null, pendingGuestShare: null })
+
+  expect(await useAppStore.getState().openShareHash(fragment, base)).toBe(false)
+  let s = useAppStore.getState()
+  expect(s.pendingGuestShare).not.toBeNull()
+  expect(s.mode).toBe('private')
+  expect(s.view).toBe('museum')
+  expect(s.activeLayout).toBe(layout)
+
+  s.cancelPendingGuestShare()
+  s = useAppStore.getState()
+  expect(s.pendingGuestShare).toBeNull()
+  expect(s.mode).toBe('private')
+  expect(s.view).toBe('museum')
+
+  await useAppStore.getState().openShareHash(fragment, base)
+  expect(useAppStore.getState().confirmPendingGuestShare()).toBe(true)
+  expect(useAppStore.getState().mode).toBe('guest')
+})
