@@ -18,7 +18,11 @@ test('landing shows real example stats without developer placeholder texts and s
   // No developer strings visible on landing
   await expect(page.getByText('3D Museum Preview Slot')).toHaveCount(0)
   await expect(page.getByText(/Reserved for/i)).toHaveCount(0)
-  await expect(page.getByText(/Live preview/i)).toHaveCount(0)
+  // E2-22: żywy podgląd Atrium ma prawidłowy podpis; stare teksty zastępcze nadal zakazane.
+  await expect(page.getByTestId('landing-preview-caption')).toHaveText(
+    'Live preview · Modern Gallery (Demo Profile)',
+  )
+  await expect(page.getByText(/Live preview slot|placeholder/i)).toHaveCount(0)
   await expect(page.getByText(/12-meter/i)).toHaveCount(0)
 
   // Real statistics-backed example exhibits
