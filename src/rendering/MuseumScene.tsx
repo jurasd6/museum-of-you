@@ -11,6 +11,7 @@ import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
 import { EmptyRoomNotices } from './EmptyRoomNotices'
 import { Exhibits } from './Exhibits'
+import { GalleryEnvironment } from './GalleryEnvironment'
 import {
   PHOTO_SHOTS,
   applyWorldPose,
@@ -218,6 +219,7 @@ export function MuseumScene({
       >
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
         <PlayerContext.Provider value={player}>
+          <GalleryEnvironment />
           <Architecture layout={layout} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
           <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />

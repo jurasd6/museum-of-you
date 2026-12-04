@@ -23,8 +23,8 @@ import type { Quality, QualityPreset } from './quality'
  */
 /** Skala fizyczna Three — lekko niższa niż 1.6, żeby atrium nie wyglądało „zabawkowo”. */
 export const LIGHT_SCALE = 1.35
-/** Jedna jednostka intensywności reflektora z layoutu (cd). */
-export const SPOT_CANDELA = 8.5
+/** Jedna jednostka intensywności reflektora z layoutu (cd). F-15: ciszej przy suficie. */
+export const SPOT_CANDELA = 6.4
 const SHADOW_HALF_EXTENT = 18
 
 interface SceneLightingProps {

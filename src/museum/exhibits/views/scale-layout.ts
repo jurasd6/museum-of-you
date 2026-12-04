@@ -1,7 +1,21 @@
 import type { Exhibit, Statistic } from '../../../core/schema'
-import { objectKindFor, objectWallScale, representedCount } from '../definitions'
+import { objectKindFor, objectKinds, objectWallScale, representedCount } from '../definitions'
 import { DESKTOP_INSTANCE_CAP, LOW_INSTANCE_CAP } from './shared'
 import { SCALE_HERO_PEDESTAL } from '../../layout/installations'
+
+function normalizeStatId(id: string): string {
+  return id.replace(/\.year-total$/, '.total')
+}
+
+/**
+ * Geometria matrycy / Hero dla aktywnego kandydata (F-15).
+ * Nie dziedziczy `exhibit.geometry` z kawy — steps i nieznane nawyki nie stają się kubkami.
+ */
+export function scaleGeometryFor(statisticId: string): string {
+  const id = normalizeStatId(statisticId)
+  if (id in objectKinds) return objectKinds[id]!.geometry
+  return objectKindFor(statisticId).geometry
+}
 
 export interface ScaleRoomCandidate {
   readonly activity: string
@@ -91,7 +105,7 @@ export function scaleRoomLayout(exhibit: Exhibit, low = true, candidateIndex = 0
   }
 
   return {
-    geometry: isHour ? 'hour-block' : (exhibit.geometry || objectKindFor(statistic.id).geometry),
+    geometry: isHour ? 'hour-block' : scaleGeometryFor(statistic.id),
     positions,
     rowNorm,
     count: full,

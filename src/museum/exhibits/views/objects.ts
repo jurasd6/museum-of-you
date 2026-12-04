@@ -101,6 +101,17 @@ function step(): ObjectModel {
   return { geometry: merge([ellipse(0.019, 0.032, 0, 0.066), ellipse(0.014, 0.015, 0, 0.016)]), material: 'step', height: 0.098 }
 }
 
+/**
+ * Neutralny żeton / bryła (F-15): fallback zamiast kubka kawy dla nawyków bez własnej geometrii.
+ * Niski cylinder — czytelny w matrycy Scale Room, tani w tris.
+ */
+function token(lod: ObjectLod): ObjectModel {
+  const segments = lod === 'low' ? 6 : lod === 'medium' ? 8 : 10
+  const body = new CylinderGeometry(0.028, 0.028, 0.022, segments)
+  body.translate(0, 0.011, 0)
+  return { geometry: merge([body]), material: 'concrete', height: 0.022 }
+}
+
 /** Pizza / placek: płaski dysk ze skórką i trzema „toppingami” (object-wall `pizza`). */
 function pizza(): ObjectModel {
   const circle = (r: number, cx: number, cy: number) => {
@@ -145,6 +156,7 @@ const factories: Readonly<Record<string, Factory>> = {
   step: () => step(),
   pizza: () => pizza(),
   kilometre: () => kilometre(),
+  token,
 }
 /** Alias `km` → `kilometre` (generator / Scale Room mogą podać krótką nazwę). */
 const aliases: Readonly<Record<string, string>> = { km: 'kilometre' }
@@ -152,12 +164,19 @@ const cache = new Map<string, ObjectModel>()
 
 export const objectGeometryIds: readonly string[] = Object.keys(factories)
 
+/** Czy `geometry` ma własną fabrykę (nie fallback). */
+export function hasObjectGeometry(geometry: string): boolean {
+  const id = aliases[geometry] ?? geometry
+  return id in factories
+}
+
 /**
  * Proceduralny model przedmiotu. `lod` steruje segmentami matrycy (§3.15);
  * Hero Scale Room zawsze woła z `high` niezależnie od presetu sceny.
+ * F-15: nieznana geometria → neutralny `token`, nie kubek kawy.
  */
 export function getObjectModel(geometry: string, lod: ObjectLod = 'high'): ObjectModel {
-  const id = aliases[geometry] ?? (geometry in factories ? geometry : 'cup')
+  const id = aliases[geometry] ?? (geometry in factories ? geometry : 'token')
   const key = `${id}:${lod}`
   let model = cache.get(key)
   if (!model) {

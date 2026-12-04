@@ -5,10 +5,11 @@
  */
 import type { Quality } from '../../rendering/quality'
 
-export const GALLERY_KELVIN = '#FFE6C7'
+export const GALLERY_KELVIN = '#FFF0DC'
 export const DAY_KELVIN = '#FFF8EE'
 export const HEMI_SKY = '#FFFDF8'
-export const HEMI_GROUND = '#C8C2B8'
+/** F-15: jaśniejszy ground bounce → sufit nie wychodzi oliwkowo. */
+export const HEMI_GROUND = '#D9D4CB'
 
 /** Rodzaje sal z layoutu — tylko `scale` ma osobny ambient; reszta jak atrium (§6.2). */
 export type AmbientRoomKind = 'atrium' | 'time' | 'habits' | 'digital' | 'future' | 'scale'
