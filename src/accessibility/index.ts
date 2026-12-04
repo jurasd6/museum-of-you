@@ -1,4 +1,8 @@
 export {
+  applyNavigationTarget,
+  type NavigationSceneApi,
+} from './applyNavigationTarget'
+export {
   DEFAULT_GLIDE_DURATION_MS,
   getExhibitTourOrder,
   getNextExhibitIndex,

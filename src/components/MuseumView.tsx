@@ -17,12 +17,12 @@ import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
 import { TextCatalog } from './TextCatalog'
-import { useAccessibleTour } from '../accessibility'
+import { applyNavigationTarget, useAccessibleTour, type NavigationTarget } from '../accessibility'
 import {
   MobileControls,
   createMovementInputRef,
   resetMovementInputRef,
-  useInputMode,
+  type InputMode,
 } from '../controls/mobile'
 import { buildPreviewLayout } from './previewLayout'
 
@@ -69,6 +69,8 @@ export interface MuseumViewProps {
   onExitHome: () => void
   /** Opcjonalny czas zaniku pomocy sterowania na HUD (ms). */
   controlsFadeMs?: number
+  /** Tryb wejścia z `App` (`useInputMode`); domyślnie desktop (testy). */
+  inputMode?: InputMode
 }
 
 type OverlayMode = 'none' | 'menu' | 'map' | 'catalog'
@@ -182,6 +184,7 @@ export function MuseumView({
   onEditAnswers,
   onExitHome,
   controlsFadeMs,
+  inputMode = 'desktop',
 }: MuseumViewProps) {
   const { locale, t } = useTranslation()
   const profile = useAppStore(state => state.profile)
@@ -206,7 +209,7 @@ export function MuseumView({
   const [livePlayer, setLivePlayer] = useState<PlayerState | null>(null)
   const sceneApi = useRef<MuseumSceneApi | undefined>(undefined)
   const movementInputRef = useRef(createMovementInputRef())
-  const inputMode = useInputMode()
+  const cancelGlideRef = useRef<(() => void) | undefined>(undefined)
   const touchControls = inputMode === 'touch'
   const sessionActive = Boolean(liveScene && providedLayout)
   const webGl = useMemo(() => hasWebGlSupport(), [])
@@ -248,13 +251,14 @@ export function MuseumView({
   const movementPaused = scenePaused || settings.reducedMotion
   const sceneQuality: Quality = settings.graphicsQuality
 
-  const handleAccessibleNavigate = useCallback(
-    (target: { readonly position: readonly [number, number, number]; readonly yaw: number; readonly roomId: string }) => {
-      sceneApi.current?.teleport(target.position[0], target.position[2], target.yaw)
-      setLocalRoomId(target.roomId)
-    },
-    [],
-  )
+  const handleAccessibleNavigate = useCallback((target: NavigationTarget) => {
+    cancelGlideRef.current?.()
+    cancelGlideRef.current = applyNavigationTarget(sceneApi.current, target, roomId => {
+      setLocalRoomId(roomId)
+    })
+  }, [])
+
+  useEffect(() => () => cancelGlideRef.current?.(), [])
 
   const accessibleTour = useAccessibleTour(layout, {
     reducedMotion: settings.reducedMotion,

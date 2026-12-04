@@ -19,6 +19,7 @@ import { validateStep } from '../onboarding/validateStep'
 import { useTranslation } from '../localization/useTranslation'
 import { QuickAnswersSchema } from '../core/quick'
 import { exampleProfiles } from '../museum/generator/fixtures/profiles'
+import { useInputMode } from '../controls/mobile'
 
 export function App() {
   const view = useAppStore(state => state.view)
@@ -41,6 +42,7 @@ export function App() {
   const clearMuseumSession = useMuseumStore(state => state.clearSession)
   const clearMuseumAll = useMuseumStore(state => state.clearAll)
   const { t, num, locale } = useTranslation()
+  const inputMode = useInputMode()
 
   const sceneLabels = useMemo(() => createMuseumSceneLabels(locale, num), [locale, num])
 
@@ -186,6 +188,7 @@ export function App() {
         clearMuseumAll()
         setView('landing')
       }}
+      inputMode={inputMode}
     />
   )
 }
