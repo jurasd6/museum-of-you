@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { QUICK_ACTIVITIES } from '../core/quick'
 import { dictionaries } from './index'
 
-it.fails('R-02: E2-11 pizza/km mają pełne klucze Quick i tabliczek EN/PL', () => {
+it('R-02: E2-11 pizza/km mają pełne klucze Quick i tabliczek EN/PL (W3 zamknięte E2-11b)', () => {
   for (const activity of ['pizza', 'km'] as const) {
     expect(QUICK_ACTIVITIES[activity]).toBeDefined()
     for (const key of [

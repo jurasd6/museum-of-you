@@ -79,5 +79,7 @@ Prace przygotowawcze (już zrobione):
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | done (scalone `bdf555e` z `d4ad0a8`) |
 | E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | done (scalone `6dc36ab` z `780750e`) |
 | E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | todo |
-| R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | in-progress (`agent/reviewer/R-02`) |
+| R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |
+| F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | in-progress (`agent/frontend/F-07`) |
+| F-08 | R-02 W2: `detectTouchPrimary` = tylko `(pointer: coarse)` jak `detectInputMode` | 3 Architect | R-02 | in-progress (`agent/architect/F-08`) |
 | E2-17 | QA e2e MVP desktop+mobile (Playwright) | 11 Mobile | R-02 lub po falach A | in-progress (`agent/mobile/E2-17`) |
