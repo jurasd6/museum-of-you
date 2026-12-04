@@ -31,8 +31,19 @@ Otwórz adres lokalny wypisany przez Vite. Na świeżym Linuksie zależności sy
 | `npm run typecheck` | Strict TS dla rdzenia bez DOM, następnie dla całego projektu |
 | `npm run lint` | ESLint wraz z granicami importów |
 | `npm test` | Testy schematów, przykładowej migracji i seeda w Node |
-| `npm run build` | Kontrola typów i statyczny build w `dist/` |
-| `npm run preview` | Lokalny podgląd po zbudowaniu |
+| `npm run build` | Kontrola typów i statyczny build w `dist/` (base `/museum-of-you/` pod GitHub Pages) |
+| `npm run preview` | Lokalny podgląd buildu — otwórz URL ze ścieżką `/museum-of-you/` |
 | `npm run test:e2e` | Playwright uruchamia własny Vite na wolnym porcie 4176, sprawdza scenę w Chromium i zamyka serwer |
+
+### Build pod GitHub Pages (#21)
+
+Build jest gotowy do project site (`/museum-of-you/`). **Publikacji nie włączamy** bez osobnej zgody (D-029). Lokalnie:
+
+```sh
+npm run build
+npm run preview
+```
+
+Następnie wejdź na `http://127.0.0.1:4173/museum-of-you/` (port może się różnić). Nadpisanie bazy: zmienna `VITE_BASE` (np. `/` albo `./`). Szczegóły: [docs/handoff/E2-21.md](docs/handoff/E2-21.md).
 
 Wersje są przypięte w `package-lock.json`. Schematy importuje się z `src/core/schema`, sygnatury przyszłych modułów z `src/core/contracts.ts`. Własność plików i zakres produktu określają [zasady zespołu](AGENTS.md) i [roadmapa](docs/ROADMAP.md).
