@@ -101,8 +101,9 @@
 ## 2026-12-04 — wznowienie po przeglądzie E3-07
 
 - F-19 scalone na `main` (`8bac027`). Cień ma łagodniejszą krawędź, oprawa lampy omija świetlik, a ślad stopy otrzymał piętę i wyraźne przedstopie. Na scaleniu przeszło sprawdzanie typów, 587 testów jednostkowych oraz 15 testów przeglądarkowych obejmujących zwiedzanie, obsługę dotykową, ograniczenie animacji i limity wydajności dla trzech poziomów jakości.
-- W [kadrze startowym demo](reviews/E3-07/02-demo-atrium.png) ciemna tablica zasłania środek rzeźby. World ustala, do którego eksponatu należy tablica, i poprawia jej położenie. Mobile przygotowuje test widoczności z wejścia dla komputera i telefonu. Po poprawce atrium World dopracuje wygląd półek i obiektów w Scale Room według audytu P1/P2.
-- F-20 pozostaje otwarte. Frontend kończy komunikat o uszkodzonym linku przy aktywnej sesji prywatnej. Po integracji tych zmian Reviewer ponownie sprawdzi 21 punktów MVP.
+- E3-11 scalone (`c8ecee7`). Czarny prostokąt w [pierwotnym kadrze](reviews/E3-07/02-demo-atrium.png) był tyłem tablicy statystyk stojącej 1,8 m od wejścia. Tablice przeniesiono na boki i obrócono w stronę wejścia. Rzeźbę widać bez ruchu kamery na [komputerze](handoff/E3-11/demo-atrium-desktop-after.png) i w [mobilnym widoku 390 × 844](handoff/E3-11/demo-atrium-phone-after.png). World kontynuuje prace nad półkami i obiektami w Scale Room.
+- E3-13. Test uruchamia zwykłe demo i sprawdza promieniami, czy między kamerą a rzeźbą znajduje się przeszkoda. Przed poprawką Mobile odnotował 10 widocznych próbek na 166 na komputerze i 10 na 227 w widoku telefonu. Po scaleniu widoczne są wszystkie próbki w obu kadrach. Próg regresji ustawiono na 95%.
+- F-20 scalone (`cda9068`). Uszkodzony link wyświetla komunikat wewnątrz muzeum i zachowuje otwartą sesję. Frontend pracuje nad powiązanym przypadkiem F-21: poprawny link w otwartym demo bez zapisanego profilu może przełączyć do muzeum gościa bez pytania. Koryguje też test strony startowej, który odrzuca podpis działającego podglądu. Po integracji Reviewer ponownie sprawdzi 21 punktów MVP.
 
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).

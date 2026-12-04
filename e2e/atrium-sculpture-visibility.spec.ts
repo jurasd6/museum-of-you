@@ -12,7 +12,8 @@ import { expect, test, type Page } from '@playwright/test'
  * Czyli: realna okluzja względem geometrii sceny, nie obecność canvas/mesha.
  */
 
-const MIN_VISIBLE_FRACTION = 0.4
+// Both demo viewports have 100% clear samples. Allow a small margin at geometry edges.
+const MIN_VISIBLE_FRACTION = 0.95
 const MIN_SAMPLE_RAYS = 20
 
 interface VisibilityReport {
@@ -176,6 +177,9 @@ async function measureSculptureVisibility(page: Page): Promise<VisibilityReport>
     maxX = Math.min(maxX, 1)
     minY = Math.max(minY, -1)
     maxY = Math.min(maxY, 1)
+    if (minX >= maxX || minY >= maxY) {
+      return { ...empty, found: true, reason: 'rzut rzeźby poza kadrem' }
+    }
 
     const ray = new THREE.Raycaster()
     ray.near = 0.05

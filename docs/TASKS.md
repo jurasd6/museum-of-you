@@ -118,8 +118,9 @@ Ustalenia audytu (127.0.0.1:5173, demo + własne muzeum): landing, demo, onboard
 | E3-05 | #19/#46 PERFORMANCE.md: budżety (tris, draw calls, DPR, frametime Low/Med/High), audyt instancingu i LOD, test/harness pomiaru; poprawki tylko jeśli budżet przekroczony | 3 Architect | — | done (scalone `475f056` z `d74137b`; npm test 564/564, e2e 15/15) |
 | E3-06 | Spec dużej przebudowy wizualnej E3-03 (rzeźba atrium, tekstury CanvasTexture, detal architektury, półki Scale §371) z wartościami liczbowymi i budżetem tris → `docs/design/audyt-mvp.md`; bez kodu | 2 Designer | — | done (scalone `3d64e92` z `35b78fb`) |
 | E3-07 | Review końcowy po E3-01…E3-06: potwierdzenie 21 punktów na żywej aplikacji + bezpieczeństwo importu/linków | 17 Reviewer | E3-01…E3-10 | done (scalone `e0095bd` z `4b3c9d3`; 21/21 OK; 0 kryt., 1 ważne → F-20, drobne = F-17/F-18/F-19) |
-| F-20 | E3-07 W1: zły `#m=` przy otwartej prywatnej sesji ustawia `hashErrorCode`, ale banner jest tylko na landingu → pokazać komunikat w `MuseumView` (toast/dialog EN/PL) + e2e | 10 Frontend | E3-07 | in-progress (gałąź agent/frontend/F-20) |
-| E3-11 | Widok z wejścia do atrium. Ustalić, która tabliczka zasłania totem, i poprawić jej ustawienie na komputerze i telefonie | World | F-19 | in-progress |
-| E3-12 | Dopracować materiały, detal architektury i kształty przedmiotów na półkach Scale Room według audytu P1/P2. Porównać kadry i sprawdzić limity wydajności | World | E3-11 | todo (zlecone po E3-11) |
-| E3-13 | Test przeglądarkowy widoczności rzeźby z pozycji startowej demo na komputerze i telefonie | Mobile | F-19 | in-progress |
-| E3-14 | Powtórzyć pełny przegląd 21 punktów na scalonym MVP, w tym start w atrium, półki Scale Room i uszkodzony link przy otwartym muzeum | Reviewer | F-20, E3-11…E3-13 | todo |
+| F-20 | Komunikat EN/PL o uszkodzonym linku przy otwartym prywatnym muzeum i zachowanie sesji | Frontend | E3-07 | done (scalone `cda9068` z `ba1f8ab`) |
+| F-21 | Potwierdzenie wejścia jako gość z poprawnego linku przy otwartym muzeum bez zapisanego profilu. Osobny commit koryguje test podpisu podglądu na stronie startowej | Frontend | F-20 | in-progress |
+| E3-11 | Widok z wejścia do atrium. Tablice statystyk stoją po bokach rzeźby i są skierowane do wchodzącej osoby | World | F-19 | done (scalone `c8ecee7` z `6da542d`) |
+| E3-12 | Dopracować materiały, detal architektury i kształty przedmiotów na półkach Scale Room według audytu P1/P2. Porównać kadry i sprawdzić limity wydajności | World | E3-11 | in-progress |
+| E3-13 | Test przeglądarkowy widoczności rzeźby z pozycji startowej demo na komputerze i telefonie | Mobile | F-19 | done (scalone `3a6160c` z `7503111`; po E3-11 wszystkie próbki widoczne w obu kadrach) |
+| E3-14 | Powtórzyć pełny przegląd 21 punktów na scalonym MVP, w tym start w atrium, półki Scale Room i obsługę linków przy otwartym muzeum | Reviewer | F-21, E3-11…E3-13 | todo |
