@@ -56,6 +56,6 @@ describe('F-18: brak surowych kluczy w tytułach, podpowiedziach i tabliczkach',
   it('Sala Przyszłości: tytuł eksponatu future-scenario jest przetłumaczony', () => {
     const e = quick.layout.exhibits.find(x => x.type === 'future-scenario')!
     expect(harnessLabel(e).title).not.toBe(e.statistic.id)
-    expect(harnessLabel(e).title).toMatch(/Future Scenario/)
+    expect(harnessLabel(e).title).toMatch(/^Scenario: /)
   })
 })

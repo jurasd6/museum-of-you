@@ -94,10 +94,10 @@ describe('ExhibitPanel', () => {
     render(createElement(ExhibitPanel, { exhibit, onClose, onEditData }))
 
     expect(screen.getByRole('dialog')).toBeTruthy()
-    expect(screen.getByText('Coffee Cups Wall')).toBeTruthy()
+    expect(screen.getByText('Wall: coffee')).toBeTruthy()
     expect(screen.getByText('≈ 5,114')).toBeTruthy()
     expect(screen.getByText('Estimate')).toBeTruthy()
-    expect(screen.getByText('1 model = 10 items')).toBeTruthy()
+    expect(screen.getByText('1 model = 10 cups')).toBeTruthy()
     expect(screen.getByText(/511 models \+ 4 remainder/)).toBeTruthy()
     expect(screen.getByText(/365\.25 = 5,114 items/)).toBeTruthy()
     expect(screen.getByText('Declared: Coffee')).toBeTruthy()
@@ -120,7 +120,7 @@ describe('ExhibitPanel', () => {
       }),
     )
 
-    expect(screen.getByText('Monolit pracy i nauki')).toBeTruthy()
+    expect(screen.getByText('Monument pracy i nauki')).toBeTruthy()
     expect(screen.getByText('8')).toBeTruthy()
     expect(screen.queryByText(/≈/)).toBeNull()
     expect(screen.getByText('Fakt')).toBeTruthy()

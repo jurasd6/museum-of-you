@@ -2,7 +2,7 @@ import type { Locale, TranslationKey } from '../localization'
 import {
   formatStatisticHeadline,
   formatStatisticMethod,
-  formatUnitLabel,
+  formatStatisticUnit,
   resolveMaybeTranslation,
   translate,
 } from '../localization'
@@ -21,12 +21,12 @@ export function createMuseumSceneLabels(
   const exhibitLabels: ExhibitLabels = (exhibit: Exhibit): ExhibitLabel => {
     const title = resolveMaybeTranslation(exhibit.title, locale)
     const headline = formatStatisticHeadline(exhibit.statistic, locale)
-    const unitLabel = formatUnitLabel(headline.rounded, exhibit.statistic.unit, locale)
+    const unitLabel = formatStatisticUnit(exhibit.statistic, headline.rounded, locale, 'short')
     const method = formatStatisticMethod(exhibit.statistic, locale)
     const scaleLegend =
       exhibit.scale && exhibit.scale.unitsPerModel > 1
         ? t('panel.scaleRule', {
-            units: `${num(exhibit.scale.unitsPerModel)} ${formatUnitLabel(exhibit.scale.unitsPerModel, exhibit.statistic.unit, locale)}`,
+            units: `${num(exhibit.scale.unitsPerModel)} ${formatStatisticUnit(exhibit.statistic, exhibit.scale.unitsPerModel, locale, 'short')}`,
           })
         : undefined
     return {

@@ -5,7 +5,9 @@ import {
   formatStatisticHeadline,
   formatStatisticMethod,
   formatStatisticSource,
-  formatUnitLabel,
+  formatStatisticUnit,
+
+  describeExhibitComparison,
   resolveMaybeTranslation,
 } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
@@ -153,29 +155,45 @@ export function TextCatalog({
                         </ul>
                       </div>
                     )}
-                    {topStats.length > 0 && (
-                      <div>
+                    {topStats.length > 0 ? (
+                      <div data-testid="catalog-atrium-topstats">
                         <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
                           {t('catalog.atrium.topStats')}
                         </h3>
-                        <ul className="mt-2 space-y-1">
+                        <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t('catalog.atrium.topStats.note')}</p>
+                        <ul className="mt-2 space-y-2">
                           {topStats.map(stat => {
                             const headline = formatStatisticHeadline(stat, locale)
-                            const unit = formatUnitLabel(headline.rounded, stat.unit, locale)
+                            const unit = formatStatisticUnit(stat, headline.rounded, locale, 'full')
+                            const head = stat.id.split('.')[0] ?? ''
+                            const nameKey = `plaque.name.${head}`
+                            const name = resolveMaybeTranslation(nameKey, locale)
+                            const periodKey = stat.id.endsWith('.year-total') || stat.id.endsWith('.year-hours')
+                              ? 'plaque.period.year'
+                              : stat.id.endsWith('.rate')
+                                ? 'plaque.period.rate'
+                                : stat.id.endsWith('.workday-hours')
+                                  ? 'plaque.period.workday'
+                                  : 'plaque.period.total'
+                            const how = formatStatisticMethod(stat, locale).description
                             return (
-                              <li
-                                key={stat.id}
-                                className="flex flex-wrap items-baseline gap-2 text-sm"
-                              >
-                                <span className="font-mono-data text-[var(--color-text-primary)]">
-                                  {headline.formatted} {unit}
-                                </span>
-                                <span className="text-[var(--color-text-muted)]">{stat.id}</span>
+                              <li key={stat.id} className="space-y-0.5 text-sm">
+                                <p className="text-[var(--color-text-primary)]">
+                                  <span className="font-medium">{name}</span>{' — '}
+                                  <span className="font-mono-data">{headline.formatted} {unit}</span>{' · '}
+                                  {t(`stat.kind.${stat.kind}`)}
+                                </p>
+                                <p className="text-xs text-[var(--color-text-secondary)]">{t(periodKey)}. {how}</p>
+                                <p className="text-xs text-[var(--color-text-muted)]">
+                                  {t('panel.sourceTitle')}: {formatStatisticSource(stat.source, locale)}
+                                </p>
                               </li>
                             )
                           })}
                         </ul>
                       </div>
+                    ) : (
+                      <p className="text-sm text-[var(--color-text-muted)]">{t('catalog.atrium.topStats.empty')}</p>
                     )}
                   </div>
                 )}
@@ -190,11 +208,8 @@ export function TextCatalog({
                       const title = resolveMaybeTranslation(exhibit.title, locale)
                       const description = resolveMaybeTranslation(exhibit.description, locale)
                       const headline = formatStatisticHeadline(exhibit.statistic, locale)
-                      const unitLabel = formatUnitLabel(
-                        headline.rounded,
-                        exhibit.statistic.unit,
-                        locale,
-                      )
+                      const unitLabel = formatStatisticUnit(exhibit.statistic, headline.rounded, locale, 'full')
+                      const comparison = describeExhibitComparison(exhibit, locale)
                       const method = formatStatisticMethod(exhibit.statistic, locale)
                       const source = formatStatisticSource(exhibit.statistic.source, locale)
                       const showScaleLegend = Boolean(
@@ -226,10 +241,15 @@ export function TextCatalog({
                               <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
                                 {description}
                               </p>
+                              {comparison.map(line => (
+                                <p key={line} className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                                  {line}
+                                </p>
+                              ))}
                               {showScaleLegend && exhibit.scale && (
                                 <p className="font-mono-data text-xs text-[var(--color-text-primary)]">
                                   {t('panel.scaleRule', {
-                                    units: `${num(exhibit.scale.unitsPerModel)} ${formatUnitLabel(exhibit.scale.unitsPerModel, exhibit.statistic.unit, locale)}`,
+                                    units: `${num(exhibit.scale.unitsPerModel)} ${formatStatisticUnit(exhibit.statistic, exhibit.scale.unitsPerModel, locale, 'short')}`,
                                   })}{' '}
                                   ·{' '}
                                   {exhibit.scale.remainder > 0
