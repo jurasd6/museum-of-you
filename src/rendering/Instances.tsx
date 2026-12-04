@@ -44,8 +44,7 @@ export function Instances({ geometry, material, positions, scale = 1, yaw = 0, t
     mesh.computeBoundingSphere()
   }, [count, positions, scale, yaw, tint])
   if (count === 0) return null
-  // F-15: args InstancedMesh tylko przy mount — key musi zmieniać się z geometrią/materiałem
-  // (Scale Room: coffee→steps nie może zostawić kubków przy podobnym count).
+  // F-15 / E3-03: args InstancedMesh tylko przy mount — key z geometrią/materiałem.
   return (
     <instancedMesh
       key={`${geometry.uuid}:${material}:${count}`}

@@ -3,7 +3,10 @@ import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import { futureRevealProgress } from '../../../accessibility/exhibitMotion'
 import { FUTURE_HORIZONS } from '../../../statistics'
+import { getMaterials } from '../../materials'
 import { MergedBoxes } from '../../../rendering/MergedBoxes'
+import { geometryForHabit } from './habit-geometry'
+import { getObjectModel } from './objects'
 import { PlaqueStand } from './Plaque'
 import { box, prefersReducedMotion } from './shared'
 import type { ExhibitViewProps } from './types'
@@ -23,16 +26,25 @@ function ratePerDayFromExhibit(
   return Math.max(0, params?.rate.value ?? 0)
 }
 
-/** Pięć filarów horyzontów 1–50 lat; wybrany horyzont z params.years. Przy reducedMotion / OS reduce-motion — pełna wysokość od razu. */
+/**
+ * Pięć gablot horyzontów 1–50 lat z sylwetką nawyku (audyt E3-03 §5).
+ * Przy reducedMotion / OS reduce-motion — pełna wysokość od razu.
+ */
 export function FutureScenarioView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
   const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
   const selectedYears = params?.years ?? 10
+  const activity = params?.activity ?? exhibit.statistic.id.split('.')[0] ?? 'coffee'
   const [w, , d] = exhibit.size
   const base = useMemo(() => [box(-w / 2, 0, -d / 2, w / 2, 0.25, d / 2)], [w, d])
+  const banner = useMemo(
+    () => [box(-2.8, 3.65, -0.08, 2.8, 4.07, 0.08)],
+    [],
+  )
   const pillarsRef = useRef<Group>(null)
   const elapsed = useRef(0)
-  // Jak ScaleRoomView / AtriumSculpture: prop ustawień ∪ prefers-reduced-motion (R-02 D1).
   const reduced = reducedMotion || prefersReducedMotion()
+  const model = useMemo(() => getObjectModel(geometryForHabit(activity), 'high'), [activity])
+  const materials = getMaterials()
 
   const pillars = useMemo(() => {
     const rate = ratePerDayFromExhibit(exhibit, selectedYears)
@@ -43,23 +55,19 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
       const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
       const selected = years === selectedYears
       const h = Math.min(3.1, Math.max(0.15, 3.1 * (value / max)))
+      const half = selected ? 0.5 : 0.46
+      const silScale = Math.max(0.8, Math.min(4.2, h / Math.max(0.05, model.height)))
       return {
         years,
         selected,
-        base: [box(x - 0.375, 0.25, -0.375, x + 0.375, 0.25 + h, 0.375)],
-        glass: [
-          box(
-            x - (selected ? 0.5 : 0.46),
-            0.25,
-            -(selected ? 0.5 : 0.46),
-            x + (selected ? 0.5 : 0.46),
-            0.25 + h * (selected ? 1.12 : 1.08),
-            selected ? 0.5 : 0.46,
-          ),
-        ],
+        h,
+        x,
+        glass: [box(x - half, 0.25, -half, x + half, 0.25 + h * (selected ? 1.12 : 1.08), half)],
+        silScale,
+        silY: 0.25 + Math.min(h * 0.45, model.height * silScale * 0.5 + 0.1),
       }
     })
-  }, [exhibit, selectedYears, w])
+  }, [exhibit, selectedYears, w, model.height])
 
   const ticks = useMemo(
     () =>
@@ -72,7 +80,6 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
 
   useFrame((_, dt) => {
     if (!pillarsRef.current) return
-    // Na żywo: zmiana OS mid-session bez resetSettings też zatrzymuje narastanie.
     if (reducedMotion || prefersReducedMotion()) {
       pillarsRef.current.scale.set(1, 1, 1)
       return
@@ -85,12 +92,24 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
   return (
     <group userData={{ reducedMotion: reduced }}>
       <MergedBoxes boxes={base} material="plinthDark" castShadow />
+      <MergedBoxes boxes={banner} material="oak" />
       <MergedBoxes boxes={ticks} material="brass" />
       <group ref={pillarsRef} scale={reduced ? [1, 1, 1] : [1, 0.02, 1]}>
         {pillars.map(p => (
           <group key={p.years}>
-            <MergedBoxes boxes={p.base} material={p.selected ? 'brass' : 'oak'} castShadow />
             <MergedBoxes boxes={p.glass} material="glass" />
+            <mesh
+              geometry={model.geometry}
+              material={materials[model.material]}
+              position={[p.x, p.silY, 0]}
+              scale={p.silScale}
+              castShadow
+            />
+            {p.selected && (
+              <mesh position={[p.x, 0.28, 0]} material={materials.brass}>
+                <cylinderGeometry args={[0.22, 0.24, 0.06, 16]} />
+              </mesh>
+            )}
           </group>
         ))}
       </group>

@@ -27,7 +27,7 @@ export const objectKinds: Readonly<Record<string, ObjectKind>> = {
   'steps.total': { geometry: 'step', pitch: [0.09, 0.11], objectsPerUnit: 1, units: ['step', 'count'] },
   'km.total': { geometry: 'kilometre', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['km'] },
 }
-/** F-15: nieznany nawyk → żeton, nie kubek kawy. */
+/** E3-03 / F-15: nieznany nawyk → żeton, nie kubek kawy. */
 const fallbackKind: ObjectKind = { geometry: 'token', pitch: [0.09, 0.09], objectsPerUnit: 1, units: ['count'] }
 
 export function objectKindFor(statisticId: string): ObjectKind {

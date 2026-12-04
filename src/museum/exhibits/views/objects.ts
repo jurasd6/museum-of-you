@@ -146,6 +146,31 @@ function kilometre(): ObjectModel {
   return { geometry: merge([base, shaft, cap]), material: 'brass', height: 0.1 }
 }
 
+/** Klepsydra (sen / czas): 2 stożki + torus — audyt §5. */
+function hourglass(lod: ObjectLod): ObjectModel {
+  const radial = lod === 'low' ? 6 : lod === 'medium' ? 8 : 10
+  const lower = new CylinderGeometry(0.032, 0.01, 0.045, radial)
+  lower.translate(0, 0.022, 0)
+  const upper = new CylinderGeometry(0.01, 0.032, 0.045, radial)
+  upper.translate(0, 0.068, 0)
+  const waist = new TorusGeometry(0.012, 0.004, lod === 'low' ? 4 : 6, lod === 'low' ? 8 : 12)
+  waist.rotateX(Math.PI / 2)
+  waist.translate(0, 0.045, 0)
+  return { geometry: merge([lower, upper, waist]), material: 'brass', height: 0.09 }
+}
+
+/** Tablet / ekran (digital): zaokrąglony prostokąt 2:3 + bezel — audyt §5. */
+function tablet(lod: ObjectLod): ObjectModel {
+  const bezel = new BoxGeometry(0.12, 0.18, 0.01)
+  bezel.translate(0, 0.09, 0)
+  if (lod === 'low') {
+    return { geometry: merge([bezel]), material: 'steel', height: 0.18 }
+  }
+  const screen = new BoxGeometry(0.1, 0.15, 0.006)
+  screen.translate(0, 0.09, 0.004)
+  return { geometry: merge([bezel, screen]), material: 'screen', height: 0.18 }
+}
+
 type Factory = (lod: ObjectLod) => ObjectModel
 
 const factories: Readonly<Record<string, Factory>> = {
@@ -157,9 +182,11 @@ const factories: Readonly<Record<string, Factory>> = {
   pizza: () => pizza(),
   kilometre: () => kilometre(),
   token,
+  hourglass,
+  tablet,
 }
 /** Alias `km` → `kilometre` (generator / Scale Room mogą podać krótką nazwę). */
-const aliases: Readonly<Record<string, string>> = { km: 'kilometre' }
+const aliases: Readonly<Record<string, string>> = { km: 'kilometre', 'hour-block': 'hourglass' }
 const cache = new Map<string, ObjectModel>()
 
 export const objectGeometryIds: readonly string[] = Object.keys(factories)
@@ -173,7 +200,7 @@ export function hasObjectGeometry(geometry: string): boolean {
 /**
  * Proceduralny model przedmiotu. `lod` steruje segmentami matrycy (§3.15);
  * Hero Scale Room zawsze woła z `high` niezależnie od presetu sceny.
- * F-15: nieznana geometria → neutralny `token`, nie kubek kawy.
+ * E3-03 / F-15: nieznana geometria → neutralny `token`, nie kubek kawy.
  */
 export function getObjectModel(geometry: string, lod: ObjectLod = 'high'): ObjectModel {
   const id = aliases[geometry] ?? (geometry in factories ? geometry : 'token')

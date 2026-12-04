@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BoxGeometry, type Group } from 'three'
+import type { Group } from 'three'
 import {
   RIG_CANDELA,
   SC_HERO_FILL,
@@ -21,8 +21,6 @@ import { sampleScaleTransform } from './scale-transform'
 import { box, prefersReducedMotion } from './shared'
 import type { ExhibitViewProps } from './types'
 
-const hourGeo = new BoxGeometry(0.22, 0.22, 0.22)
-
 export interface ScaleRoomApi {
   readonly activities: readonly string[]
   readonly activity: string
@@ -37,9 +35,9 @@ declare global {
 }
 
 /**
- * Instalacja Scale Room WOW (E2-10 / E2-18 §6): matryca + cokół Hero 9,5 m,
- * LOD Low≤45k, światła Low=point / Med=spot+fill / High=spot+matrix.
- * Choreografia: `scaleRevealAt` / `sampleScaleReveal` (bez zmian).
+ * Scale Room WOW (E3-03 P0): ściana półek galeryjnych jak object-wall §371,
+ * Hero 1:1 na ciemnym cokole 9,5 m przed instalacją, jasna wnęka za półkami.
+ * Transformacja przy zmianie nawyku bez zmian choreografii 9,5 s reveal.
  */
 export function ScaleRoomView({
   exhibit,
@@ -65,42 +63,61 @@ export function ScaleRoomView({
     () => scaleRoomLayout(exhibit, low, appliedIndex),
     [exhibit, low, appliedIndex],
   )
-  const [w, h, d] = exhibit.size
+  const [, , d] = exhibit.size
+  const { frame, faceZ, shelfDepth, shelfThickness, shelves, remainderBayWidth } = layout
 
-  /**
-   * F-15: wnęka galerii (tył/boki/strop) w tynku — bez stalowych płyt na bokach
-   * (wcześniej `steel` czytał się jak czarna pustka).
-   */
+  /** Jasna wnęka galerii za instalacją — zakaz czarnego void (audyt §4 / F-15). */
   const backdrop = useMemo(() => {
-    const bh = Math.max(h + 0.5, 4.2)
+    const bh = Math.max(frame.height + 0.4, 4.2)
     const z0 = -d / 2
     const z1 = d / 2 + 0.15
     return [
-      box(-w / 2 - 0.12, 0, z0 - 0.1, w / 2 + 0.12, bh, z0),
-      box(-w / 2 - 0.12, 0, z0, -w / 2, bh, z1),
-      box(w / 2, 0, z0, w / 2 + 0.12, bh, z1),
-      box(-w / 2 - 0.12, bh - 0.1, z0 - 0.1, w / 2 + 0.12, bh, z1),
-      box(-w / 2 - 0.12, 0, z0 - 0.1, w / 2 + 0.12, 0.08, z1),
+      box(-frame.width / 2 - 0.12, 0, z0 - 0.1, frame.width / 2 + 0.12, bh, z0),
+      box(-frame.width / 2 - 0.12, 0, z0, -frame.width / 2, bh, z1),
+      box(frame.width / 2, 0, z0, frame.width / 2 + 0.12, bh, z1),
+      box(-frame.width / 2 - 0.12, bh - 0.1, z0 - 0.1, frame.width / 2 + 0.12, bh, z1),
+      box(-frame.width / 2 - 0.12, 0, z0 - 0.1, frame.width / 2 + 0.12, 0.08, z1),
     ]
-  }, [w, h, d])
+  }, [frame.width, frame.height, d])
 
-  /** Cienka stalowa listwa na krawędzi wnęki (nie pełne ściany). */
-  const frame = useMemo(() => {
-    const bh = Math.max(h + 0.5, 4.2)
-    const z0 = -d / 2
-    const z1 = d / 2 + 0.15
+  /** Stelaż: cienka rama steel + płyta nośna. */
+  const steelFrame = useMemo(() => {
+    const hw = frame.width / 2
+    const fh = frame.height
+    const z0 = faceZ - frame.depth
     return [
-      box(-w / 2 - 0.14, 0, z0 - 0.02, -w / 2 - 0.1, bh, z1),
-      box(w / 2 + 0.1, 0, z0 - 0.02, w / 2 + 0.14, bh, z1),
-      box(-w / 2 - 0.14, bh - 0.04, z0 - 0.02, w / 2 + 0.14, bh, z1),
+      box(-hw - 0.04, 0, z0, -hw, fh, faceZ),
+      box(hw, 0, z0, hw + 0.04, fh, faceZ),
+      box(-hw, fh - 0.04, z0, hw, fh, faceZ),
+      box(-hw, 0, z0, hw, 0.04, faceZ),
     ]
-  }, [w, h, d])
+  }, [frame.width, frame.height, frame.depth, faceZ])
+
+  const shelfBoxes = useMemo(
+    () => shelves.map(s => box(s.x0, s.y, faceZ, s.x1, s.y + shelfThickness, faceZ + shelfDepth)),
+    [shelves, faceZ, shelfDepth, shelfThickness],
+  )
+
+  const uprights = useMemo(() => {
+    const hw = frame.width / 2
+    const z0 = faceZ - 0.04
+    const posts = [
+      box(-hw + 0.08, 0.04, z0, -hw + 0.12, frame.height - 0.04, faceZ),
+      box(hw - 0.12, 0.04, z0, hw - 0.08, frame.height - 0.04, faceZ),
+    ]
+    if (remainderBayWidth > 0) {
+      const x = hw - remainderBayWidth - 0.02
+      posts.push(box(x - 0.02, 0.04, z0, x + 0.02, frame.height - 0.04, faceZ))
+    }
+    return posts
+  }, [frame.width, frame.height, faceZ, remainderBayWidth])
 
   const hero = useMemo(() => {
     const s = layout.heroSize
     const z = layout.heroZ
-    return [box(-s / 2, 0, z - s / 2, s / 2, 1.0, z + s / 2)]
-  }, [layout.heroSize, layout.heroZ])
+    const ph = layout.heroPlinthHeight
+    return [box(-s / 2, 0, z - s / 2, s / 2, ph, z + s / 2)]
+  }, [layout.heroSize, layout.heroZ, layout.heroPlinthHeight])
 
   const scaleStrip = useMemo(() => {
     const z0 = 2.2
@@ -111,12 +128,11 @@ export function ScaleRoomView({
     }
   }, [layout.heroZ])
 
-  // Matryca: LOD sceny; Hero 1:1 zawsze high (§3.15).
-  const matrixModel = layout.materialHint === 'object' ? getObjectModel(layout.geometry, quality) : null
-  const heroModel = layout.materialHint === 'object' ? getObjectModel(layout.geometry, 'high') : null
+  const matrixModel = getObjectModel(layout.geometry, quality)
+  const heroModel = getObjectModel(layout.geometry, 'high')
   const materials = getMaterials()
   const matrixMaterial =
-    matrixModel?.material === 'water' && quality === 'low' ? 'waterLow' as const : matrixModel?.material
+    matrixModel.material === 'water' && quality === 'low' ? 'waterLow' as const : matrixModel.material
 
   const selectIndex = useCallback((next: number) => {
     const max = Math.max(0, (candidates?.length ?? 1) - 1)
@@ -154,7 +170,6 @@ export function ScaleRoomView({
     const sample = sampleScaleTransform(performance.now() - start, reduced)
     if (matrixRef.current) matrixRef.current.scale.setScalar(Math.max(0.001, sample.matrixScale))
     if (heroRef.current) heroRef.current.scale.setScalar(Math.max(0.001, sample.heroOpacity))
-    // Swap przy końcu fade-out; też na wejściu w `in`/`done`, gdy klatka pominie próg <0.02.
     if (
       pendingIndex.current !== null
       && (sample.phase === 'in' || sample.done || (sample.phase === 'out' && sample.matrixScale < 0.05))
@@ -182,47 +197,40 @@ export function ScaleRoomView({
     : undefined
 
   const heroZ = layout.heroZ
+  const heroY = layout.heroPlinthHeight + 0.05
   const [hx, hy, hz] = SC_HERO_SPOT.positionOffset
   const [fx, fy, fz] = SC_HERO_FILL.positionOffset
 
   return (
     <group userData={{ reducedMotion: reduced, scaleReveal: 'use scaleRevealAt / sampleScaleReveal', quality }}>
       <MergedBoxes boxes={backdrop} material="wall" />
-      <MergedBoxes boxes={frame} material="steel" castShadow />
+      <MergedBoxes boxes={steelFrame} material="steel" castShadow />
+      <MergedBoxes boxes={uprights} material="steel" />
+      <MergedBoxes boxes={shelfBoxes} material="oak" />
       <MergedBoxes boxes={scaleStrip.rail} material="concrete" />
       <MergedBoxes boxes={scaleStrip.brass} material="brass" />
 
       <group ref={matrixRef}>
-        {layout.materialHint === 'hour-block' ? (
-          <Instances geometry={hourGeo} material="oak" positions={layout.positions} tint={0.08} castShadow />
-        ) : (
-          <Instances
-            geometry={matrixModel!.geometry}
-            material={matrixMaterial!}
-            positions={layout.positions}
-            scale={layout.unitsPerModel >= 100 ? 2.2 : 1}
-            tint={0.07}
-            castShadow
-          />
-        )}
+        <Instances
+          geometry={matrixModel.geometry}
+          material={matrixMaterial}
+          positions={layout.positions}
+          scale={layout.unitsPerModel >= 100 ? 2.2 : 1}
+          tint={0.07}
+          castShadow
+        />
       </group>
 
       <group ref={heroRef}>
         <MergedBoxes boxes={hero} material="plinthDark" castShadow />
-        {heroModel ? (
-          <mesh
-            geometry={heroModel.geometry}
-            material={materials[heroModel.material]}
-            position={[0, 1.05, heroZ]}
-            castShadow
-          />
-        ) : (
-          <mesh position={[0, 1.15, heroZ]} material={materials.brass} castShadow>
-            <boxGeometry args={[0.18, 0.18, 0.18]} />
-          </mesh>
-        )}
+        <mesh
+          geometry={heroModel.geometry}
+          material={materials[heroModel.material]}
+          position={[0, heroY, heroZ]}
+          scale={Math.max(1, 1.05 / Math.max(0.05, heroModel.height))}
+          castShadow
+        />
 
-        {/* §6.2 lokalny rig Hero / matrycy. */}
         {lightMode === 'fill' && (
           <pointLight
             position={[fx, fy, heroZ + fz]}
