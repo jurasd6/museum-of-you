@@ -1,6 +1,6 @@
 import { Color, DoubleSide, MeshStandardMaterial, type Texture } from 'three'
 import { MATERIAL_SPECS, type MaterialId, type MaterialSpec } from './palette'
-import { createConcreteTexture, createOakTexture, createPlasterTexture } from './textures'
+import { createConcreteTexture, createOakTexture, createPlasterTexture, lowTextureQuality } from './textures'
 
 export { MATERIAL_SPECS, LIGHT_SPECS } from './palette'
 export type { MaterialId, MaterialSpec } from './palette'
@@ -19,6 +19,9 @@ function build(id: MaterialId, spec: MaterialSpec, map?: Texture): MeshStandardM
     ...(spec.emissive !== undefined && { emissive: new Color(spec.emissive), emissiveIntensity: spec.emissiveIntensity ?? 1 }),
     ...(spec.transparent && { transparent: true, opacity: spec.opacity ?? 1, depthWrite: false }),
     ...(map && { map }),
+    // Audyt §2: High = map + roughnessMap z tej samej kanwy (jasność → ±roughness), bez dodatkowego VRAM.
+    ...(map && !lowTextureQuality() && { roughnessMap: map }),
+    ...(spec.vertexColors && { vertexColors: true }),
   })
   material.name = id
   if (id === 'paper' || id === 'glass' || id === 'ceramic' || id === 'tea' || id === 'water' || id === 'waterLow') {

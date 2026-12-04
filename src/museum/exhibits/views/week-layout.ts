@@ -1,6 +1,11 @@
 import type { Exhibit } from '../../../core/schema'
 import { activityHex } from './shared'
 
+/** E3-15: bloki (wys. 0,14) leżą na blacie stołu (0,85), warstwy na sobie — wcześniej wisiały 0,1–0,2 m nad blatem. */
+export const WEEK_TABLE_TOP = 0.85
+const WEEK_BLOCK_Y0 = WEEK_TABLE_TOP + 0.07
+const WEEK_LAYER_STEP = 0.15
+
 export interface Week168Layout {
   readonly positions: Float32Array
   readonly colors: Float32Array
@@ -43,7 +48,7 @@ export function week168Layout(exhibit: Exhibit): Week168Layout {
       const day = i % 7
       const hour = Math.floor(i / 7)
       positions[3 * w] = -1.2 + day * 0.34
-      positions[3 * w + 1] = 0.95 + 0.08
+      positions[3 * w + 1] = WEEK_BLOCK_Y0
       positions[3 * w + 2] = -1.0 + hour * 0.08
       const hex = activityHex(act)
       const r = parseInt(hex.slice(1, 3), 16) / 255
@@ -71,7 +76,7 @@ export function week168Layout(exhibit: Exhibit): Week168Layout {
       const day = i % 7
       const hour = Math.floor(i / 7) % 24
       positions[3 * w] = -1.2 + day * 0.34
-      positions[3 * w + 1] = 0.95 + 0.16 * (layer + 1)
+      positions[3 * w + 1] = WEEK_BLOCK_Y0 + WEEK_LAYER_STEP * layer
       positions[3 * w + 2] = -1.0 + hour * 0.08
       colors[3 * w] = r
       colors[3 * w + 1] = g

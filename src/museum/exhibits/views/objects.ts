@@ -1,4 +1,7 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, TorusGeometry, Vector2 } from 'three'
+import {
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, ExtrudeGeometry, LatheGeometry, PlaneGeometry, Shape,
+  ShapeGeometry, TorusGeometry, Vector2,
+} from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { MaterialId } from '../../materials/palette'
 import type { Quality } from '../../../rendering/quality'
@@ -22,8 +25,29 @@ const lathe = (profile: [number, number][], segments: number) =>
 /** Usuwa atrybuty, których nie mają wszystkie części, żeby scalenie się powiodło. */
 function strip(g: BufferGeometry): BufferGeometry {
   const geometry = g.index ? g.toNonIndexed() : g
-  for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'uv'].includes(name)) geometry.deleteAttribute(name)
+  for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(name)) geometry.deleteAttribute(name)
   return geometry
+}
+
+/** E3-12: kolor wierzchołków (liniowy) dla dwubarwnych modeli w jednym materiale `vertexColors`. */
+function paint<T extends BufferGeometry>(g: T, hex: string): T {
+  const c = new Color(hex)
+  const n = g.getAttribute('position').count
+  const data = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) { data[3 * i] = c.r; data[3 * i + 1] = c.g; data[3 * i + 2] = c.b }
+  g.setAttribute('color', new BufferAttribute(data, 3))
+  return g
+}
+
+/** Płaski wielokąt (koło/elipsa) jako `ShapeGeometry` — tylko front, bez ścianek bocznych. */
+function flatEllipse(rx: number, ry: number, cx: number, cy: number, seg: number): ShapeGeometry {
+  const s = new Shape()
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2
+    if (i === 0) s.moveTo(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry)
+    else s.lineTo(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry)
+  }
+  return new ShapeGeometry(s)
 }
 
 function merge(parts: BufferGeometry[]): BufferGeometry {
@@ -79,26 +103,47 @@ function glass(lod: ObjectLod): ObjectModel {
   return { geometry: merge([body]), material: 'water', height: 0.1 }
 }
 
-/** Kartka: cienka płytka 0,07 × 0,1 m. */
-function page(): ObjectModel {
-  const sheet = new BoxGeometry(0.07, 0.1, 0.002)
-  sheet.translate(0, 0.05, 0.001)
-  return { geometry: merge([sheet]), material: 'paper', height: 0.1 }
+/** Trójkąt (front +Z) z normalną i UV — do „oślego ucha” kartki. */
+function triangle(a: [number, number], b: [number, number], c: [number, number], z: number): BufferGeometry {
+  const g = new BufferGeometry()
+  g.setAttribute('position', new BufferAttribute(new Float32Array([a[0], a[1], z, b[0], b[1], z, c[0], c[1], z]), 3))
+  g.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3))
+  g.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1]), 2))
+  return g
 }
 
-/** Znacznik kroku: odcisk stopy (ścięta elipsa palców i pięta) na tablicy. */
+/**
+ * Kartka 0,07 × 0,1 m (E3-12): arkusz z grubością, nagłówek i linie tekstu, ośle ucho na High.
+ * Dwubarwna w jednym materiale (`paperPrinted`, kolory wierzchołków). Low 20 · Med 24 · High 31 tris.
+ */
+function page(lod: ObjectLod = 'high'): ObjectModel {
+  const sheet = paint(new BoxGeometry(0.07, 0.1, 0.003), '#F4F1EA')
+  sheet.translate(0, 0.05, -0.0015)
+  const ink = '#8F8A82'
+  const header = paint(new PlaneGeometry(0.034, 0.0055), '#4F4B46')
+  header.translate(-0.009, 0.088, 0.0004)
+  const lineCount = lod === 'low' ? 3 : lod === 'medium' ? 5 : 7
+  const widths = [0.054, 0.05, 0.054, 0.046, 0.054, 0.052, 0.03]
+  const lines = Array.from({ length: lineCount }, (_, i) => {
+    const w = i === lineCount - 1 ? 0.03 : widths[i]!
+    const l = paint(new PlaneGeometry(w, 0.0028), ink)
+    l.translate(-0.027 + w / 2, 0.076 - i * 0.0095, 0.0004)
+    return l
+  })
+  const ear = lod === 'high' ? [paint(triangle([0.035, 0.1], [0.023, 0.1], [0.035, 0.088], 0.0006), '#D6D0C4')] : []
+  return { geometry: merge([sheet, header, ...lines, ...ear]), material: 'paperPrinted', height: 0.1 }
+}
+
+/** Tabliczka odlewu kroku (E3-12): wysokość / szerokość / grubość (m). */
+const STEP_TILE = { w: 0.07, h: 0.12, d: 0.016 } as const
+
+/**
+ * Krok (E3-12): jasny gipsowy odlew z ciemną inkrustacją śladu stopy (przedstopie, pięta, palce) —
+ * głębia z grubości odlewu, kształt z kontrastu. Low 26 · Med 47 · High ≈ 81 tris (capy Scale §6.3).
+ */
 function step(lod: ObjectLod = 'high'): ObjectModel {
-  const ellipse = (rx: number, ry: number, cx: number, cy: number, seg = 18) => {
-    const shape = new Shape()
-    for (let i = 0; i <= seg; i++) {
-      const a = (i / seg) * Math.PI * 2
-      const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry
-      if (i === 0) shape.moveTo(x, y)
-      else shape.lineTo(x, y)
-    }
-    return new ExtrudeGeometry(shape, { depth: 0.006, bevelEnabled: false, steps: 1 })
-  }
-  // F-19: czytelny ślad stopy — przedstopie z wciętą łukiem sklepieniem, pięta oraz trzy palce (nie dwie elipsy).
+  const tile = paint(new BoxGeometry(STEP_TILE.w, STEP_TILE.h, STEP_TILE.d), '#E4DFD5')
+  tile.translate(0, STEP_TILE.h / 2, -STEP_TILE.d / 2)
   const sole = new Shape()
   sole.moveTo(-0.012, 0.034)
   sole.bezierCurveTo(-0.026, 0.044, -0.026, 0.07, -0.014, 0.078)
@@ -107,19 +152,18 @@ function step(lod: ObjectLod = 'high'): ObjectModel {
   sole.bezierCurveTo(0.008, 0.026, 0.01, 0.02, 0.0, 0.02)
   sole.lineTo(-0.008, 0.02)
   sole.bezierCurveTo(-0.014, 0.022, -0.014, 0.03, -0.012, 0.034)
-  const forefoot = new ExtrudeGeometry(sole, { depth: 0.006, bevelEnabled: false, steps: 1, curveSegments: lod === 'low' ? 2 : 3 })
-  const heel = ellipse(0.011, 0.0135, 0, 0.0075, lod === 'low' ? 6 : 10)
-  const toe = (cx: number, cy: number, r: number) => {
-    const t = new Shape()
-    for (let i = 0; i <= 6; i++) {
-      const a = (i / 6) * Math.PI * 2
-      if (i === 0) t.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
-      else t.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
-    }
-    return new ExtrudeGeometry(t, { depth: 0.006, bevelEnabled: false, steps: 1 })
-  }
-  const toes = lod === 'high' ? [toe(-0.012, 0.092, 0.0065), toe(0.001, 0.095, 0.006), toe(0.013, 0.09, 0.0055)] : []
-  return { geometry: merge([forefoot, heel, ...toes]), material: 'step', height: 0.098 }
+  const ink = '#34383D'
+  const forefoot = paint(new ShapeGeometry(sole, lod === 'low' ? 2 : lod === 'medium' ? 3 : 5), ink)
+  const heel = paint(flatEllipse(0.011, 0.0135, 0, 0.0075, lod === 'low' ? 6 : lod === 'medium' ? 10 : 14), ink)
+  const toeSpec: [number, number, number][] = lod === 'high'
+    ? [[-0.01, 0.092, 0.0068], [0.002, 0.096, 0.0052], [0.011, 0.094, 0.0046], [0.018, 0.0895, 0.004], [0.0235, 0.0835, 0.0035]]
+    : lod === 'medium'
+      ? [[-0.01, 0.092, 0.0068], [0.004, 0.0955, 0.0055], [0.016, 0.0905, 0.0048]]
+      : []
+  const toes = toeSpec.map(([x, y, r]) => paint(flatEllipse(r, r, x, y, lod === 'high' ? 9 : 6), ink))
+  const inlay = [forefoot, heel, ...toes]
+  for (const g of inlay) g.translate(0, 0.012, 0.0006)
+  return { geometry: merge([tile, ...inlay]), material: 'castRelief', height: STEP_TILE.h }
 }
 
 /**
@@ -198,7 +242,7 @@ const factories: Readonly<Record<string, Factory>> = {
   cup,
   teacup,
   glass,
-  page: () => page(),
+  page,
   step,
   pizza: () => pizza(),
   kilometre: () => kilometre(),

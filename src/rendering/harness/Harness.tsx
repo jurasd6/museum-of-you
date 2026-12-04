@@ -19,7 +19,7 @@ export interface MuseumDebug {
   readonly inspectedExhibitId: string | undefined
   readonly locked: boolean
   readonly exited: number
-  readonly rooms: readonly { id: string; kind: string; bounds: { x: number; z: number; width: number; depth: number } }[]
+  readonly rooms: readonly { id: string; kind: string; bounds: { x: number; z: number; width: number; depth: number }; entrance: readonly number[] }[]
   readonly exhibits: readonly { id: string; type: string; roomId: string; position: readonly number[]; yaw: number }[]
   stats: () => RenderStats
   teleport: (x: number, z: number, yaw?: number) => void
@@ -71,7 +71,7 @@ export function Harness() {
       get inspectedExhibitId() { return state.current.inspected },
       get locked() { return state.current.locked },
       get exited() { return state.current.exited },
-      rooms: layout.rooms.map(r => ({ id: r.id, kind: r.kind, bounds: r.bounds })),
+      rooms: layout.rooms.map(r => ({ id: r.id, kind: r.kind, bounds: r.bounds, entrance: r.entrance })),
       exhibits: layout.exhibits.map(e => ({ id: e.id, type: e.type, roomId: e.roomId, position: e.position, yaw: e.yaw })),
       stats: () => api.current?.getRenderStats() ?? { drawCalls: 0, triangles: 0, geometries: 0, textures: 0 },
       teleport: (x, z, yaw) => api.current?.teleport(x, z, yaw),

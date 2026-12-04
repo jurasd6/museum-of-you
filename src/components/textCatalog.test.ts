@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { createElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -57,8 +57,8 @@ describe('TextCatalog', () => {
     const topStats = pickAtriumTopStats(statistics, 3)
     expect(topStats.length).toBeGreaterThan(0)
     const cases = [
-      { locale: 'en' as const, highlights: 'Highlight statistics', galleries: 'Galleries from this atrium' },
-      { locale: 'pl' as const, highlights: 'Najważniejsze statystyki', galleries: 'Sale wychodzące z atrium' },
+      { locale: 'en' as const, highlights: 'The biggest numbers in your museum', galleries: 'Galleries from this atrium' },
+      { locale: 'pl' as const, highlights: 'Największe liczby w Twoim muzeum', galleries: 'Sale wychodzące z atrium' },
     ]
     for (const c of cases) {
       useAppStore.getState().setLocale(c.locale)

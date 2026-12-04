@@ -21,6 +21,8 @@ let lowTextures = false
 export function setTextureQuality(q: 'low' | 'medium' | 'high'): void {
   lowTextures = q === 'low'
 }
+/** Low = mapy 256², bez roughnessMap (audyt §2). */
+export const lowTextureQuality = (): boolean => lowTextures
 const sizeOf = (high: number) => (lowTextures ? high / 2 : high)
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] | undefined {

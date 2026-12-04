@@ -243,12 +243,29 @@ async function expectSculptureVisible(page: Page, label: string) {
   expect(report.fraction, summary).toBeGreaterThanOrEqual(MIN_VISIBLE_FRACTION)
 }
 
+/** E3-15: w scenie brak stojących tablic Top Stat (lico 1,1×1,4) i pasków-drogowskazów nad portalami (3,2×0,32). */
+async function countRemovedBoards(page: Page): Promise<{ topStat: number; signpost: number }> {
+  return page.evaluate(() => {
+    const probe = (window as unknown as { __e3probe: { scene: import('three').Scene | null } }).__e3probe
+    const out = { topStat: 0, signpost: 0 }
+    probe.scene?.traverse(o => {
+      const g = (o as import('three').Mesh).geometry as import('three').PlaneGeometry | undefined
+      if (g?.type !== 'PlaneGeometry') return
+      const { width, height } = g.parameters
+      if (Math.abs(width - 1.1) < 1e-6 && Math.abs(height - 1.4) < 1e-6) out.topStat++
+      if (Math.abs(width - 3.2) < 1e-6 && Math.abs(height - 0.32) < 1e-6) out.signpost++
+    })
+    return out
+  })
+}
+
 test.describe('E3-13 centralna rzeźba widoczna ze startu publicznego dema', () => {
   test('desktop 1600×900', async ({ page }) => {
     test.setTimeout(120_000)
     await page.setViewportSize({ width: 1600, height: 900 })
     await startPublicDemo(page)
     await expectSculptureVisible(page, 'desktop 1600×900')
+    expect(await countRemovedBoards(page)).toEqual({ topStat: 0, signpost: 0 })
   })
 
   test.describe('mobile 390×844', () => {

@@ -105,6 +105,11 @@
 - E3-13. Test uruchamia zwykłe demo i sprawdza promieniami, czy między kamerą a rzeźbą znajduje się przeszkoda. Przed poprawką Mobile odnotował 10 widocznych próbek na 166 na komputerze i 10 na 227 w widoku telefonu. Po scaleniu widoczne są wszystkie próbki w obu kadrach. Próg regresji ustawiono na 95%.
 - F-20 scalone (`cda9068`). Uszkodzony link wyświetla komunikat wewnątrz muzeum i zachowuje otwartą sesję. Frontend pracuje nad powiązanym przypadkiem F-21: poprawny link w otwartym demo bez zapisanego profilu może przełączyć do muzeum gościa bez pytania. Koryguje też test strony startowej, który odrzuca podpis działającego podglądu. Po integracji Reviewer ponownie sprawdzi 21 punktów MVP.
 
+## 2026-12-04 — korekty wystaw po obejrzeniu demo
+
+- Na dwóch zrzutach użytkownika widać osobny ciemny pas nad ościeżnicą oraz wolnostojące tablice statystyk w atrium. Obowiązuje nowa decyzja: usunąć te elementy z widoku 3D. Statystyki mają być dostępne w katalogu. Odbiór obejmuje przejście przez drzwi, widok po obu stronach portalu i widoczność rzeźby z wejścia.
+- Designer opracowuje opisy PL/EN dla wszystkich wystaw. Statistics sprawdza jednostki, pochodzenie liczb i dopuszczalne porównania. Frontend wdraża teksty, a World sprawdza każdą z sześciu sal, ze szczególnym uwzględnieniem przedmiotów na półkach Scale Room. Raport końcowy i zrzuty powstaną po odbiorze tych zmian.
+
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.

@@ -44,6 +44,8 @@ export interface ScaleRoomLayout {
   readonly remainderBayWidth: number
   /** Z frontu półek (lokalne Z). */
   readonly faceZ: number
+  /** E3-12: skala instancji = skala siatki (przedmiot nie wychodzi poza swoją komórkę ani głębokość półki). */
+  readonly itemScale: number
 }
 
 const HOUR_ACTIVITIES = new Set(['screen', 'music', 'sleep', 'work-study', 'movement'])
@@ -88,11 +90,17 @@ export function scaleRoomCandidates(exhibit: Exhibit): readonly ScaleRoomCandida
   }]
 }
 
+/** Głębokość modelu wzdłuż Z (m) — ogranicza powiększenie do głębokości półki. */
+const ITEM_DEPTH: Readonly<Record<string, number>> = {
+  cup: 0.082, teacup: 0.132, glass: 0.076, page: 0.004, step: 0.017, token: 0.056, hourglass: 0.064,
+  tablet: 0.012, pizza: 0.018, kilometre: 0.055,
+}
+
 function pitchFor(geometry: string, isHour: boolean): readonly [number, number] {
   if (isHour || geometry === 'hourglass' || geometry === 'hour-block') return [0.14, 0.16]
   if (geometry === 'tablet') return [0.14, 0.2]
-  if (geometry === 'page') return [0.08, 0.11]
-  if (geometry === 'step') return [0.09, 0.11]
+  if (geometry === 'page') return [0.085, 0.12]
+  if (geometry === 'step') return [0.09, 0.14]
   if (geometry === 'token') return [0.09, 0.09]
   return [0.1, 0.12]
 }
@@ -131,12 +139,20 @@ export function scaleRoomLayout(exhibit: Exhibit, low = true, candidateIndex = 0
   const faceZ = backZ + frameDepth
   const geometry = isHour ? 'hourglass' : scaleGeometryFor(statistic.id, activity)
   const materialHint: ScaleRoomLayout['materialHint'] = isHour ? 'hour-block' : 'object'
-  const [pw, ph] = pitchFor(geometry, isHour)
+  const [pw0, ph0] = pitchFor(geometry, isHour)
 
   const hasBay = full > 0 && countValue % units !== 0 && units > 1
   const bay = hasBay ? SCALE_REMAINDER_BAY : 0
-  const availW = Math.max(pw, frameW - 2 * SCALE_WALL_PADDING - bay)
-  const availH = Math.max(ph, frameH - 2 * SCALE_WALL_PADDING)
+  const availW = Math.max(pw0, frameW - 2 * SCALE_WALL_PADDING - bay)
+  const availH = Math.max(ph0, frameH - 2 * SCALE_WALL_PADDING)
+  // E3-12: przedmioty powiększone do wypełnienia ściany (czytelne z 7–12 m), ilość bez zmian;
+  // limit: głębokość półki i 3× rozmiar rzeczywisty.
+  const fill = Math.sqrt((availW * availH) / (Math.max(1, full) * pw0 * ph0)) * 0.92
+  const depthCap = (SCALE_SHELF_DEPTH * 0.92) / (ITEM_DEPTH[geometry] ?? 0.1)
+  const fitScale = Math.max(1, Math.min(3, depthCap, fill))
+  const pw = pw0 * fitScale
+  const ph = ph0 * fitScale
+
 
   const rows = Math.max(1, Math.min(Math.floor(availH / ph + 1e-6), Math.max(1, Math.ceil(Math.sqrt(full * pw / ph)))))
   const cols = Math.max(1, Math.ceil(full / rows))
@@ -197,5 +213,6 @@ export function scaleRoomLayout(exhibit: Exhibit, low = true, candidateIndex = 0
     frame: { width: frameW, height: frameH, depth: frameDepth },
     remainderBayWidth: bay,
     faceZ,
+    itemScale: fitScale * mainScale,
   }
 }
