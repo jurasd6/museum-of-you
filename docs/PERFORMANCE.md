@@ -43,7 +43,7 @@ Cele **treści sali** (instalacja + lokalna architektura). W atrium widać do 4 
 | **object-stack** | `InstancedMesh` ≤800 | LOD geometrii wg `quality` | OK |
 | **wall-of-days** | 1× `InstancedMesh` | Low: `PlaneGeometry`; stride przy dużych profilach | OK — `days-layout` |
 | Widoczność sal | — | Bieżąca + sąsiedzi (drzwi); odległe instalacje niemontowane | Dodane E3-05 — `room-visibility.ts` + `Exhibits` / rzeźba |
-| Tabliczki 3D | CanvasTexture | Spec §1.3: 256 / 512; kod: **1024×648** | Znane odstępstwo (czytelność); nie psuje tris/DC |
+| Tabliczki 3D | CanvasTexture | Spec §1.3 + `FRAME_BUDGETS`: **Low 256×160**, **Med/High 512×320**; LOD tekstu far/mid/near (audyt §7, E3-10) | OK — bez 1024×648 |
 
 Światła nadal tylko pula lokalna (`SceneLighting`) — bez zmian materiałów (F-15 World).
 

@@ -10,6 +10,7 @@ import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
 import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
 import { EmptyRoomNotices } from './EmptyRoomNotices'
+import { PlaqueQualityContext } from '../museum/exhibits/views/Plaque'
 import { Exhibits } from './Exhibits'
 import { GalleryEnvironment } from './GalleryEnvironment'
 import {
@@ -219,6 +220,7 @@ export function MuseumScene({
       >
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
         <PlayerContext.Provider value={player}>
+          <PlaqueQualityContext.Provider value={quality}>
           <GalleryEnvironment />
           <Architecture layout={layout} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
@@ -248,6 +250,7 @@ export function MuseumScene({
             />
           )}
           <SceneBridge api={api} layout={layout} onReady={onReady} photoFov={photoFov} />
+          </PlaqueQualityContext.Provider>
         </PlayerContext.Provider>
       </Canvas>
     </div>
