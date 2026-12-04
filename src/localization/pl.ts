@@ -749,6 +749,11 @@ export const pl: Dictionary = {
     'Odświeżenie strony wraca do tego linku — fragment #m=… zostaje w pasku adresu.',
   'guest.brokenLinkTitle': 'Nie udało się otworzyć udostępnionego linku',
   'guest.dismiss': 'Zamknij',
+  'guest.shareConfirmTitle': 'Otworzyć udostępnione muzeum jako gość?',
+  'guest.shareConfirmBody':
+    'W tej karcie masz otwarte prywatne muzeum. Wejście w udostępniony link zastąpi ten widok (zapisane kopie zostają na tym urządzeniu).',
+  'guest.shareConfirmEnter': 'Wejdź jako gość',
+  'guest.shareConfirmCancel': 'Zostań w swoim muzeum',
 
   // Share Dialog (PRODUCT §59, D-014, E2-03)
   'share.title': 'Udostępnij wybrane dane muzeum',

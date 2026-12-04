@@ -108,8 +108,9 @@ describe('app persistence, edit seed preservation, and share hash', () => {
     })
     const fragment = await encodeShareFragment(pkg, 'https://museum.example/')
 
-    // Clear state & ensure IndexedDB is empty before guest opens link
+    // Clear IndexedDB + in-memory private session (F-11: guest without private session).
     await useAppStore.getState().deleteAllMuseums()
+    useAppStore.getState().resetOnboarding()
 
     const ok = await useAppStore.getState().openShareHash(fragment, 'https://museum.example/')
     expect(ok).toBe(true)

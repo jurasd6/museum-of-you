@@ -744,6 +744,11 @@ export const en = {
     'Refreshing the page returns to this shared link — the #m=… fragment stays in the address bar.',
   'guest.brokenLinkTitle': 'Could not open shared museum link',
   'guest.dismiss': 'Dismiss',
+  'guest.shareConfirmTitle': 'Open shared museum as guest?',
+  'guest.shareConfirmBody':
+    'You have a private museum open in this tab. Entering the shared link replaces that view (your saved copies stay on this device).',
+  'guest.shareConfirmEnter': 'Enter as guest',
+  'guest.shareConfirmCancel': 'Stay in my museum',
 
   // Share Dialog (PRODUCT §59, D-014, E2-03)
   'share.title': 'Share selected museum data',

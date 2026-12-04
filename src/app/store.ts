@@ -66,6 +66,8 @@ interface AppState {
   activeSnapshot: MuseumSnapshot | null
   activeLayout: MuseumLayout | null
   guestSharePackage: SharePackage | null
+  /** Decoded `#m=` waiting for confirm when a private session is active (R-03 W1 / F-11). */
+  pendingGuestShare: SharePackage | null
   isSavedLocally: boolean
   saveWarningCode: DataCode | null
   hashErrorCode: DataCode | null
@@ -91,10 +93,41 @@ interface AppState {
   deleteAllMuseums: () => Promise<void>
   openImportedFile: (file: MuseumFile) => Promise<'private' | 'public'>
   openShareHash: (hash: string, baseUrl?: string) => Promise<boolean>
+  confirmPendingGuestShare: () => boolean
+  cancelPendingGuestShare: () => void
   clearHashError: () => void
   clearSaveWarning: () => void
   startOwnFromGuest: () => void
   exitToLanding: () => void
+}
+
+function hasActivePrivateSession(state: {
+  mode: MuseumSessionMode
+  activeSnapshot: MuseumSnapshot | null
+  activeSeed: number | null
+}): boolean {
+  return (
+    state.mode === 'private' && (state.activeSnapshot != null || state.activeSeed != null)
+  )
+}
+
+function guestShareState(pkg: SharePackage, layout: MuseumLayout) {
+  return {
+    view: 'museum' as const,
+    mode: 'guest' as const,
+    museumName: '',
+    profile: null,
+    activeProfileId: null,
+    activeSnapshotId: null,
+    activeSeed: pkg.seed,
+    activeSnapshot: null,
+    activeLayout: layout,
+    guestSharePackage: pkg,
+    pendingGuestShare: null,
+    isSavedLocally: false,
+    saveWarningCode: null,
+    hashErrorCode: null,
+  }
 }
 
 function getInitialLocale(): Locale {
@@ -121,6 +154,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeSnapshot: null,
   activeLayout: null,
   guestSharePackage: null,
+  pendingGuestShare: null,
   isSavedLocally: false,
   saveWarningCode: null,
   hashErrorCode: null,
@@ -230,6 +264,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeSnapshot: null,
       activeLayout: null,
       guestSharePackage: null,
+      pendingGuestShare: null,
       isSavedLocally: false,
       saveWarningCode: null,
     }),
@@ -427,51 +462,52 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
 
     const layout = layoutFromConfig(configFromSharePackage(imported.pkg))
-    set({
-      view: 'museum',
-      mode: 'guest',
-      museumName: '',
-      profile: null,
-      activeProfileId: null,
-      activeSnapshotId: null,
-      activeSeed: imported.pkg.seed,
-      activeSnapshot: null,
-      activeLayout: layout,
-      guestSharePackage: imported.pkg,
-      isSavedLocally: false,
-      saveWarningCode: null,
-      hashErrorCode: null,
-    })
+    set(guestShareState(imported.pkg, layout))
     return 'public'
   },
 
   openShareHash: async (hash, baseUrl) => {
     try {
       const pkg = await decodeShareFragment(hash, baseUrl)
+      const state = get()
+      // R-03 W1 / F-11: never wipe an in-memory private session without explicit confirm.
+      if (hasActivePrivateSession(state)) {
+        set({ pendingGuestShare: pkg, hashErrorCode: null })
+        return false
+      }
       const layout = layoutFromConfig(configFromSharePackage(pkg))
-      set({
-        view: 'museum',
-        mode: 'guest',
-        museumName: '',
-        profile: null,
-        activeProfileId: null,
-        activeSnapshotId: null,
-        activeSeed: pkg.seed,
-        activeSnapshot: null,
-        activeLayout: layout,
-        guestSharePackage: pkg,
-        isSavedLocally: false,
-        saveWarningCode: null,
-        hashErrorCode: null,
-      })
+      set(guestShareState(pkg, layout))
       return true
     } catch (error) {
-      set({
-        view: 'landing',
-        hashErrorCode: extractDataErrorCode(error, 'invalid-fragment'),
-      })
+      const state = get()
+      if (hasActivePrivateSession(state)) {
+        // Keep private UI; only surface the broken-link code.
+        set({
+          pendingGuestShare: null,
+          hashErrorCode: extractDataErrorCode(error, 'invalid-fragment'),
+        })
+      } else {
+        set({
+          view: 'landing',
+          pendingGuestShare: null,
+          hashErrorCode: extractDataErrorCode(error, 'invalid-fragment'),
+        })
+      }
       return false
     }
+  },
+
+  confirmPendingGuestShare: () => {
+    const pending = get().pendingGuestShare
+    if (!pending) return false
+    const layout = layoutFromConfig(configFromSharePackage(pending))
+    set(guestShareState(pending, layout))
+    return true
+  },
+
+  cancelPendingGuestShare: () => {
+    clearShareHashFromUrl()
+    set({ pendingGuestShare: null })
   },
 
   clearHashError: () => {
