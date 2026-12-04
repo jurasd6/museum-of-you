@@ -82,7 +82,7 @@
 - **F-07 przyjęte** (`1ee56e2` z `a8051e0`): prywatny zapis dokłada `mvp` (tydzień 168 / ściana dni / klepsydra); share bez mvp. persistence.review 2/2. Frontend kończy E2-21 (build, bez publikacji). F-10 (D2) po E2-21.
 - **F-08 przyjęte** (`21eb63e`): `detectTouchPrimary` tylko coarse; hybrid laptop → auto=medium; quality 9/9.
 - **E2-17 przyjęte** (`1df758f`): e2e slice-flow+mobile 10/10 — Foto F, reducedMotion+tour, touch HUD/`isMobile`. Orchestrator: 10/10 lokalnie.
-- **E2-16 przyjęte** (`673bd83`): regeneracja z zachowanym seedem/nazwą/settings; editMuseum.session tests. Zlecone E2-21 (build, bez publikacji). Otwarte: F-07 W1 mvp w zapisie.
+- **E2-16 przyjęte** (`673bd83`): regeneracja z zachowanym seedem/nazwą/settings; editMuseum.session tests. F-07 też done. In-progress: Frontend E2-21 (build, bez publikacji), World E2-18 (PBR/światła §6). Potem F-10 (R-02 D2 share).
 
 ## Pytania do użytkownika
 - (brak)
