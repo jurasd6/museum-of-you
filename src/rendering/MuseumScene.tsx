@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
-import type { PerspectiveCamera } from 'three'
+import { PerspectiveCamera } from 'three'
 import { spawnState, type PlayerState } from '../camera'
 import { DesktopControls } from '../controls/desktop/DesktopControls'
 import { MobileSceneControls, type MovementInputRef } from '../controls/mobile'
@@ -11,12 +11,27 @@ import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
 import { EmptyRoomNotices } from './EmptyRoomNotices'
 import { Exhibits } from './Exhibits'
+import {
+  PHOTO_SHOTS,
+  applyWorldPose,
+  captureFrame,
+  getPhotoShot,
+  restoreCamera,
+  shotAnchors,
+  snapshotCamera,
+  worldPoseForShot,
+  type CaptureOptions,
+  type CaptureResult,
+  type PhotoShot,
+} from './photo'
 import { PlayerContext } from './player-context'
 import { DEFAULT_QUALITY, QUALITY_PRESETS, type Quality } from './quality'
 import { SceneLighting } from './SceneLighting'
 
 export type { Quality } from './quality'
 export type { ExhibitLabel, ExhibitLabels } from '../museum/exhibits/views'
+export type { CaptureOptions, CaptureResult, CaptureAspect, CaptureMime, PhotoShot, PhotoShotId } from './photo'
+export { PHOTO_SHOTS, PHOTO_SHOT_IDS, getPhotoShot, capturePixelSize, aspectRatio } from './photo'
 
 /** Statystyki ostatniej klatki (`renderer.info`). */
 export interface RenderStats {
@@ -26,7 +41,7 @@ export interface RenderStats {
   readonly textures: number
 }
 
-/** Uchwyt do sterowania sceną z aplikacji (HUD, mapa, testy). */
+/** Uchwyt do sterowania sceną z aplikacji (HUD, mapa, testy, Foto F). */
 export interface MuseumSceneApi {
   /** Powrót do atrium: `layout.spawn`. */
   returnToAtrium: () => void
@@ -40,6 +55,18 @@ export interface MuseumSceneApi {
   setFov: (fov: number) => void
   /** Canvas WebGL po ostatniej klatce (wymaga `preserveDrawingBuffer`). */
   captureCanvas: () => HTMLCanvasElement | null
+  /** 7 presetów kamery §6.4 (lokalne definicje). */
+  listPhotoShots: () => readonly PhotoShot[]
+  /**
+   * Ustawia kamerę na preset (światowe współrzędne z layoutu).
+   * Zwraca false gdy brak atrum/scale-room lub nieznane id. HUD chowa Frontend.
+   */
+  applyPhotoShot: (shotId: string) => boolean
+  /**
+   * Render → PNG/JPEG (9:16 | 1:1 | 16:9 | 4:5). Canvas WebGL bez HTML HUD.
+   * Opcjonalnie `shotId`: ustawia kamerę na czas klatki, potem przywraca.
+   */
+  capturePhoto: (options: CaptureOptions & { readonly shotId?: string }) => Promise<CaptureResult>
 }
 
 export interface MuseumSceneProps {
@@ -76,25 +103,32 @@ export interface MuseumSceneProps {
   readonly style?: CSSProperties
 }
 
+type SceneBridgeApi = Omit<
+  MuseumSceneApi,
+  'getRenderStats' | 'releasePointer' | 'setFov' | 'captureCanvas' | 'listPhotoShots' | 'applyPhotoShot' | 'capturePhoto'
+>
+
 function SceneBridge({
   api,
+  layout,
   onReady,
   photoFov,
 }: {
-  api: Omit<MuseumSceneApi, 'getRenderStats' | 'releasePointer' | 'setFov' | 'captureCanvas'>
+  api: SceneBridgeApi
+  layout: MuseumLayout
   onReady: ((api: MuseumSceneApi) => void) | undefined
   photoFov: number | undefined
 }) {
   const gl = useThree(state => state.gl)
+  const scene = useThree(state => state.scene)
   const camera = useThree(state => state.camera)
   const invalidate = useThree(state => state.invalidate)
 
   useEffect(() => {
     if (photoFov === undefined) return
-    const cam = camera as PerspectiveCamera
-    if (!('isPerspectiveCamera' in cam) || !cam.isPerspectiveCamera) return
-    cam.fov = photoFov
-    cam.updateProjectionMatrix()
+    if (!(camera instanceof PerspectiveCamera)) return
+    camera.fov = photoFov
+    camera.updateProjectionMatrix()
     invalidate()
   }, [camera, invalidate, photoFov])
 
@@ -111,15 +145,40 @@ function SceneBridge({
         if (document.pointerLockElement === gl.domElement) document.exitPointerLock()
       },
       setFov: fov => {
-        const cam = camera as PerspectiveCamera
-        if (!('isPerspectiveCamera' in cam) || !cam.isPerspectiveCamera) return
-        cam.fov = fov
-        cam.updateProjectionMatrix()
+        if (!(camera instanceof PerspectiveCamera)) return
+        camera.fov = fov
+        camera.updateProjectionMatrix()
         invalidate()
       },
       captureCanvas: () => gl.domElement,
+      listPhotoShots: () => PHOTO_SHOTS,
+      applyPhotoShot: (shotId: string) => {
+        const shot = getPhotoShot(shotId)
+        const anchors = shotAnchors(layout)
+        if (!shot || !anchors || !(camera instanceof PerspectiveCamera)) return false
+        const pose = worldPoseForShot(shot, anchors)
+        if (!pose) return false
+        applyWorldPose(camera, pose)
+        return true
+      },
+      capturePhoto: async options => {
+        if (!(camera instanceof PerspectiveCamera)) throw new Error('capturePhoto: perspective camera required')
+        const snap = snapshotCamera(camera)
+        try {
+          if (options.shotId) {
+            const shot = getPhotoShot(options.shotId)
+            const anchors = shotAnchors(layout)
+            const pose = shot && anchors ? worldPoseForShot(shot, anchors) : null
+            if (!pose) throw new Error(`capturePhoto: cannot resolve shot ${options.shotId}`)
+            applyWorldPose(camera, pose, options.aspect)
+          }
+          return await captureFrame(gl, scene, camera, options)
+        } finally {
+          restoreCamera(camera, snap)
+        }
+      },
     })
-  }, [api, camera, gl, invalidate, onReady])
+  }, [api, camera, gl, invalidate, layout, onReady, scene])
   return null
 }
 
@@ -183,7 +242,7 @@ export function MuseumScene({
               mouseSensitivity={mouseSensitivity}
             />
           )}
-          <SceneBridge api={api} onReady={onReady} photoFov={photoFov} />
+          <SceneBridge api={api} layout={layout} onReady={onReady} photoFov={photoFov} />
         </PlayerContext.Provider>
       </Canvas>
     </div>
