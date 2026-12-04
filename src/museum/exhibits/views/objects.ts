@@ -87,18 +87,39 @@ function page(): ObjectModel {
 }
 
 /** Znacznik kroku: odcisk stopy (ścięta elipsa palców i pięta) na tablicy. */
-function step(): ObjectModel {
-  const ellipse = (rx: number, ry: number, cx: number, cy: number) => {
+function step(lod: ObjectLod = 'high'): ObjectModel {
+  const ellipse = (rx: number, ry: number, cx: number, cy: number, seg = 18) => {
     const shape = new Shape()
-    for (let i = 0; i <= 18; i++) {
-      const a = (i / 18) * Math.PI * 2
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2
       const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry
       if (i === 0) shape.moveTo(x, y)
       else shape.lineTo(x, y)
     }
     return new ExtrudeGeometry(shape, { depth: 0.006, bevelEnabled: false, steps: 1 })
   }
-  return { geometry: merge([ellipse(0.019, 0.032, 0, 0.066), ellipse(0.014, 0.015, 0, 0.016)]), material: 'step', height: 0.098 }
+  // F-19: czytelny ślad stopy — przedstopie z wciętą łukiem sklepieniem, pięta oraz trzy palce (nie dwie elipsy).
+  const sole = new Shape()
+  sole.moveTo(-0.012, 0.034)
+  sole.bezierCurveTo(-0.026, 0.044, -0.026, 0.07, -0.014, 0.078)
+  sole.bezierCurveTo(-0.004, 0.084, 0.016, 0.082, 0.02, 0.07)
+  sole.bezierCurveTo(0.026, 0.054, 0.014, 0.044, 0.01, 0.034)
+  sole.bezierCurveTo(0.008, 0.026, 0.01, 0.02, 0.0, 0.02)
+  sole.lineTo(-0.008, 0.02)
+  sole.bezierCurveTo(-0.014, 0.022, -0.014, 0.03, -0.012, 0.034)
+  const forefoot = new ExtrudeGeometry(sole, { depth: 0.006, bevelEnabled: false, steps: 1, curveSegments: lod === 'low' ? 2 : 3 })
+  const heel = ellipse(0.011, 0.0135, 0, 0.0075, lod === 'low' ? 6 : 10)
+  const toe = (cx: number, cy: number, r: number) => {
+    const t = new Shape()
+    for (let i = 0; i <= 6; i++) {
+      const a = (i / 6) * Math.PI * 2
+      if (i === 0) t.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+      else t.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+    }
+    return new ExtrudeGeometry(t, { depth: 0.006, bevelEnabled: false, steps: 1 })
+  }
+  const toes = lod === 'high' ? [toe(-0.012, 0.092, 0.0065), toe(0.001, 0.095, 0.006), toe(0.013, 0.09, 0.0055)] : []
+  return { geometry: merge([forefoot, heel, ...toes]), material: 'step', height: 0.098 }
 }
 
 /**
@@ -178,7 +199,7 @@ const factories: Readonly<Record<string, Factory>> = {
   teacup,
   glass,
   page: () => page(),
-  step: () => step(),
+  step,
   pizza: () => pizza(),
   kilometre: () => kilometre(),
   token,
