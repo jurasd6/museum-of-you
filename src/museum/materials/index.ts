@@ -1,10 +1,10 @@
 import { Color, DoubleSide, MeshStandardMaterial, type Texture } from 'three'
 import { MATERIAL_SPECS, type MaterialId, type MaterialSpec } from './palette'
-import { createConcreteTexture, createPlasterTexture } from './textures'
+import { createConcreteTexture, createOakTexture, createPlasterTexture } from './textures'
 
 export { MATERIAL_SPECS, LIGHT_SPECS } from './palette'
 export type { MaterialId, MaterialSpec } from './palette'
-export { FLOOR_TILE_METERS, WALL_TILE_METERS } from './textures'
+export { FLOOR_TILE_METERS, WALL_TILE_METERS, setTextureQuality } from './textures'
 
 export type Materials = Readonly<Record<MaterialId, MeshStandardMaterial>>
 
@@ -32,13 +32,15 @@ export function getMaterials(): Materials {
   if (cache) return cache.materials
   const concrete = createConcreteTexture()
   const plaster = createPlasterTexture()
-  const textured: Partial<Record<MaterialId, Texture | undefined>> = { floor: concrete, concrete: concrete, wall: plaster, ceiling: plaster }
+  const oak = createOakTexture()
+  const textured: Partial<Record<MaterialId, Texture | undefined>> = { floor: concrete, concrete: concrete, wall: plaster, ceiling: plaster, oak }
   const materials = Object.fromEntries(
     (Object.keys(MATERIAL_SPECS) as MaterialId[]).map(id => [id, build(id, MATERIAL_SPECS[id], textured[id])]),
   ) as Record<MaterialId, MeshStandardMaterial>
   const textures: Texture[] = []
   if (concrete) textures.push(concrete)
   if (plaster) textures.push(plaster)
+  if (oak) textures.push(oak)
   cache = { materials, textures }
   return materials
 }

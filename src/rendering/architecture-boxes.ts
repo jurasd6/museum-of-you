@@ -26,11 +26,60 @@ export interface ArchitectureBoxes {
   readonly skirting: Box[]
   readonly steel: Box[]
   readonly skylights: Box[]
+  /** E3-08 (audyt §3): dąb — siedziska ławek (listwy przypodłogowe są betonowe, nie czarne). */
+  readonly oak: Box[]
+  /** Rama świetlika i nogi ławek (poza ościeżnicami portali w `steel`). */
+  readonly steelDetail: Box[]
+  /** Listwa sufitowa (tynk `#E3E0D9`, jak sufit). */
+  readonly trim: Box[]
   /** Środki otworów świetlików (do ustawienia światła dziennego). */
   readonly skylightCenters: { x: number; z: number; y: number }[]
 }
 
 const isConcrete = (material: string) => material.toLowerCase().includes('concrete')
+
+const TRIM_HEIGHT = 0.06
+const TRIM_PROUD = 0.04
+
+/**
+ * Ławki atrium (audyt §3): siedzisko 2,20 × 0,45 × 0,08 m na nogach 0,45 m, przy ścianach,
+ * z dala od otworów drzwiowych (≥ 2,5 m) — maks. 2 szt., deterministyczny wybór po stronach N/S/E/W.
+ */
+function addBenches(layout: Layout, out: ArchitectureBoxes): void {
+  const atriumIds = new Set(layout.rooms.filter(r => r.kind === 'atrium').map(r => r.id))
+  const mod = layout.modules.find(m => atriumIds.has(m.roomId))
+  if (!mod) return
+  const b = mod.bounds
+  const L = 2.2, D = 0.45, off = 0.6 + D / 2
+  const cx = b.x + b.width / 2, cz = b.z + b.depth / 2
+  const cands: { x0: number; z0: number; w: number; d: number }[] = [
+    { x0: cx - L / 2, z0: b.z + off - D / 2, w: L, d: D }, // N
+    { x0: cx - L / 2, z0: b.z + b.depth - off - D / 2, w: L, d: D }, // S
+    { x0: b.x + off - D / 2, z0: cz - L / 2, w: D, d: L }, // W
+    { x0: b.x + b.width - off - D / 2, z0: cz - L / 2, w: D, d: L }, // E
+  ]
+  const clear = 2.5
+  let placed = 0
+  for (const c of cands) {
+    if (placed >= 2) break
+    const near = layout.doors.some(d => {
+      const r = d.bounds
+      return c.x0 < r.x + r.width + clear && c.x0 + c.w > r.x - clear && c.z0 < r.z + r.depth + clear && c.z0 + c.d > r.z - clear
+    })
+    if (near) continue
+    out.oak.push({ minX: c.x0, maxX: c.x0 + c.w, minZ: c.z0, maxZ: c.z0 + c.d, minY: 0.45, maxY: 0.53 })
+    const leg = 0.06
+    const along = c.w > c.d
+    for (const t of [0.12, 0.88]) {
+      for (const s of [0, 1]) {
+        const lx = along ? c.x0 + (c.w - leg) * t : c.x0 + s * (c.w - leg)
+        const lz = along ? c.z0 + s * (c.d - leg) : c.z0 + (c.d - leg) * t
+        out.steelDetail.push({ minX: lx, maxX: lx + leg, minZ: lz, maxZ: lz + leg, minY: 0, maxY: 0.45 })
+      }
+    }
+    placed++
+  }
+}
 
 /** Obrys świetlika: wyśrodkowany prostokąt modułu. */
 export function skylightRect(bounds: Rect): Rect {
@@ -46,7 +95,8 @@ export function skylightRect(bounds: Rect): Rect {
  */
 export function buildArchitectureBoxes(layout: Layout): ArchitectureBoxes {
   const out: ArchitectureBoxes = {
-    floors: [], ceilings: [], wallsPlaster: [], wallsConcrete: [], skirting: [], steel: [], skylights: [], skylightCenters: [],
+    floors: [], ceilings: [], wallsPlaster: [], wallsConcrete: [], skirting: [], steel: [], skylights: [], oak: [], steelDetail: [], trim: [],
+    skylightCenters: [],
   }
   const kindOf = new Map(layout.rooms.map(r => [r.id, r.kind]))
 
@@ -66,6 +116,14 @@ export function buildArchitectureBoxes(layout: Layout): ArchitectureBoxes {
       )
       out.skylights.push(boxFromRect(hole, m.height + CEILING_THICKNESS - 0.04, m.height + CEILING_THICKNESS))
       out.skylightCenters.push({ x: hole.x + hole.width / 2, z: hole.z + hole.depth / 2, y: m.height })
+      // Rama świetlika: cienka stalowa ościeżnica na obwodzie wnęki (schodzi 0,06 m pod sufit).
+      const rw = 0.08, ry = m.height - 0.06
+      out.steelDetail.push(
+        boxFromRect({ x: hole.x - rw, z: hole.z - rw, width: hole.width + 2 * rw, depth: rw }, ry, m.height),
+        boxFromRect({ x: hole.x - rw, z: hole.z + hole.depth, width: hole.width + 2 * rw, depth: rw }, ry, m.height),
+        boxFromRect({ x: hole.x - rw, z: hole.z, width: rw, depth: hole.depth }, ry, m.height),
+        boxFromRect({ x: hole.x + hole.width, z: hole.z, width: rw, depth: hole.depth }, ry, m.height),
+      )
     } else {
       out.ceilings.push(boxFromRect(m.bounds, m.height, m.height + CEILING_THICKNESS))
     }
@@ -80,7 +138,17 @@ export function buildArchitectureBoxes(layout: Layout): ArchitectureBoxes {
       minZ: b.z - SKIRTING_PROUD, maxZ: b.z + b.depth + SKIRTING_PROUD,
       minY: 0, maxY: SKIRTING_HEIGHT,
     })
+    // Listwa sufitowa 0,06 × 0,04 m u góry ściany (tylko pełne ściany, nie nadproża).
+    if (wall.height >= 3) {
+      out.trim.push({
+        minX: b.x - TRIM_PROUD, maxX: b.x + b.width + TRIM_PROUD,
+        minZ: b.z - TRIM_PROUD, maxZ: b.z + b.depth + TRIM_PROUD,
+        minY: wall.height - TRIM_HEIGHT, maxY: wall.height,
+      })
+    }
   }
+
+  addBenches(layout, out)
 
   const heightOf = new Map(layout.modules.map(m => [m.id, m.height]))
   for (const door of layout.doors) {

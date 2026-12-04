@@ -258,7 +258,7 @@ describe('materiały', () => {
     expect(MATERIAL_SPECS.floor).toMatchObject({ color: '#CFCBC4', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 })
     expect(MATERIAL_SPECS.concrete.color).toBe('#B8B3AA')
     expect(MATERIAL_SPECS.ceiling).toMatchObject({
-      color: '#E3E0D9', roughness: 0.95, envMapIntensity: 0.5, emissive: '#E8E5DE', emissiveIntensity: 0.22,
+      color: '#E3E0D9', roughness: 0.95, envMapIntensity: 0.5, emissive: '#E8E5DE', emissiveIntensity: 0.14,
     })
     expect(MATERIAL_SPECS.oak).toMatchObject({ color: '#B08B5E', roughness: 0.62, envMapIntensity: 0.55 })
     expect(MATERIAL_SPECS.steel).toMatchObject({ color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 })

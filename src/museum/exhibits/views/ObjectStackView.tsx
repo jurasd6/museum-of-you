@@ -35,7 +35,7 @@ export function ObjectStackView({ exhibit, label, quality = 'high' }: ExhibitVie
   ], [])
   const model = getObjectModel(layout.geometry, quality === 'high' ? 'high' : quality)
   // Audyt §5: stos z widocznym typem jednostki; bloki tylko przy bardzo dużym count (grzbiety/ryzy).
-  const useBlocks = layout.arrangement === 'volume' && layout.fullModels > 400
+  const useBlocks = layout.geometry === 'page' ? layout.arrangement !== 'line' : layout.arrangement === 'volume' && layout.fullModels > 400
   const geo = useBlocks ? blockGeo(layout.blockW, layout.blockH, layout.blockD) : model.geometry
   const material = useBlocks ? (layout.geometry === 'page' ? 'paper' : 'oak') : model.material
   const sampleZ = 1.15

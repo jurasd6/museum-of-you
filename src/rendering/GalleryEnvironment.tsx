@@ -14,7 +14,7 @@ export function GalleryEnvironment() {
     const pmrem = new PMREMGenerator(gl)
     const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     scene.environment = envMap
-    scene.environmentIntensity = 1.15
+    scene.environmentIntensity = 0.4 // E3-08: 1.15 wybielało ściany/podłogę (envMapIntensity materiałów nie działa przy scene.environment)
 
     return () => {
       scene.environment = null

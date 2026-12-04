@@ -28,7 +28,7 @@ export const MATERIAL_SPECS = {
     metalness: 0,
     envMapIntensity: 0.5,
     emissive: '#E8E5DE',
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.14,
   },
   oak: { color: '#B08B5E', roughness: 0.62, metalness: 0, envMapIntensity: 0.55 },
   steel: { color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 },

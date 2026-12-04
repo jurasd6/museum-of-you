@@ -45,6 +45,8 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
   const reduced = reducedMotion || prefersReducedMotion()
   const model = useMemo(() => getObjectModel(geometryForHabit(activity), 'high'), [activity])
   const materials = getMaterials()
+  // Jasne materiały (ceramika, papier, woda) znikały w szkle — ciemna stal daje kontrast.
+  const silMaterial = ['ceramic', 'paper', 'water', 'waterLow'].includes(model.material) ? materials.steel : materials[model.material]
 
   const pillars = useMemo(() => {
     const rate = ratePerDayFromExhibit(exhibit, selectedYears)
@@ -56,7 +58,9 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
       const selected = years === selectedYears
       const h = Math.min(3.1, Math.max(0.15, 3.1 * (value / max)))
       const half = selected ? 0.5 : 0.46
-      const silScale = Math.max(0.8, Math.min(4.2, h / Math.max(0.05, model.height)))
+      // E3-08: sylwetka wypełnia gablotę (0,55–0,8 m), rośnie z horyzontem.
+      const targetH = Math.min(h * 0.9, 0.55 + 0.25 * (h / 3.1))
+      const silScale = Math.max(2, targetH / Math.max(0.02, model.height))
       return {
         years,
         selected,
@@ -64,7 +68,7 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
         x,
         glass: [box(x - half, 0.25, -half, x + half, 0.25 + h * (selected ? 1.12 : 1.08), half)],
         silScale,
-        silY: 0.25 + Math.min(h * 0.45, model.height * silScale * 0.5 + 0.1),
+        silY: 0.31,
       }
     })
   }, [exhibit, selectedYears, w, model.height])
@@ -100,7 +104,7 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
             <MergedBoxes boxes={p.glass} material="glass" />
             <mesh
               geometry={model.geometry}
-              material={materials[model.material]}
+              material={silMaterial}
               position={[p.x, p.silY, 0]}
               scale={p.silScale}
               castShadow
