@@ -53,6 +53,65 @@ describe('PhotoModeOverlay', () => {
     expect(onExit).toHaveBeenCalledTimes(1)
   })
 
+  it('F-13: guest refresh notice stays visible in Foto mode, EN and PL', () => {
+    render(
+      createElement(PhotoModeOverlay, {
+        aspectId: '16:9',
+        fov: 70,
+        format: 'png',
+        viewportWidth: 1280,
+        viewportHeight: 720,
+        guestMode: true,
+        onAspectChange: vi.fn(),
+        onFovChange: vi.fn(),
+        onFormatChange: vi.fn(),
+        onCapture: vi.fn(),
+        onExit: vi.fn(),
+      }),
+    )
+    const notice = screen.getByTestId('photo-guest-refresh-notice')
+    expect(notice.textContent?.toLowerCase()).toMatch(/refresh/)
+
+    cleanup()
+    useAppStore.getState().setLocale('pl')
+    render(
+      createElement(PhotoModeOverlay, {
+        aspectId: '1:1',
+        fov: 60,
+        format: 'png',
+        viewportWidth: 800,
+        viewportHeight: 800,
+        guestMode: true,
+        onAspectChange: vi.fn(),
+        onFovChange: vi.fn(),
+        onFormatChange: vi.fn(),
+        onCapture: vi.fn(),
+        onExit: vi.fn(),
+      }),
+    )
+    const plNotice = screen.getByTestId('photo-guest-refresh-notice')
+    expect(plNotice.textContent).toContain('Odświeżenie')
+    expect(plNotice.getAttribute('role')).toBe('status')
+  })
+
+  it('F-13: no guest notice in private Foto mode', () => {
+    render(
+      createElement(PhotoModeOverlay, {
+        aspectId: '4:5',
+        fov: 70,
+        format: 'png',
+        viewportWidth: 800,
+        viewportHeight: 720,
+        onAspectChange: vi.fn(),
+        onFovChange: vi.fn(),
+        onFormatChange: vi.fn(),
+        onCapture: vi.fn(),
+        onExit: vi.fn(),
+      }),
+    )
+    expect(screen.queryByTestId('photo-guest-refresh-notice')).toBeNull()
+  })
+
   it('shows Polish capture label', () => {
     useAppStore.getState().setLocale('pl')
     render(
