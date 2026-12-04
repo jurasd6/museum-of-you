@@ -56,43 +56,43 @@ Cele **treści sali** (instalacja + lokalna architektura). W atrium widać do 4 
 
 ## 5. Tabela pomiarów (`example-full`, Chromium harness)
 
-Zmierzono 2026-12-04, po cullingu sal + LOD object-wall. Wartości = ostatnia klatka po stabilizacji.
+### 5.1 E3-05 (culling sal + LOD object-wall)
 
-### Low
+Zmierzono 2026-12-04. Wartości = ostatnia klatka po stabilizacji.
 
-| Sala | Draw calls | Tris | Textures (info) | Frame DC/tris |
+| Sala | Low DC/tris | Medium DC/tris | High DC/tris |
+|---|---:|---:|---:|
+| atrium | 71 / 11 086 | 106 / 16 474 | 106 / 16 950 |
+| time | 30 / 20 098 | 66 / 110 834 | 66 / 156 858 |
+| habits | 18 / 22 548 | 65 / 89 232 | 65 / 130 564 |
+| digital | 16 / 2 906 | 51 / 7 518 | 51 / 8 630 |
+| future | 22 / 19 146 | 44 / 205 678 | 44 / 295 406 |
+| scale | 6 / 1 882 | 28 / 105 914 | 28 / 151 206 |
+
+### 5.2 E3-09 (+ contact shadows wariant A)
+
+Zmierzono 2026-12-04 na `agent/architect/E3-09` (main 70dd329 + bloby). +1 DC (`InstancedMesh`), +2×N tris, +1 tekstura alpha.
+
+| Sala | Low DC/tris/tex | Medium DC/tris/tex | High DC/tris/tex | Kadr |
 |---|---:|---:|---:|---|
-| atrium | 71 | 11 086 | 14 | ✓ 90 / 120k |
-| time | 30 | 20 098 | 13 | ✓ |
-| habits | 18 | 22 548 | 4 | ✓ |
-| digital | 16 | 2 906 | 3 | ✓ |
-| future | 22 | 19 146 | 5 | ✓ |
-| scale | 6 | 1 882 | 6 | ✓ |
+| atrium | 73 / 11 094 / 17 | 109 / 16 626 / 19 | 109 / 17 102 / 19 | ✓ |
+| time | 35 / 98 978 / 16 | 72 / 105 762 / 18 | 72 / 106 922 / 18 | ✓ |
+| habits | 20 / 22 564 / 7 | 68 / 89 740 / 9 | 68 / 131 072 / 9 | ✓ |
+| digital | 18 / 2 958 / 6 | 53 / 7 654 / 8 | 53 / 8 766 / 8 | ✓ |
+| future | 27 / 97 998 / 8 | 49 / 195 354 / 10 | 49 / 195 354 / 10 | ✓ |
+| scale | 8 / 1 894 / 9 | 30 / 100 314 / 11 | 30 / 100 742 / 11 | ✓ |
 
-### Medium
+**Contact shadows (audyt §6)**
 
-| Sala | Draw calls | Tris | Textures | Frame DC/tris |
-|---|---:|---:|---:|---|
-| atrium | 106 | 16 474 | 16 | ✓ 160 / 350k |
-| time | 66 | 110 834 | 15 | ✓ |
-| habits | 65 | 89 232 | 6 | ✓ |
-| digital | 51 | 7 518 | 5 | ✓ |
-| future | 44 | 205 678 | 7 | ✓ |
-| scale | 28 | 105 914 | 8 | ✓ |
-
-### High
-
-| Sala | Draw calls | Tris | Textures | Frame DC/tris |
-|---|---:|---:|---:|---|
-| atrium | 106 | 16 950 | 16 | ✓ 250 / 800k |
-| time | 66 | 156 858 | 15 | ✓ |
-| habits | 65 | 130 564 | 6 | ✓ |
-| digital | 51 | 8 630 | 5 | ✓ |
-| future | 44 | 295 406 | 7 | ✓ |
-| scale | 28 | 151 206 | 8 | ✓ |
+| | |
+|---|---|
+| Wariant A | Elipsy `PlaneGeometry` + alpha, `y = 0.006`, opacity 0.22–0.28; Low N≤12 (Hero+rzeźba+≤4@8 m); Med≤28; High≤40 |
+| Wariant B (SSAO) | **Nie wdrożony** — brak `@react-three/postprocessing` / EffectComposer; Low/mobile i tak bez SSAO; A daje ~80% efektu |
+| Shadow maps lamp | Bez zmian (art-dir: max lokalne spoty) |
 
 **Uwagi pomiaru**
 
 - Atrium Medium/High tris (~16–17k) > cel sali §6.3 Medium 12k — w kadrze widać portale do sąsiadów; limity kadru §1.3 trzymane.
 - Frametime nie mierzony w CI (headless niestabilny); cele w §1.
 - Architektura całego muzeum zawsze montowana (~stały koszt); ciężkie instalacje tylko w salach widocznych.
+- Zrzuty: `docs/handoff/E3-09/` (atrium / scale-hero przed·po).

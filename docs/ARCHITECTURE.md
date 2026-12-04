@@ -159,6 +159,7 @@ Fragment `#m=0.<generatorVersion>.<base64url>` przenosi bajty UTF-8 JSON → gzi
 - `resolveQuality(preference, { touch })`: Auto → **Low** na touch, **Medium** na desktop; bez benchmarku. Detekcja jak `detectInputMode`: wyłącznie `(pointer: coarse)` (laptop z panelem + myszą → medium).
 - `QUALITY_PRESETS[level]`: `dpr`, `antialias`, `shadows`, `shadowMapSize`, `maxLights` (= `spotLights` dla SceneLighting/World), `maxInstances` (próg InstancedMesh; Low 1000, Medium/High 2000). Ultra poza MVP.
 - App (`MuseumView`) rozwiązuje Auto przed przekazaniem do sceny; World czyta te same pola presetu — bez osobnego API świateł.
+- **Contact shadows (E3-09, audyt §6 A):** `ContactShadows` — osobny komponent, 1× `InstancedMesh` elips pod rzeźbą / cokół Hero / cokołami floor. Low: Hero+rzeźba+≤4 najbliższych (8 m), N≤12; Med N≤28; High N≤40. Bez shadow maps z lamp; SSAO (wariant B) nie w MVP (brak EffectComposer). Czysta logika: `contact-shadows.ts`.
 
 ## 8. Wejście do E0-06
 
