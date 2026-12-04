@@ -651,11 +651,6 @@ export const en = {
   'atrium.createdLabel': 'Founded',
   'atrium.mapTitle': 'Museum plan',
   'atrium.hereLabel': 'You are here · Atrium',
-  'atrium.topStatsTitle': 'Highlights',
-  'atrium.arrow.N': '↑',
-  'atrium.arrow.E': '→',
-  'atrium.arrow.S': '↓',
-  'atrium.arrow.W': '←',
 
   // HUD (docs/design/hud.md §1)
   'hud.inspectPrompt': '[E] Inspect · {title}',

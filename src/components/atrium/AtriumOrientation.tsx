@@ -5,42 +5,28 @@ import {
   SRGBColorSpace,
   type MeshStandardMaterial,
 } from 'three'
-import type { MuseumLayout, Statistic } from '../../core/schema'
-import {
-  formatStatisticHeadline,
-  formatStatisticMethod,
-  formatUnitLabel,
-  resolveMaybeTranslation,
-  type Locale,
-} from '../../localization'
+import type { MuseumLayout } from '../../core/schema'
 import { getMaterials } from '../../museum/materials'
 import { MATERIAL_SPECS } from '../../museum/materials/palette'
-import {
-  buildAtriumSignposts,
-  buildAtriumTitlePose,
-  buildAtriumTopStatPoses,
-  buildAtriumWallMapPose,
-  museumSymbolParams,
-} from './atriumSignage'
-import { drawSignpost, drawTitlePlate, drawTopStat, drawWallMap } from './atriumTextures'
+import { buildAtriumTitlePose, buildAtriumWallMapPose, museumSymbolParams } from './atriumSignage'
+import { drawTitlePlate, drawWallMap } from './atriumTextures'
 
+/**
+ * E3-15: w atrium nie ma stojących tablic statystyk ani drogowskazów nad przejściami.
+ * Top statystyki i kierunki do sal są w katalogu tekstowym (TextCatalog) — tu tylko stałe elementy.
+ */
 export interface AtriumOrientationCopy {
   readonly title: string
   readonly createdLabel: string
   readonly dateLabel: string
   readonly mapTitle: string
   readonly hereLabel: string
-  readonly topStatsTitle: string
   readonly roomLabel: (roomId: string, kind: string) => string
-  readonly arrowFor: (facing: 'N' | 'E' | 'S' | 'W') => string
-  readonly kindLabel: (kind: Statistic['kind']) => string
 }
 
 export interface AtriumOrientationProps {
   readonly layout: MuseumLayout
-  readonly locale: Locale
   readonly copy: AtriumOrientationCopy
-  readonly topStats: readonly Statistic[]
   readonly interests?: readonly string[]
   readonly currentRoomId?: string | null
 }
@@ -155,20 +141,13 @@ function MuseumSymbol({ seed, interests }: { seed: number; interests: readonly s
 /** Stałe elementy Atrium §15: nazwa/data/symbol, mapa ścienna, drogowskazy, top stats. */
 export function AtriumOrientation({
   layout,
-  locale,
   copy,
-  topStats,
   interests = [],
   currentRoomId = 'atrium',
 }: AtriumOrientationProps) {
   const atrium = layout.rooms.find(r => r.kind === 'atrium')
-  const signposts = useMemo(() => buildAtriumSignposts(layout), [layout])
   const titlePose = useMemo(() => buildAtriumTitlePose(layout), [layout])
   const mapPose = useMemo(() => buildAtriumWallMapPose(layout), [layout])
-  const statPoses = useMemo(
-    () => buildAtriumTopStatPoses(layout, topStats.length),
-    [layout, topStats.length],
-  )
 
   const titleTex = useCanvasTexture(
     1536,
@@ -195,7 +174,7 @@ export function AtriumOrientation({
           return room ? copy.roomLabel(roomId, room.kind) : roomId
         },
       }),
-    [layout, copy.mapTitle, copy.hereLabel, currentRoomId, locale],
+    [layout, copy.mapTitle, copy.hereLabel, currentRoomId],
   )
 
   if (!atrium) return null
@@ -233,36 +212,6 @@ export function AtriumOrientation({
         />
       )}
 
-      {signposts.map(sign => (
-        <SignpostMesh
-          key={sign.roomId}
-          label={copy.roomLabel(sign.roomId, sign.roomKind)}
-          arrow={copy.arrowFor(sign.facing)}
-          position={sign.position}
-          rotationY={sign.rotationY}
-        />
-      ))}
-
-      {topStats.map((stat, index) => {
-        const pose = statPoses[index]
-        if (!pose) return null
-        return (
-          <TopStatMesh
-            key={stat.id}
-            locale={locale}
-            statistic={stat}
-            title={resolveMaybeTranslation(
-              // Prefer exhibit title when present in layout; else statistic id.
-              layout.exhibits.find(e => e.statistic.id === stat.id)?.title ?? stat.id,
-              locale,
-            )}
-            kindLabel={copy.kindLabel(stat.kind)}
-            position={pose.position}
-            rotationY={pose.rotationY}
-          />
-        )
-      })}
-
       <group position={symbolPos}>
         <MuseumSymbol seed={layout.seed} interests={interests} />
       </group>
@@ -275,77 +224,3 @@ export function AtriumOrientation({
   )
 }
 
-function SignpostMesh({
-  label,
-  arrow,
-  position,
-  rotationY,
-}: {
-  label: string
-  arrow: string
-  position: readonly [number, number, number]
-  rotationY: number
-}) {
-  const texture = useCanvasTexture(
-    1280,
-    192,
-    ctx => drawSignpost(ctx, { label, arrow }),
-    [label, arrow],
-  )
-  return (
-    <Panel
-      position={position}
-      rotationY={rotationY}
-      width={3.2}
-      height={0.32}
-      depth={0.06}
-      texture={texture}
-    />
-  )
-}
-
-function TopStatMesh({
-  locale,
-  statistic,
-  title,
-  kindLabel,
-  position,
-  rotationY,
-}: {
-  locale: Locale
-  statistic: Statistic
-  title: string
-  kindLabel: string
-  position: readonly [number, number, number]
-  rotationY: number
-}) {
-  const headline = formatStatisticHeadline(statistic, locale)
-  const value = `${headline.formatted} ${formatUnitLabel(headline.rounded, statistic.unit, locale)}`
-  const method = formatStatisticMethod(statistic, locale).description
-  const texture = useCanvasTexture(
-    1024,
-    640,
-    ctx =>
-      drawTopStat(ctx, {
-        kindLabel,
-        title,
-        value,
-        method,
-      }),
-    [kindLabel, title, value, method],
-  )
-  return (
-    <group position={[...position]}>
-      <mesh position={[0, -0.85, 0]} material={getMaterials().steel} castShadow>
-        <boxGeometry args={[0.08, 1.1, 0.08]} />
-      </mesh>
-      <Panel
-        position={[0, 0, 0]}
-        rotationY={rotationY}
-        width={1.1}
-        height={1.4}
-        texture={texture}
-      />
-    </group>
-  )
-}

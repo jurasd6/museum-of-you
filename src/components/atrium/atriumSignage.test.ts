@@ -11,7 +11,6 @@ import { calculateStatistics } from '../../statistics'
 import {
   buildAtriumSignposts,
   buildAtriumTitlePose,
-  buildAtriumTopStatPoses,
   buildAtriumWallMapPose,
   museumSymbolParams,
 } from './atriumSignage'
@@ -38,42 +37,44 @@ describe('E3-02 atrium signage', () => {
     }
   })
 
-  it('places title, wall map, and top-stat boards in the atrium', () => {
+  it('places only the title plate and wall map as standing panels in the atrium (E3-15)', () => {
     expect(buildAtriumTitlePose(layout)).not.toBeNull()
     expect(buildAtriumWallMapPose(layout)).not.toBeNull()
-    const tops = pickAtriumTopStats(statistics, 3)
-    expect(tops.length).toBeGreaterThan(0)
-    expect(buildAtriumTopStatPoses(layout, tops.length)).toHaveLength(tops.length)
   })
 
-  it('E3-11: top-stat boards stay off the spawn→sculpture sight line and face the visitor', () => {
+  it('E3-15: highlights and directions stay as text data for the catalog, not as 3D boards', () => {
+    const tops = pickAtriumTopStats(statistics, 3)
+    expect(tops.length).toBeGreaterThan(0)
+    const signs = buildAtriumSignposts(layout)
+    expect(signs.length).toBeGreaterThanOrEqual(3)
+    for (const sign of signs) expect(sign.facing).toMatch(/^[NESW]$/)
+  })
+
+  it('E3-15: wall panels face the visitor and leave every door opening clear', () => {
     for (const ex of exampleProfiles) {
       const p = ex.profile
       const st = calculateStatistics(p)
       const s = seedFromProfile(p)
       const l = generateLayout({ ...makeConfig(st, s, [...MVP_ROOMS]), mvp: buildMvpInputs(p, st, s) })
-      const atrium = l.rooms.find(r => r.kind === 'atrium')!
-      const [cx, , cz] = l.sculpture!.position
       const [sx, , sz] = l.spawn
-      const len = Math.hypot(cx - sx, cz - sz)
-      const fx = (cx - sx) / len, fz = (cz - sz) / len
-      for (const pose of buildAtriumTopStatPoses(l, 3)) {
+      const panels = [
+        { pose: buildAtriumTitlePose(l)!, half: 1.6 },
+        { pose: buildAtriumWallMapPose(l)!, half: 1.3 },
+      ]
+      for (const { pose, half } of panels) {
         const [px, , pz] = pose.position
-        const vx = px - sx, vz = pz - sz
-        // Odległość od osi widoku (linia spawn→rzeźba) — panel 1,1 m nie zasłania totemu (r ≈ 1,8 m).
-        const lateral = Math.abs(vx * fz - vz * fx)
-        expect(lateral).toBeGreaterThanOrEqual(4)
-        // Kąt od osi startowej ≥ 25° → poza kadrem telefonu w pionie (½ hFOV ≈ 19°).
-        const along = vx * fx + vz * fz
-        expect((Math.atan2(lateral, along) * 180) / Math.PI).toBeGreaterThanOrEqual(25)
-        // Przejście: ≥ 2,2 m od obrysu rzeźby (r 1,8 m) do krawędzi panelu (½ szer. 0,55).
-        expect(Math.hypot(px - cx, pz - cz) - 1.8 - 0.55).toBeGreaterThanOrEqual(2.2)
-        // Front panelu (sin θ, cos θ) zwrócony do spawnu.
+        // Przód panelu (sin θ, cos θ) musi być zwrócony do odwiedzającego, czyli do spawnu.
         expect(Math.sin(pose.rotationY) * (sx - px) + Math.cos(pose.rotationY) * (sz - pz)).toBeGreaterThan(0)
-        expect(px).toBeGreaterThan(atrium.bounds.x + 1)
-        expect(px).toBeLessThan(atrium.bounds.x + atrium.bounds.width - 1)
-        expect(pz).toBeGreaterThan(atrium.bounds.z + 1)
-        expect(pz).toBeLessThan(atrium.bounds.z + atrium.bounds.depth - 1)
+        // Rzut panelu na podłogę (szer. 2·half wzdłuż ściany, ~0,6 m w głąb) nie może przecinać przejścia.
+        const alongX = Math.abs(Math.cos(pose.rotationY)) > Math.abs(Math.sin(pose.rotationY))
+        const rect = alongX
+          ? { x0: px - half, x1: px + half, z0: pz - 0.3, z1: pz + 0.3 }
+          : { x0: px - 0.3, x1: px + 0.3, z0: pz - half, z1: pz + half }
+        for (const door of l.doors) {
+          const d = door.bounds
+          const hit = rect.x0 < d.x + d.width && rect.x1 > d.x && rect.z0 < d.z + d.depth && rect.z1 > d.z
+          expect(hit, `panel at (${px.toFixed(2)}, ${pz.toFixed(2)}) blocks a doorway`).toBe(false)
+        }
       }
     }
   })
