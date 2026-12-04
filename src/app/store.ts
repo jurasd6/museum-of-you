@@ -480,7 +480,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       return true
     } catch (error) {
       const state = get()
-      if (hasActivePrivateSession(state)) {
+      // F-20: demo/live museum may have no snapshot or seed yet — a private museum on screen is still private.
+      if (hasActivePrivateSession(state) || (state.mode === 'private' && state.view === 'museum')) {
         // Keep private UI; only surface the broken-link code.
         set({
           pendingGuestShare: null,
