@@ -12,6 +12,8 @@ export interface MuseumDebug {
   readonly ready: boolean
   /** Id przykładowego profilu, z którego wygenerowano muzeum (?profile=, domyślnie example-full). */
   readonly profileId: string
+  /** Preset z `?quality=` (low|medium|high). */
+  readonly quality: Quality
   readonly player: PlayerState
   readonly nearestExhibitId: string | undefined
   readonly inspectedExhibitId: string | undefined
@@ -63,6 +65,7 @@ export function Harness() {
     const debug: MuseumDebug = {
       get ready() { return api.current !== undefined },
       profileId,
+      quality,
       get player() { return api.current?.getPlayer() ?? { x: NaN, z: NaN, yaw: 0, pitch: 0 } },
       get nearestExhibitId() { return state.current.nearest },
       get inspectedExhibitId() { return state.current.inspected },
@@ -76,7 +79,7 @@ export function Harness() {
     }
     window.__museumDebug = debug
     return () => { delete window.__museumDebug }
-  }, [layout, profileId])
+  }, [layout, profileId, quality])
 
   const onNearest = useCallback((id: string | undefined) => { state.current.nearest = id; setNearest(id) }, [])
   const onInspect = useCallback((id: string) => { state.current.inspected = id; setInspected(id) }, [])

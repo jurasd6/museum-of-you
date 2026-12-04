@@ -24,7 +24,7 @@ function blockGeo(w: number, h: number, d: number): BoxGeometry {
 /**
  * Kolekcja / stos na dębowej platformie 2,4×2,4 m (installations-mvp §3.2).
  */
-export function ObjectStackView({ exhibit, label }: ExhibitViewProps) {
+export function ObjectStackView({ exhibit, label, quality = 'high' }: ExhibitViewProps) {
   const layout = useMemo(() => objectStackLayout(exhibit), [exhibit])
   const base = useMemo(() => [box(-1.2, 0, -1.2, 1.2, 0.25, 1.2)], [])
   const rim = useMemo(() => [
@@ -33,7 +33,7 @@ export function ObjectStackView({ exhibit, label }: ExhibitViewProps) {
     box(-1.22, 0.22, -1.14, -1.14, 0.28, 1.14),
     box(1.14, 0.22, -1.14, 1.22, 0.28, 1.14),
   ], [])
-  const model = getObjectModel(layout.geometry)
+  const model = getObjectModel(layout.geometry, quality === 'high' ? 'high' : quality)
   const useBlocks = layout.geometry === 'page' || layout.arrangement === 'volume' || layout.fullModels > 200
   const geo = useBlocks ? blockGeo(layout.blockW, layout.blockH, layout.blockD) : model.geometry
   const material = useBlocks ? (layout.geometry === 'page' ? 'paper' : 'oak') : model.material

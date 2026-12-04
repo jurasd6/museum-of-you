@@ -1,6 +1,7 @@
 import type { Exhibit } from '../../../core/schema'
-import { objectKindFor, objectKinds, objectWallCount, objectWallScale } from '../definitions'
+import { capExhibitScale, objectKindFor, objectKinds, objectWallCount, objectWallScale } from '../definitions'
 import type { ExhibitScale, ObjectKind } from '../definitions'
+import { DESKTOP_INSTANCE_CAP } from './shared'
 
 /** Stałe układu ściany przedmiotów (zgodne z miarami w `object-wall.ts` definicji: obrzeże 0,2 m, zatoka reszty 1,2 m). */
 export const WALL_PADDING = 0.2
@@ -60,9 +61,9 @@ export function fitScale(count: number, width: number, height: number, pitch: re
   return s
 }
 
-export function objectWallLayout(exhibit: Exhibit): WallLayout {
+export function objectWallLayout(exhibit: Exhibit, maxInstances: number = DESKTOP_INSTANCE_CAP): WallLayout {
   const kind = kindFor(exhibit)
-  const scale = scaleOf(exhibit)
+  const scale = capExhibitScale(scaleOf(exhibit), maxInstances)
   const [w, h, d] = exhibit.size
   const [pw, ph] = kind.pitch
   const standing = STANDING.has(kind.geometry)

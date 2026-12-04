@@ -5,8 +5,10 @@ import { MergedBoxes } from '../../../rendering/MergedBoxes'
 import type { Box } from '../../../rendering/boxes'
 import { PlaqueStand } from './Plaque'
 import { getObjectModel } from './objects'
+import { DESKTOP_INSTANCE_CAP, LOW_INSTANCE_CAP } from './shared'
 import { BOARD_THICKNESS, SHELF_DEPTH, SHELF_THICKNESS, WALL_PADDING, objectWallLayout } from './wall-layout'
 import type { ExhibitViewProps } from './types'
+import { DEFAULT_QUALITY } from '../../../rendering/quality'
 
 /** Cokół z pojedynczym, rzeczywistym modelem: 0,34 × 1,0 × 0,34 m, 0,30 m przed tablicą (art direction §6.1). */
 export const PEDESTAL_SIZE = 0.34
@@ -21,9 +23,10 @@ const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: num
  * Ściana przedmiotów: ciemna tablica z półkami, `InstancedMesh` z modelami (1 model = `unitsPerModel` sztuk),
  * zatoka z resztą pokazaną 1:1 i — z przodu — pojedynczy rzeczywisty model na cokole (kontrast 1:N).
  */
-export function ObjectWallView({ exhibit, label }: ExhibitViewProps) {
-  const layout = useMemo(() => objectWallLayout(exhibit), [exhibit])
-  const model = getObjectModel(layout.geometry)
+export function ObjectWallView({ exhibit, label, quality = DEFAULT_QUALITY }: ExhibitViewProps) {
+  const maxInstances = quality === 'low' ? LOW_INSTANCE_CAP : DESKTOP_INSTANCE_CAP
+  const layout = useMemo(() => objectWallLayout(exhibit, maxInstances), [exhibit, maxInstances])
+  const model = getObjectModel(layout.geometry, quality === 'high' ? 'high' : quality)
   const [w, h, d] = exhibit.size
   const backZ = -d / 2
   const faceZ = backZ + BOARD_THICKNESS
