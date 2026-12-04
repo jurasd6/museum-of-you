@@ -20,9 +20,8 @@ export const GENERATOR_EXHIBIT_TYPES = [
 
 export type GeneratorExhibitType = (typeof GENERATOR_EXHIBIT_TYPES)[number]
 
-/** Typy z pełnym widokiem (nie placeholder). */
-export const FULL_EXHIBIT_VIEWS = ['object-wall', 'life-timeline', 'monumental-counter'] as const
+/** Typy z pełnym widokiem proceduralnym (E2-09). */
+export const FULL_EXHIBIT_VIEWS = GENERATOR_EXHIBIT_TYPES
 
-export const MVP_PLACEHOLDER_VIEWS = GENERATOR_EXHIBIT_TYPES.filter(
-  t => !(FULL_EXHIBIT_VIEWS as readonly string[]).includes(t),
-) as readonly Exclude<GeneratorExhibitType, (typeof FULL_EXHIBIT_VIEWS)[number]>[]
+/** Placeholdery wycofane — lista pusta po E2-09. */
+export const MVP_PLACEHOLDER_VIEWS = [] as const
