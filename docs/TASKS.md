@@ -70,7 +70,7 @@ Prace przygotowawcze (już zrobione):
 | E2-10 | #10 Scale Room WOW: dopracowanie choreografii kamery 9,5 s, materiałów PBR, LOD/Low caps, wybór nawyku → transformacja sali; atrium rzeźba+światło | 5+7+9 World | E2-09, E2-06 | in-progress (`agent/world/E2-10`) |
 | E2-10d | #10 Spec doprecyzowanie Scale Room + atrium (materiały, kadry, budżety) → patch `docs/design/installations-mvp.md` | 2 Designer | E2-06 | done (scalone `cb35967`; §6 kontrakt PBR/światła/tris/kadry) |
 | E2-11 | #3/#7 Quick: pizza + km (i brakujące nawyki §18) w `quick.ts` + statistics + klucze i18n metod | 8 Statistics | E2-01 | done (scalone `c807036` / `aa440da`) |
-| E2-12 | #9 Sala Przyszłości: suwaki horyzontów 1/5/10/20/50, reakcja instalacji, etykieta „scenariusz matematyczny” | 10 Frontend | E2-01, E2-09 | in-progress (`agent/frontend/E2-12`) |
+| E2-12 | #9 Sala Przyszłości: suwaki horyzontów 1/5/10/20/50, reakcja instalacji, etykieta „scenariusz matematyczny” | 10 Frontend | E2-01, E2-09 | done (scalone `bd0ad37`; cherry-pick z `d958f4e`) |
 | E2-14 | #19 Presety jakości Low/Medium/High/Auto w renderingu + ustawienia (cienie, DPR, instancing) | 3 Architect (+ World API) | E1-04 | in-progress (`agent/architect/E2-14`) |
 | E2-15 | #20 Dostępność: katalog bez WebGL, tour bez FPP, reducedMotion wyłącza animacje Scale/Future, czułość w menu | 11 Mobile | E2-07b, E2-09 | done (scalone `8a2cb3e` / `52fc118`) |
 | E2-13 | #16 Eksport zdjęcia: tryb F, ukrycie HUD, FOV, 9:16/1:1/16:9/4:5, PNG/JPEG | 10 Frontend (+ World capture) | E1-06 | todo (po E2-12) |

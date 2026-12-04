@@ -69,6 +69,7 @@
 - **E2-10d przyjęte** (`cb35967`): `installations-mvp.md` v1.1 §6 — PBR/envMap, rig świateł Atrium/Scale, capy tris Low, 7 kadrów Foto. World E2-10 ma kontrakt.
 - **E2-15 przyjęte** (`8a2cb3e`): `reducedMotion` → Scale/Future/Atrium; czułość Esc→desktop; a11y 8/8, mobile e2e 1/1.
 - **E2-11 przyjęte** (`c807036`): Quick `pizza` + `km`, statistic-ids, object-wall; vitest 124 w zakresie. Zlecone E2-11b (Frontend UI). World: geometrie mesh pizza/kilometre jeśli brak.
+- **E2-12 przyjęte** (`bd0ad37` z `d958f4e`): horyzonty 1/5/10/20/50 + suwak stawki → `futureScenario` (sesja); disclaimer EN/PL w panelu i HUD; podświetlenie filaru w FutureScenarioView. typecheck✓; futureScenarioSession + futureHorizonControls + a11y OK. Localization 2 fail = brak i18n pizza/km (E2-11b).
 
 ## Pytania do użytkownika
 - (brak)
