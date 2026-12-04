@@ -54,7 +54,9 @@
 - **E1-06 przyjęte i scalone** (merge z `4f6421a`): ankieta (także same skipy) lub demo → statystyki → generator → scena 3D w aplikacji; mapa, Home/atrium, panel eksponatu (E), błędy buildu EN/PL, CTA demo. Orchestrator: typecheck, lint, build, 431/435 vitest (4 znane: i18n + widoki MVP), e2e slice-flow 4/4 + smoke 4/4. Zrzut `docs/handoff/E1-06/app-demo-museum.png`. Bez zapisu/linku (E2-08). Następne: E1-07 QA, E1-08 review, Mobile podpięcie touch, World — placeholdery widoków 17 typów.
 - **2026-12-04 ~17:50 (D-028, pilne Tworzyciel):** na `main` HEAD `49ca4a6` (E2-05 `7f92414`, E1-06 `4f6421a`, fixture/share `2f81014`). Równolegle max 5–6 agentów: Frontend E2-08 + wąskie i18n eksponatów MVP (Orchestrator), Reviewer prep E1-08 (Tworzyciel), Mobile E2-07b integracja sceny (Tworzyciel + Orchestrator). Nowych agentów nie powoływano. Kolejka po scaleniach: World widoki 17 typów, E1-07 QA.
 - **E2-07b (Mobile) przyjęte na main:** `1c84e61` + `9369fde` — `MobileControls`/`MobileSceneControls`, `useInputMode` w App, tour `applyNavigationTarget`; vitest 21/21 w zakresie, e2e `mobile.spec.ts` 1/1; pełny vitest main **436/436** (`ce01999`).
-- **World (placeholdery MVP):** cherry-pick `b41d3d4` → main `2f1158e` — `PlaceholderExhibitView` + 13 typów z generatora E2-05; `generated.test.ts` + `views.test.ts` 81/81. Pełny vitest: **434/435** (został tylko `localization.test.ts` → Frontend).
+- **World (placeholdery MVP):** cherry-pick `b41d3d4` → main `2f1158e` — `PlaceholderExhibitView` + 13 typów z generatora E2-05; `generated.test.ts` + `views.test.ts` 81/81.
+- **i18n E2-05:** na main (`6f080cd`); `localization.test.ts` 9/9; vitest 436/436.
+- **2026-12-04 ~18:05 (pilne użytkownika / Cursor Auto):** równolegle zlecone (max 4): Frontend — rebase E2-08 `06451d7` + most scena↔zapis; Reviewer — E1-08; Mobile — E1-07 QA e2e; World — E2-09 pełne widoki 17 instalacji (Scale Room priorytet). Modele bez zmian. Kolejka po scaleniach: R-02, wydajność, rozszerzony onboarding.
 
 ## Pytania do użytkownika
 - (brak)
