@@ -72,7 +72,7 @@ Prace przygotowawcze (już zrobione):
 | E2-11 | #3/#7 Quick: pizza + km (i brakujące nawyki §18) w `quick.ts` + statistics + klucze i18n metod | 8 Statistics | E2-01 | in-progress (`agent/statistics/E2-11`) |
 | E2-12 | #9 Sala Przyszłości: suwaki horyzontów 1/5/10/20/50, reakcja instalacji, etykieta „scenariusz matematyczny” | 10 Frontend | E2-01, E2-09 | in-progress (`agent/frontend/E2-12`) |
 | E2-14 | #19 Presety jakości Low/Medium/High/Auto w renderingu + ustawienia (cienie, DPR, instancing) | 3 Architect (+ World API) | E1-04 | in-progress (`agent/architect/E2-14`) |
-| E2-15 | #20 Dostępność: katalog bez WebGL, tour bez FPP, reducedMotion wyłącza animacje Scale/Future, czułość w menu | 11 Mobile | E2-07b, E2-09 | in-progress (`agent/mobile/E2-15`) |
+| E2-15 | #20 Dostępność: katalog bez WebGL, tour bez FPP, reducedMotion wyłącza animacje Scale/Future, czułość w menu | 11 Mobile | E2-07b, E2-09 | done (scalone `8a2cb3e` / `52fc118`) |
 | E2-13 | #16 Eksport zdjęcia: tryb F, ukrycie HUD, FOV, 9:16/1:1/16:9/4:5, PNG/JPEG | 10 Frontend (+ World capture) | E1-06 | todo (po E2-12) |
 | E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | todo |
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki | 10 Frontend | E2-11 | todo |
