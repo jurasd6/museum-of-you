@@ -57,6 +57,7 @@
 - **World (placeholdery MVP):** cherry-pick `b41d3d4` → main `2f1158e` — `PlaceholderExhibitView` + 13 typów z generatora E2-05; `generated.test.ts` + `views.test.ts` 81/81.
 - **i18n E2-05:** na main (`6f080cd`); `localization.test.ts` 9/9; vitest 436/436.
 - **2026-12-04 ~18:05 (pilne użytkownika / Cursor Auto):** równolegle zlecone (max 4): Frontend — rebase E2-08 `06451d7` + most scena↔zapis; Reviewer — E1-08; Mobile — E1-07 QA e2e; World — E2-09 pełne widoki 17 instalacji (Scale Room priorytet). Modele bez zmian. Kolejka po scaleniach: R-02, wydajność, rozszerzony onboarding.
+- **E1-07 przyjęte** (`db68a27`): rozszerzony `e2e/slice-flow` — Quick skip/filled, demo, inspect, mapa+Home, Esc, mobile HUD; Orchestrator: 12/12 (slice-flow+smoke+mobile). SwiftShader only.
 
 ## Pytania do użytkownika
 - (brak)

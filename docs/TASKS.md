@@ -27,7 +27,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-04 | S3/S4 faza B: scena R3F z layoutu, materiały i światło Modern Gallery, widoki 3 eksponatów + tabliczki, kontroler desktop (Pointer Lock, WASD, Shift, E, Esc), kamera, powrót do atrium | 5+7+9 World | E1-02 (fixture layoutu; generator podpinany po E1-03) | done (scalone d56d741) |
 | E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 (onboarding) | done (scalone f98148a) |
 | E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu (MuseumScene w slocie MuseumView) | 5+7+9 World (Frontend zajęty E2-08) | E1-01, E1-03, E1-04, E1-05 | done (scalone merge E1-06, commit 4f6421a) |
-| E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 11 Mobile (brak QA) | E1-06 | in-progress (`agent/mobile/E1-07`, D-028) |
+| E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 11 Mobile (brak QA) | E1-06 | done (scalone `db68a27`; slice-flow+smoke+mobile 12/12) |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | in-progress (`agent/reviewer/E1-08`, D-028) |
 | E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
 | E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | done (scalone 38275a4) |
