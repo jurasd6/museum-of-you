@@ -93,19 +93,10 @@ describe('GraphicsQuality helpers', () => {
 })
 
 describe('detectTouchPrimary', () => {
-  it('maxTouchPoints > 0 → touch; inaczej pointer:coarse', () => {
-    expect(detectTouchPrimary({ maxTouchPoints: 2 })).toBe(true)
-    expect(
-      detectTouchPrimary({
-        maxTouchPoints: 0,
-        matchMedia: () => ({ matches: true }),
-      }),
-    ).toBe(true)
-    expect(
-      detectTouchPrimary({
-        maxTouchPoints: 0,
-        matchMedia: () => ({ matches: false }),
-      }),
-    ).toBe(false)
+  it('tylko (pointer: coarse) / coarsePointer — nie maxTouchPoints', () => {
+    expect(detectTouchPrimary({ coarsePointer: true })).toBe(true)
+    expect(detectTouchPrimary({ coarsePointer: false })).toBe(false)
+    expect(detectTouchPrimary({ matchMedia: () => ({ matches: true }) })).toBe(true)
+    expect(detectTouchPrimary({ matchMedia: () => ({ matches: false }) })).toBe(false)
   })
 })

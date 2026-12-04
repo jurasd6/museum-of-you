@@ -105,26 +105,28 @@ export function resolveQualityPreset(
 }
 
 export interface TouchDetectionEnv {
-  readonly maxTouchPoints?: number
+  /** Jawny wynik `(pointer: coarse)` — jak `InputEnvironment.coarsePointer`. */
+  readonly coarsePointer?: boolean
   readonly matchMedia?: (query: string) => { readonly matches: boolean }
 }
 
-/** Detekcja touch bez benchmarku — maxTouchPoints lub pointer:coarse. */
+/**
+ * Detekcja touch jak `detectInputMode`: wyłącznie `(pointer: coarse)`.
+ * Sam panel dotykowy przy fine pointerze (laptop + mysz) → nie-touch → Auto = medium.
+ */
 export function detectTouchPrimary(env?: TouchDetectionEnv): boolean {
-  let maxTouchPoints = 0
-  let matchMedia: TouchDetectionEnv['matchMedia']
-
-  if (env) {
-    maxTouchPoints = env.maxTouchPoints ?? 0
-    matchMedia = env.matchMedia
-  } else if (typeof globalThis !== 'undefined') {
-    const nav = (globalThis as { navigator?: { maxTouchPoints?: number } }).navigator
-    maxTouchPoints = typeof nav?.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0
-    const mm = (globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia
-    if (typeof mm === 'function') matchMedia = mm
+  if (env && typeof env.coarsePointer === 'boolean') {
+    return env.coarsePointer
   }
 
-  if (maxTouchPoints > 0) return true
+  const matchMedia =
+    env?.matchMedia ??
+    (typeof globalThis !== 'undefined' &&
+    typeof (globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia ===
+      'function'
+      ? (globalThis as { matchMedia: (q: string) => { matches: boolean } }).matchMedia
+      : undefined)
+
   if (typeof matchMedia !== 'function') return false
   try {
     return matchMedia('(pointer: coarse)').matches

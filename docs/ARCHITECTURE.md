@@ -156,7 +156,7 @@ Fragment `#m=0.<generatorVersion>.<base64url>` przenosi bajty UTF-8 JSON → gzi
 
 - `GraphicsQuality` = `low | medium | high | auto` — preferencja w `settingsStore` / imporcie (schema profilu już zna `auto`).
 - `Quality` = `low | medium | high` — poziom rozwiązany dla `MuseumScene` (Canvas `dpr`, cienie, pula świateł).
-- `resolveQuality(preference, { touch })`: Auto → **Low** na touch, **Medium** na desktop; bez benchmarku. Detekcja: `maxTouchPoints` lub `(pointer: coarse)`.
+- `resolveQuality(preference, { touch })`: Auto → **Low** na touch, **Medium** na desktop; bez benchmarku. Detekcja jak `detectInputMode`: wyłącznie `(pointer: coarse)` (laptop z panelem + myszą → medium).
 - `QUALITY_PRESETS[level]`: `dpr`, `antialias`, `shadows`, `shadowMapSize`, `maxLights` (= `spotLights` dla SceneLighting/World), `maxInstances` (próg InstancedMesh; Low 1000, Medium/High 2000). Ultra poza MVP.
 - App (`MuseumView`) rozwiązuje Auto przed przekazaniem do sceny; World czyta te same pola presetu — bez osobnego API świateł.
 
