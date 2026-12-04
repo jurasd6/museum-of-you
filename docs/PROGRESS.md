@@ -84,7 +84,8 @@
 - **E2-17 przyjęte** (`1df758f`): e2e slice-flow+mobile 10/10 — Foto F, reducedMotion+tour, touch HUD/`isMobile`. Orchestrator: 10/10 lokalnie.
 - **E2-16 przyjęte** (`673bd83`): regeneracja z zachowanym seedem/nazwą/settings; editMuseum.session tests. F-07 też done. In-progress: Frontend E2-21 (build, bez publikacji), World E2-18 (PBR/światła §6). Potem F-10 (R-02 D2 share).
 - **E2-21 przyjęte** (`0418b56`): Vite `base` `/museum-of-you/` (dev `/`), `public/.nojekyll`, handoff + README preview; **bez publikacji** Pages. typecheck✓; viteBase 1/1; `npm run build` → dist + `.nojekyll`. Zlecone F-10 (R-02 D2 komunikat share).
-- **E2-18 przyjęte** (`d03a67e` z `e039a57`): PBR+envMapIntensity, rig Atrium/Scale Low·Med·High, LOD rzeźby ≤2k / Scale ≤45k; section6+views+rendering **155/155**. Zlecone: World E2-18c (handoff PNG), Mobile E2-19 (e2e regresja). Frontend nadal F-10.
+- **E2-18 przyjęte** (`d03a67e` z `e039a57`): PBR+envMapIntensity, rig Atrium/Scale Low·Med·High, LOD rzeźby ≤2k / Scale ≤45k; section6+views+rendering **155/155**. Zlecone: World E2-18c (handoff PNG), Mobile E2-19 (e2e regresja).
+- **F-10 przyjęte** (`607f694` z `f9f0601`): gość widzi `guest.refreshNotice` (EN/PL) w HUD i Esc — odświeżenie wraca do `#m=…`; share/projekcja bez zmian. Testy HUD/menu/i18n **20/20**. Zlecone: Frontend E2-22 (żywy preview landingu), Reviewer R-03. In-progress: World E2-18c, Mobile E2-19.
 
 ## Pytania do użytkownika
 - (brak) — publikacja #21 nadal wymaga Twojej zgody (build gotowy lokalnie).

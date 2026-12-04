@@ -83,7 +83,9 @@ Prace przygotowawcze (już zrobione):
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | done (scalone `bdf555e` z `d4ad0a8`) |
 | E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | done (scalone `6dc36ab` z `780750e`) |
 | E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | done (scalone `0418b56`; base `/museum-of-you/`, `.nojekyll`; bez publikacji) |
-| F-10 | R-02 D2: po udanym share gość widzi, że odświeżenie wraca do linku (komunikat; hash zostaje, D-014) | 10 Frontend | R-02, E2-08, E2-21 | in-progress (`agent/frontend/F-10`) |
+| F-10 | R-02 D2: po udanym share gość widzi, że odświeżenie wraca do linku (komunikat; hash zostaje, D-014) | 10 Frontend | R-02, E2-08, E2-21 | done (scalone `607f694` z `f9f0601`; guest.refreshNotice HUD+Esc) |
+| E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | in-progress (`agent/frontend/E2-22`) |
+| R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | in-progress (`agent/reviewer/R-03`) |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |
 | F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | done (scalone `1ee56e2` z `a8051e0`) |
 | F-08 | R-02 W2: `detectTouchPrimary` = tylko `(pointer: coarse)` jak `detectInputMode` | 3 Architect | R-02 | done (scalone `21eb63e` z `4a99675`) |
