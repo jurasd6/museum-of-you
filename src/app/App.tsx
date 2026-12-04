@@ -67,6 +67,9 @@ export function App() {
 
   useEffect(() => {
     if (view !== 'building' || !profile || museum || buildError) return
+    // E2-16 / D-012: build must use app activeSeed (e.g. after openSavedMuseum cold start).
+    const seed = useAppStore.getState().activeSeed
+    if (seed !== null) useMuseumStore.getState().setSeed(seed)
     buildMuseum(profile)
   }, [view, profile, museum, buildError, buildMuseum])
 
@@ -155,7 +158,8 @@ export function App() {
     }
 
     const handleSkip = () => {
-      if (step === 1) setMuseumName('')
+      // First-time onboarding may clear name; edit flow must keep it (E2-16 / ROADMAP #15).
+      if (step === 1 && useAppStore.getState().activeSeed === null) setMuseumName('')
       clearStepAnswers(STEP_ANSWER_KEYS[step] ?? [])
       finishOrAdvance()
     }

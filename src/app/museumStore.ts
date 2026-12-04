@@ -10,6 +10,8 @@ interface MuseumSessionState {
   museum: BuiltMuseum | null
   seed: number | null
   error: { code: BuildMuseumErrorCode; issues: readonly string[] } | null
+  /** Synchronizuje seed z app store (open/finalize) — D-012 / E2-16. */
+  setSeed: (seed: number | null) => void
   /** Buduje muzeum z profilu; wynik trafia do `museum` albo `error` (nigdy nie rzuca do UI). */
   build: (profile: ProfileInput) => BuiltMuseum | null
   /** Czyści wynik błędu i układ; zachowuje seed (edycja odpowiedzi, D-012). */
@@ -22,6 +24,7 @@ export const useMuseumStore = create<MuseumSessionState>((set, get) => ({
   museum: null,
   seed: null,
   error: null,
+  setSeed: seed => set({ seed }),
   build: profile => {
     try {
       const museum = buildMuseumFromProfile(profile, get().seed ?? undefined)

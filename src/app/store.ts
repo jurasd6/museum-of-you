@@ -27,6 +27,7 @@ import {
   toStorageSettings,
   type SavedMuseumSummary,
 } from './persistence'
+import { useMuseumStore } from './museumStore'
 import { useSettingsStore } from './settingsStore'
 
 export type AppView = 'landing' | 'onboarding' | 'building' | 'museum'
@@ -135,7 +136,26 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
   setOnboardingStep: onboardingStep => set({ onboardingStep }),
-  setMuseumName: museumName => set({ museumName }),
+  setMuseumName: museumName => {
+    set(state => {
+      if (state.mode !== 'private' || !state.activeSnapshot) {
+        return { museumName }
+      }
+      const trimmed = museumName.trim().slice(0, 160)
+      return {
+        museumName,
+        activeSnapshot: {
+          ...state.activeSnapshot,
+          name: trimmed || state.activeSnapshot.name,
+        },
+      }
+    })
+    const state = get()
+    // Rename while browsing a saved private museum must not wipe profile/seed (E2-16).
+    if (state.mode === 'private' && state.activeSnapshot && state.isSavedLocally && state.view === 'museum') {
+      void state.persistActiveSnapshot()
+    }
+  },
   patchAnswers: patch =>
     set(state => {
       const next: QuickAnswers = { ...state.answers }
@@ -180,6 +200,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       isSavedLocally: false,
       saveWarningCode: null,
     })
+    useMuseumStore.getState().setSeed(snapshot.config.seed)
 
     void get().persistActiveSnapshot()
     return answersProfile
@@ -305,6 +326,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         saveWarningCode: null,
         hashErrorCode: null,
       })
+      useMuseumStore.getState().setSeed(snapshot.config.seed)
     } finally {
       store?.close()
     }
@@ -400,6 +422,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         saveWarningCode: null,
         hashErrorCode: null,
       })
+      useMuseumStore.getState().setSeed(snapshot.config.seed)
       return 'private'
     }
 
