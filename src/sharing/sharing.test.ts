@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { GENERATOR_VERSION } from '../museum/generator/random'
 import { fixture } from '../profiles/fixtures.test-data'
 import { exportMuseum } from '../storage/files'
 import { buildSharePackage, collectLimited, decodeShareFragment, encodeShareFragment, exportShareFile, importMuseumFile,
@@ -59,7 +60,7 @@ describe('share fragment', () => {
   it('round-trips the exact preview and counts the complete URL (including its path)', async () => {
     const { pkg } = demo()
     const hash = await encodeShareFragment(pkg, base)
-    expect(hash).toMatch(/^#m=0\.1\.[A-Za-z0-9_-]+$/)
+    expect(hash).toMatch(new RegExp(`^#m=0\\.${GENERATOR_VERSION}\\.[A-Za-z0-9_-]+$`))
     expect(await decodeShareFragment(hash, base + '#old')).toEqual(previewShare(pkg))
     const exact = base.padEnd(MAX_URL - hash.length, 'a')
     expect(await encodeShareFragment(pkg, exact)).toBe(hash)
@@ -67,8 +68,9 @@ describe('share fragment', () => {
     await expect(decodeShareFragment(hash, exact + 'a')).rejects.toMatchObject({ code: 'url-too-long' })
     await expect(decodeShareFragment(hash.slice(0, -6), base)).rejects.toMatchObject({ code: 'invalid-fragment' })
   })
-  it.each([['#m=1.1.ab', 'unsupported-version'], ['#m=0.2.ab', 'unsupported-version'],
-    ['#m=0.1.a+', 'invalid-fragment'], ['#m=0.1.A', 'invalid-fragment'], ['#m=0.1.AA\n', 'invalid-fragment']])(
+  it.each([['#m=1.1.ab', 'unsupported-version'], ['#m=0.1.ab', 'unsupported-version'],
+    [`#m=0.${GENERATOR_VERSION}.ab`, 'invalid-fragment'], ['#m=0.1.a+', 'invalid-fragment'],
+    [`#m=0.${GENERATOR_VERSION}.A`, 'invalid-fragment'], [`#m=0.${GENERATOR_VERSION}.AA\n`, 'invalid-fragment']])(
     'rejects malformed or unsupported header %s', async (hash, code) => {
       await expect(decodeShareFragment(hash!, base)).rejects.toMatchObject({ code })
     })

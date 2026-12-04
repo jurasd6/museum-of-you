@@ -49,6 +49,9 @@
 - E1-04 + F-03 (W7) przyjęte i scalone (d56d741), E2-07 przyjęte i scalone (4ecdbfc). Naprawione kodowanie `src/museum/navigation/index.ts` (e479a0f) — skan zależności Vite padał, przez co pierwsze e2e po `npm ci` bywało niestabilne. Na main (4ecdbfc): typecheck, lint, 414 testów, build, e2e 10/10. Pusty widok muzeum w aplikacji = brak E1-06 (scena jeszcze niepodpięta), nie błąd renderu.
 - **STOP 2026-12-03 ~23:10 (polecenie użytkownika):** przerwani World (E1-06, zlecone przed chwilą), Generator (E2-05, w toku) i Frontend (E2-08, w toku) — możliwe commity WIP na ich gałęziach, nic niescalone. Jutro: wznowić E1-06 → E1-07/E1-08 → zamknięcie etapu 1. Do zlecenia: nowy Exhibit Engineer (widoki 14 instalacji MVP), R-02 (review sceny i mobile), baza wydajności (code-splitting), eksport zdjęcia, integracja mobile po E1-06. U Generatora anulowano 2 zakolejkowane wiadomości — przy wznowieniu wysłać mu zlecenie E2-05 ponownie.
 
+- 2026-12-04 — Wznowiono E1-06 z 0af9311 i E2-05/F-02 z b1ecfc6 w trybie D-028. E2-08 czeka. Po odbiorze integracji sceny następują QA E1-07 i niezależny przegląd E1-08.
+- **E2-05 + F-02 przyjęte i scalone** (7f92414): GENERATOR_VERSION 2, 6 sal MVP, 17 typów z params, poprawki R-01 W1/W2/D1; testy generatora/layout 45/45; ~50 ms/layout w Node. Orchestrator: fixture migawki v2 + nagłówek linku share `#m=0.2.*`. Na main 426/430 testów — 4 oczekiwane do Frontend (i18n nowych eksponatów) i World (rejestr widoków 17 typów). World → E1-06; Frontend → uzupełnienie tłumaczeń przed E2-08.
+
 ## Pytania do użytkownika
 - (brak)
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
