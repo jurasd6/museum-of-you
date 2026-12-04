@@ -9,6 +9,7 @@ import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
 import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
+import { ContactShadows } from './ContactShadows'
 import { EmptyRoomNotices } from './EmptyRoomNotices'
 import { Exhibits } from './Exhibits'
 import { GalleryEnvironment } from './GalleryEnvironment'
@@ -223,6 +224,8 @@ export function MuseumScene({
           <Architecture layout={layout} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
           <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
+          {/* E3-09: contact shadows osobno od materiałów (E3-08) i tabliczek (E3-10). */}
+          <ContactShadows layout={layout} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
           {sceneExtras}
           <SceneLighting layout={layout} preset={preset} quality={quality} />
