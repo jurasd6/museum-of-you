@@ -1,7 +1,9 @@
-# Kierunek artystyczny 3D: Modern Gallery — Specyfikacja v0
+# Kierunek artystyczny 3D: Modern Gallery — Specyfikacja v0.1 (E2-10d)
 
-Źródło wymagań: `docs/PRODUCT.md` §12, §13, §15–19, §27–28, §30, §46; `docs/DECISIONS.md` D-005, D-008.  
+Źródło wymagań: `docs/PRODUCT.md` §12, §13, §15–19, §27–28, §30, §46; `docs/DECISIONS.md` D-005, D-008, D-022.  
 Cel: Spójna, realistycznie wyglądająca współczesna galeria sztuki (jak nowoczesne muzea architektury betonowo-drewnianej), w 100% wykonalna **geometrią proceduralną Three.js** bez zewnętrznych modeli i ciężkich tekstur w etapie 1.
+
+**E2-10d:** pełny kontrakt liczbowy PBR + świateł + tris Low + kadrów dla Scale Room i rzeźby Atrium → `docs/design/installations-mvp.md` **§6** (nadpisuje niejasności poniżej dla tych dwóch instalacji).
 
 ---
 
@@ -9,16 +11,17 @@ Cel: Spójna, realistycznie wyglądająca współczesna galeria sztuki (jak nowo
 
 Aby uniknąć płaskiego „plastikowego” wyglądu, powierzchnie różnicuje się wartością `roughness` i subtelnym proceduralnym szumem (opcjonalna lekka mapa chropowatości CanvasTexture 256×256 lub jednolita powierzchnia z dobrym oświetleniem):
 
-| Materiał | Zastosowanie | Color (Hex) | Roughness | Metalness | Uwagi |
-|---|---|---|---|---|---|
-| **Jasna ściana galeryjna** | Ściany wewnętrzne sal | `#EDEBE6` | `0.90` | `0.00` | Ciepła złamana biel (nigdy `#FFFFFF`, by nie przepalać reflektorów) |
-| **Beton architektoniczny** | Podłogi sal, portale przejść, ściany konstrukcyjne w Atrium | `#CFCBC4` (podłoga) / `#B8B3AA` (ściany akcentowe) | `0.82` | `0.02` | Matowy, delikatnie chłodniejszy niż tynk |
-| **Sufit akustyczny / tynk** | Sufity poza świetlikami | `#E3E0D9` | `0.95` | `0.00` | Rozprasza światło odbite |
-| **Drewno dębowe** | Cokoły, ławki galeryjne, ramy wykończeniowe, listwy | `#B08B5E` | `0.62` | `0.00` | Ociepla beton i biel ścian |
-| **Ciemna stal malowana** | Ramy drzwi/portali, obudowy reflektorów, stelaże instalacji | `#242422` | `0.45` | `0.65` | Wyraźne krawędzie architektoniczne |
-| **Mosiądz satynowy** | Detale tabliczek, pierścienie rzeźby Atrium, wybrane akcenty | `#A8844A` | `0.32` | `0.85` | Oszczędnie, jako akcent jakości |
-| **Szkło architektoniczne** | Gabloty, przegrody, świetliki | `#E8F0F2` | `0.08` | `0.05` | `transparent: true`, `opacity: 0.24`, `depthWrite: false` |
-| **Cokoły eksponatów** | Postumenty pod pojedyncze obiekty | `#2A2927` lub `#E2DFD7` | `0.70` | `0.05` | Kontrast do ustawionego obiektu |
+| Materiał | Zastosowanie | Color (Hex) | Roughness | Metalness | envMapIntensity | Uwagi |
+|---|---|---|---|---|---|---|
+| **Jasna ściana galeryjna** | Ściany wewnętrzne sal | `#EDEBE6` | `0.90` | `0.00` | `0.35` | Ciepła złamana biel (nigdy `#FFFFFF`, by nie przepalać reflektorów) |
+| **Beton architektoniczny** | Podłogi sal, portale przejść, ściany konstrukcyjne w Atrium | `#CFCBC4` (podłoga) / `#B8B3AA` (ściany akcentowe) | `0.82` | `0.02` | `0.35` | Matowy, delikatnie chłodniejszy niż tynk |
+| **Sufit akustyczny / tynk** | Sufity poza świetlikami | `#E3E0D9` | `0.95` | `0.00` | `0.30` | Rozprasza światło odbite |
+| **Drewno dębowe** | Cokoły, ławki galeryjne, ramy wykończeniowe, listwy | `#B08B5E` | `0.62` | `0.00` | `0.55` | Ociepla beton i biel ścian |
+| **Ciemna stal malowana** | Ramy drzwi/portali, obudowy reflektorów, stelaże instalacji | `#242422` | `0.45` | `0.65` | `0.70` | Wyraźne krawędzie architektoniczne |
+| **Mosiądz satynowy** | Detale tabliczek, pierścienie rzeźby Atrium, wybrane akcenty | `#A8844A` | `0.32` | `0.85` | `0.90` | Oszczędnie, jako akcent jakości |
+| **Szkło architektoniczne** | Gabloty, przegrody, świetliki | `#E8F0F2` | `0.08` | `0.05` | `1.10` | `transparent: true`, `opacity: 0.24`, `depthWrite: false` |
+| **Cokoły eksponatów** | Postumenty pod pojedyncze obiekty | `#2A2927` lub `#E2DFD7` | `0.70` | `0.05` | `0.40` | Kontrast do ustawionego obiektu |
+| **Ceramika / herbata / woda** (Scale + Habits) | Obiekty 1:1 i instancje | `#F2EFE9` / `#6E5A3E` / `#9AC2D6` | `0.38` / `0.42` / `0.10` | `0` / `0` / `0.05` | `0.45` / `0.40` / `0.85` | Woda: `opacity: 0.55` (Low → opaque) — pełna tabela w `installations-mvp.md` §6.1 |
 
 ---
 
@@ -34,9 +37,10 @@ Nastrój: **jasny, spokojny, dzienny** — jak w muzeum ze świetlikami dachowym
   - Cienie włączone wyłącznie dla tego jednego źródła na presetach `Medium` / `High` (na `Low` i mobile cienie wyłączone lub uproszczone zgodnie z §46).
 - **Reflektory nad eksponatami:**
   - Temperatura: ciepła galeryjna `~3300K` (`#FFE6C7`).
-  - Na desktopie (`High`): lekki `SpotLight` (bez rzucania cieni lub max 2 aktywne w bieżącej sali).
-  - Na `Low` / mobile: geometryczna oprawa na suficie + delikatny półprzezroczysty stożek światła (additive/alpha gradient mesh) lub `PointLight` o małym zasięgu (`distance: 5`), by utrzymać ≥ 30 FPS.
-- **Świetliki dachowe:** Emisyjne prostokąty w suficie Atrium i dużych hal (`emissive: #FFFDF7`, `emissiveIntensity: 0.85`), które dają czytelny punkt orientacyjny w górze.
+  - Na desktopie (`High`): lekki `SpotLight` (bez rzucania cieni lub max 2 aktywne w bieżącej sali; Scale Room High: Hero + 2× matryca — `installations-mvp.md` §6.2).
+  - Domyślne parametry `SpotLight`: `decay: 2`, `penumbra: 0.45–0.55`, `angle: 0.35–0.55 rad`, `distance: 6–14 m` wg sali.
+  - Na `Low` / mobile: `PointLight` (`distance: 5–8`) zamiast spotów matrycy; geometryczna oprawa + opcjonalny półprzezroczysty stożek (bez dodatkowego światła).
+- **Świetliki dachowe:** Emisyjne prostokąty w suficie Atrium i dużych hal (`emissive: #FFFDF7`, `emissiveIntensity: 0.85` High / `0.55` Low), które dają czytelny punkt orientacyjny w górze.
 
 ---
 
@@ -83,6 +87,7 @@ Rzeźba stoi na niskim okrągłym postumencie (`średnica 3.6 m`, `wysokość 0.
   - **Proporcje szerokości modułów:** odzwierciedlają udział głównych kategorii czasu (sen, praca/nauka, czas cyfrowy, ruch).
   - **Akcenty mosiężne i kąt skrętu:** deterministycznie z seeda oraz wybranych zainteresowań z kroku 8.
 - **Animacja:** Bardzo powolna, medytacyjna rotacja wybranego pierścienia (`0.05 rad/s`), wyłączana przy `prefers-reduced-motion`.
+- **Budżet (E2-10d):** High `≤ 4 500` tris / `≤ 4` DC; Low/mobile **`≤ 2 000` tris / `≤ 3` DC**; kadry Foto `shot.atr.*` w `installations-mvp.md` §6.4.
 
 ---
 
