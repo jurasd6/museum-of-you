@@ -74,7 +74,8 @@ Prace przygotowawcze (już zrobione):
 | E2-14 | #19 Presety jakości Low/Medium/High/Auto w renderingu + ustawienia (cienie, DPR, instancing) | 3 Architect (+ World API) | E1-04 | done (scalone `dc8c61f` z `d0851d2`) |
 | E2-15 | #20 Dostępność: katalog bez WebGL, tour bez FPP, reducedMotion wyłącza animacje Scale/Future, czułość w menu | 11 Mobile | E2-07b, E2-09 | done (scalone `8a2cb3e` / `52fc118`) |
 | E2-13 | #16 Eksport zdjęcia: tryb F, ukrycie HUD, FOV, 9:16/1:1/16:9/4:5, PNG/JPEG | 10 Frontend (+ World capture) | E1-06 | done (scalone `0a14271` z `5b302fe`) |
-| E2-13w | Capture API sceny + 7 presetów kamery §6.4 (gl.read / toBlob PNG|JPEG) dla trybu Foto | 5+7+9 World | E2-10, E2-10d | in-progress (`agent/world/E2-13w`) |
+| E2-13w | Capture API sceny + 7 presetów kamery §6.4 (gl.read / toBlob PNG|JPEG) dla trybu Foto | 5+7+9 World | E2-10, E2-10d | done (scalone `4bb8c7a` z `02ba692`; +E2-13 setFov/captureCanvas) |
+| F-09 | R-02 D1: FutureScenarioView — `reducedMotion \|\| prefersReducedMotion()` jak Scale/Atrium | 5+7+9 World | R-02 | in-progress (`agent/world/F-09`) |
 | E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | in-progress (`agent/frontend/E2-16`) |
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | done (scalone `bdf555e` z `d4ad0a8`) |
 | E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | done (scalone `6dc36ab` z `780750e`) |

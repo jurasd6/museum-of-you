@@ -77,6 +77,7 @@
 - **E2-11-meshes przyjęte** (`6dc36ab` z `780750e`): `pizza` + `kilometre` (+alias `km`) w objects.ts; STANDING dla kilometre; views 86/86.
 - **E2-13 przyjęte** (`0a14271`): tryb Foto (F) — HUD off, letterbox, 16:9|4:5|1:1|9:16, FOV, PNG/JPEG, `MuseumSceneApi.setFov`/`captureCanvas`. photo tests 16/16. Zlecone: E2-16 Frontend; E2-17 Mobile; World E2-13w = tylko 7 presetów kamery §6.4 (capture już w E2-13).
 - **R-02 przyjęte** (`52c7cb0`): 0 krytycznych, 3 ważne, 2 drobne. Share/XSS/D-014/Dexie/v2 OK. **W3 zamknięte** (E2-11b i18n). Zlecone: F-07 Frontend (W1 mvp w zapisie), F-08 Architect (W2 quality auto vs coarse). D1/D2 później.
+- **E2-13w przyjęte** (`4bb8c7a`): 7 presetów §6.4 + `capturePhoto`/`applyPhotoShot` w MuseumSceneApi (zmerge z E2-13). photo tests OK. Zlecone F-09 (R-02 D1 Future reducedMotion).
 
 ## Pytania do użytkownika
 - (brak)
