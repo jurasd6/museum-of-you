@@ -79,7 +79,8 @@
 - **R-02 przyjęte** (`52c7cb0`): 0 krytycznych, 3 ważne, 2 drobne. Share/XSS/D-014/Dexie/v2 OK. **W3 zamknięte** (E2-11b i18n). Zlecone: F-07 Frontend (W1 mvp w zapisie), F-08 Architect (W2 quality auto vs coarse). D1/D2 później.
 - **E2-13w przyjęte** (`4bb8c7a`): 7 presetów §6.4 + `capturePhoto`/`applyPhotoShot` w MuseumSceneApi (zmerge z E2-13). photo tests OK. Zlecone F-09 (R-02 D1 Future reducedMotion).
 - **F-08 przyjęte** (`21eb63e`): `detectTouchPrimary` tylko coarse; hybrid laptop → auto=medium; quality 9/9.
-- **E2-17 przyjęte** (`1df758f`): e2e slice-flow+mobile 10/10 — Foto F, reducedMotion+tour, touch HUD/`isMobile`.
+- **E2-17 przyjęte** (`1df758f`): e2e slice-flow+mobile 10/10 — Foto F, reducedMotion+tour, touch HUD/`isMobile`. Orchestrator: 10/10 lokalnie.
+- **E2-16 przyjęte** (`673bd83`): regeneracja z zachowanym seedem/nazwą/settings; editMuseum.session tests. Zlecone E2-21 (build, bez publikacji). Otwarte: F-07 W1 mvp w zapisie.
 
 ## Pytania do użytkownika
 - (brak)
