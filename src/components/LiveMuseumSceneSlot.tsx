@@ -13,6 +13,18 @@ declare global {
       player: PlayerState
       layoutSeed: number
       exhibitIds: readonly string[]
+      rooms: readonly {
+        id: string
+        kind: string
+        bounds: { x: number; z: number; width: number; depth: number }
+        entrance: readonly [number, number, number]
+      }[]
+      doors: readonly {
+        id: string
+        bounds: { x: number; z: number; width: number; depth: number }
+        fromRoomId: string
+        toRoomId: string
+      }[]
       stats: () => RenderStats
       teleport: (x: number, z: number, yaw?: number) => void
       returnToAtrium: () => void
@@ -64,6 +76,7 @@ export function LiveMuseumSceneSlot({
 
   useEffect(() => {
     if (import.meta.env.PROD) return
+    const moduleRoom = new Map(layout.modules.map(m => [m.id, m.roomId]))
     const debug = {
       get ready() {
         return api.current !== undefined
@@ -73,6 +86,18 @@ export function LiveMuseumSceneSlot({
       },
       layoutSeed: layout.seed,
       exhibitIds: layout.exhibits.map(e => e.id),
+      rooms: layout.rooms.map(r => ({
+        id: r.id,
+        kind: r.kind,
+        bounds: r.bounds,
+        entrance: r.entrance,
+      })),
+      doors: layout.doors.map(d => ({
+        id: d.id,
+        bounds: d.bounds,
+        fromRoomId: moduleRoom.get(d.from.moduleId) ?? '',
+        toRoomId: moduleRoom.get(d.to.moduleId) ?? '',
+      })),
       stats: () => api.current?.getRenderStats() ?? { drawCalls: 0, triangles: 0, geometries: 0, textures: 0 },
       teleport: (x: number, z: number, yaw?: number) => api.current?.teleport(x, z, yaw),
       returnToAtrium: () => api.current?.returnToAtrium(),

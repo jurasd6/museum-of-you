@@ -120,6 +120,13 @@ test('demo profile → museum with real triangles', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => window.__museumAppDebug!.stats().triangles))
     .toBeGreaterThan(1000)
+  // E3-01: demo też na MVP_ROOMS
+  await page.keyboard.press('m')
+  await expect(page.getByTestId('museum-map')).toBeVisible()
+  for (const room of ['atrium', 'time', 'habits', 'digital', 'future', 'scale']) {
+    await expect(page.getByTestId(`map-room-${room}`)).toBeVisible()
+  }
+  await page.getByTestId('map-close-btn').click()
   if (process.env.SCREENSHOT_HANDOFF) {
     await page.screenshot({ path: 'docs/handoff/E1-06/app-demo-museum.png', fullPage: false })
   }
@@ -154,6 +161,10 @@ test('map teleport to Hall of Habits and Home returns to Atrium', async ({ page 
 
   await page.keyboard.press('m')
   await expect(page.getByTestId('museum-map')).toBeVisible()
+  // E3-01: Quick → MVP_ROOMS (6 sal na mapie)
+  for (const room of ['atrium', 'time', 'habits', 'digital', 'future', 'scale']) {
+    await expect(page.getByTestId(`map-room-${room}`)).toBeVisible()
+  }
   await page.getByTestId('map-room-habits').click()
   await expect(page.getByTestId('hud-room-label')).toHaveText('Hall of Habits')
 
