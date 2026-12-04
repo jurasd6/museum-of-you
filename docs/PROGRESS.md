@@ -68,6 +68,7 @@
 - **D-029:** prywatne `origin` GitHub; po każdym scaleniu `git push origin main` (bez force).
 - **E2-10d przyjęte** (`cb35967`): `installations-mvp.md` v1.1 §6 — PBR/envMap, rig świateł Atrium/Scale, capy tris Low, 7 kadrów Foto. World E2-10 ma kontrakt.
 - **E2-15 przyjęte** (`8a2cb3e`): `reducedMotion` → Scale/Future/Atrium; czułość Esc→desktop; a11y 8/8, mobile e2e 1/1.
+- **E2-11 przyjęte** (`c807036`): Quick `pizza` + `km`, statistic-ids, object-wall; vitest 124 w zakresie. Zlecone E2-11b (Frontend UI). World: geometrie mesh pizza/kilometre jeśli brak.
 
 ## Pytania do użytkownika
 - (brak)
