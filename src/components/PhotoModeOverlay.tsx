@@ -16,6 +16,8 @@ export interface PhotoModeOverlayProps {
   viewportWidth: number
   viewportHeight: number
   capturing?: boolean
+  /** Guest session: keep the refresh-keeps-#m= notice visible while framing (R-03 D2). */
+  guestMode?: boolean
   onAspectChange: (id: PhotoAspectId) => void
   onFovChange: (fov: number) => void
   onFormatChange: (format: PhotoFileFormat) => void
@@ -31,6 +33,7 @@ export function PhotoModeOverlay({
   viewportWidth,
   viewportHeight,
   capturing = false,
+  guestMode = false,
   onAspectChange,
   onFovChange,
   onFormatChange,
@@ -78,6 +81,19 @@ export function PhotoModeOverlay({
           }}
         />
       </div>
+
+      {/* Guest refresh notice stays readable in Foto mode (R-03 D2). DOM-only: never part of the canvas capture. */}
+      {guestMode && (
+        <div className="absolute inset-x-0 top-2 flex justify-center px-3">
+          <p
+            role="status"
+            data-testid="photo-guest-refresh-notice"
+            className="pointer-events-none max-w-[min(92vw,28rem)] rounded-[var(--radius-xs)] border border-[#E3B341]/50 bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-center text-[11px] leading-snug text-[var(--color-hud-text-primary)] backdrop-blur-md"
+          >
+            {t('guest.refreshNotice')}
+          </p>
+        </div>
+      )}
 
       {/* Toolbar */}
       <div

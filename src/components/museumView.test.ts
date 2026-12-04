@@ -83,4 +83,22 @@ describe('MuseumView', () => {
     expect(screen.getByTestId('museum-empty-canvas')).toBeTruthy()
     expect(screen.getByTestId('museum-hud')).toBeTruthy()
   })
+
+  it('F-13: guest refresh notice remains visible after entering Foto mode (F)', () => {
+    const layout = buildPreviewLayout()
+    render(
+      createElement(MuseumView, {
+        layout,
+        guestMode: true,
+        onEditAnswers: vi.fn(),
+        onExitHome: vi.fn(),
+      }),
+    )
+
+    expect(screen.getByTestId('hud-guest-refresh-notice')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'f' })
+    expect(screen.getByTestId('photo-mode')).toBeTruthy()
+    expect(screen.queryByTestId('museum-hud')).toBeNull()
+    expect(screen.getByTestId('photo-guest-refresh-notice').textContent).toContain('Refreshing')
+  })
 })

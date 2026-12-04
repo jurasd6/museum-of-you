@@ -601,6 +601,7 @@ export function MuseumView({
           viewportWidth={viewportSize.width}
           viewportHeight={viewportSize.height}
           capturing={photoCapturing}
+          guestMode={guestMode}
           onAspectChange={setPhotoAspect}
           onFovChange={next => {
             setPhotoFov(next)
