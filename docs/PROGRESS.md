@@ -59,6 +59,7 @@
 - **2026-12-04 ~18:05 (pilne użytkownika / Cursor Auto):** równolegle zlecone (max 4): Frontend — rebase E2-08 `06451d7` + most scena↔zapis; Reviewer — E1-08; Mobile — E1-07 QA e2e; World — E2-09 pełne widoki 17 instalacji (Scale Room priorytet). Modele bez zmian. Kolejka po scaleniach: R-02, wydajność, rozszerzony onboarding.
 - **E1-07 przyjęte** (`db68a27`): rozszerzony `e2e/slice-flow` — Quick skip/filled, demo, inspect, mapa+Home, Esc, mobile HUD; Orchestrator: 12/12 (slice-flow+smoke+mobile). SwiftShader only.
 - **E2-08 przyjęte** (merge `968af9f` z `agent/frontend/E2-08-rebase`): zapis IDX, lista muzeów, `.museum`, share `#m=0.2.`, gość, most `liveScene`+`sessionLayout` z E1-06/E2-07b. Orchestrator: typecheck/lint, vitest **447/447**, e2e slice/smoke/share 16/16 + handoff. Handoff: `docs/handoff/E2-08/`.
+- **E1-08 przyjęte** (`36eef3f`): 0 krytycznych, 4 ważne, 2 drobne. Najważniejsze W1: prywatny `buildMuseum` bez `buildMvpInputs` → brak week-168/wall-of-days/hourglass. Poprawki: World F-04 (W1), Frontend F-05 (W2–W3), Mobile F-06 (W4). D1–D2 później.
 
 ## Pytania do użytkownika
 - (brak)
