@@ -1,7 +1,12 @@
 import type { Exhibit } from '../../core/schema'
+import {
+  formatStatisticHeadline,
+  formatUnitLabel,
+  resolveStatisticMethodLabel,
+} from '../../localization'
 import type { EmptyRoomLabel, ExhibitLabel } from '../../museum/exhibits/views'
 
-/** Teksty harnessu (dev-only, angielskie literały) — aplikacja dostarcza własne przez słowniki i `Intl`. */
+/** Teksty harnessu (dev-only) — metody i jednostki z i18n EN, bez surowych kluczy na tabliczce. */
 const NAMES: Readonly<Record<string, { title: string; noun: string }>> = {
   'coffee.total': { title: 'Cups of coffee', noun: 'cups' },
   'tea.total': { title: 'Cups of tea', noun: 'cups' },
@@ -21,14 +26,17 @@ const number = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
 export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
   const { statistic, scale } = exhibit
   const known = NAMES[statistic.id.replace(/\.year-/, '.')] ?? { title: statistic.id, noun: statistic.unit }
+  const headline = formatStatisticHeadline(statistic, 'en')
+  const unitLabel = formatUnitLabel(headline.rounded, statistic.unit, 'en')
+  const method = resolveStatisticMethodLabel(statistic.method, 'en')
   const legend = scale && scale.unitsPerModel > 1
     ? `1 model = ${number.format(scale.unitsPerModel)} ${known.noun}` + (scale.remainder > 0 ? ` · +${number.format(scale.remainder)} shown apart` : '')
     : undefined
   return {
     title: known.title,
-    value: `${number.format(statistic.value)} ${known.noun}`,
+    value: `${headline.formatted} ${unitLabel}`.trim(),
     kindLabel: KIND[statistic.kind],
-    method: `Method: ${statistic.method} (${statistic.id})`,
+    method,
     ...(legend && { scaleLegend: legend }),
     hint: '[E] Details',
   }

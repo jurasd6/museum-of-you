@@ -13,6 +13,39 @@ export interface MuseumMapProps {
   onClose: () => void
 }
 
+/** Target on-screen size for room labels (~11 px at the map's max SVG height). */
+const MAP_SVG_MAX_PX = 380
+const MAP_LABEL_MIN_PX = 11
+
+export function mapLabelLayout(
+  bounds: { x: number; z: number; width: number; depth: number },
+  label: string,
+  viewBoxHeight: number,
+): {
+  fontSize: number
+  x: number
+  y: number
+  outside: boolean
+} {
+  const cx = bounds.x + bounds.width / 2
+  const cz = bounds.z + bounds.depth / 2
+  const pxPerUnit = MAP_SVG_MAX_PX / Math.max(viewBoxHeight, 1)
+  const minFont = MAP_LABEL_MIN_PX / pxPerUnit
+  const fitted = Math.min(
+    2.2,
+    (bounds.width * 0.82) / Math.max(5, label.length * 0.56),
+  )
+  const fitsInside =
+    fitted >= minFont && bounds.depth >= minFont * 1.35 && bounds.width >= minFont * 3
+  if (fitsInside) {
+    return { fontSize: Math.max(minFont, fitted), x: cx, y: cz, outside: false }
+  }
+  // Small rooms: keep a readable size and park the label just outside the footprint.
+  const fontSize = Math.max(minFont, Math.min(1.35, fitted * 1.15))
+  const offset = bounds.depth / 2 + fontSize * 0.85
+  return { fontSize, x: cx, y: cz + offset, outside: true }
+}
+
 function computeViewBox(layout: MuseumLayout): {
   minX: number
   minZ: number
@@ -158,8 +191,7 @@ export function MuseumMap({
                 const { x, z, width, depth } = mapRoom.bounds
                 const isCurrent = mapRoom.roomId === currentRoomId
                 const label = getRoomLabel(mapRoom.roomId)
-                const cx = x + width / 2
-                const cz = z + depth / 2
+                const placement = mapLabelLayout(mapRoom.bounds, label, vb.height)
 
                 return (
                   <g
@@ -187,16 +219,26 @@ export function MuseumMap({
                       stroke={isCurrent ? '#F7F6F2' : 'rgba(247, 246, 242, 0.45)'}
                       strokeWidth={isCurrent ? 0.45 : 0.25}
                     />
+                    {placement.outside && (
+                      <line
+                        x1={x + width / 2}
+                        y1={z + depth / 2}
+                        x2={placement.x}
+                        y2={placement.y - placement.fontSize * 0.35}
+                        stroke="rgba(247, 246, 242, 0.45)"
+                        strokeWidth={0.12}
+                        aria-hidden="true"
+                      />
+                    )}
                     <text
-                      x={cx}
-                      y={cz}
+                      data-testid={`map-room-label-${mapRoom.roomId}`}
+                      data-outside={placement.outside ? 'true' : 'false'}
+                      x={placement.x}
+                      y={placement.y}
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="#F7F6F2"
-                      fontSize={Math.max(
-                        0.65,
-                        Math.min(2.2, (width * 0.82) / Math.max(5, label.length * 0.56)),
-                      )}
+                      fontSize={placement.fontSize}
                       fontFamily="Inter, system-ui, sans-serif"
                       fontWeight={isCurrent ? 600 : 500}
                     >
