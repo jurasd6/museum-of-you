@@ -82,8 +82,8 @@ Jednostka zawsze `hour` (`stat.unit.hour.*`). Klucze nowe: `plaque.activity.<id>
 | Sytuacja | Reguła tekstu | PL / EN przykład |
 |---|---|---|
 | Liczba całkowita ≥ 10, fakt/obliczenie | pełna liczba, separator tysięcy z `formatNumber` | `8 766 filiżanek` / `8,766 cups` |
-| Szacunek | „≈" + liczba zaokrąglona wg `roundForDisplay` (4 cyfry znaczące od ≥ 10 000) | `≈ 93 504 godz.` / `≈ 93,504 h` |
-| 1 ≤ liczba < 10, niecałkowita | 1 miejsce po przecinku | `2,4 godz.` / `2.4 h` |
+| Szacunek | „≈" + liczba jak z `formatStatisticHeadline` (całkowita od ≥ 10, jedno miejsce po przecinku poniżej 10; **nie** `roundForDisplay`) | `≈ 93 504 godz.` / `≈ 93,504 h` |
+| 1 ≤ liczba < 10, niecałkowita | 1 miejsce po przecinku (polityka `formatStatisticHeadline`; zmiana na więcej miejsc to decyzja Orchestratora) | `2,4 godz.` / `2.4 h` |
 | 0 < liczba < 0,1 | **„< 0,1"** zamiast „0" (dziś `roundStatisticValue` daje „0" — błąd, §10 pkt 2) | `< 0,1 filiżanki` / `< 0.1 cups` |
 | liczba dokładnie 0 (deklaracja „0") | eksponat **nie powstaje**; zob. §2.2 | — |
 | ≥ 1 000 000 na `far` (mało miejsca) | skrót: PL `1,2 mln`, EN `1.2 M`; na `near`/panelu pełna liczba | `≈ 1,2 mln stron` / `≈ 1.2 M pages` |
@@ -114,9 +114,9 @@ Każda tabliczka musi mówić, czego dotyczy liczba. Sufiks po `value` w `legend
 
 | Statystyka | PL | EN |
 |---|---|---|
-| `*.total`, `*.hours` | `łącznie, od początku nawyku` | `in total, since you started` |
+| `*.total`, `*.hours` | `łącznie, od początku nawyku do dziś lub do jego końca (bez przerw)` | `in total, from the start until today or its end (minus breaks)` |
 | `*.year-total`, `*.year-hours` | `w typowym roku` | `in a typical year` |
-| `*.rate` | `dziennie` | `per day` |
+| `*.rate` | `średnio na dzień` (także przy deklaracji tygodniowej) | `on average per day` |
 | `work-study.workday-hours` | `w dniu pracy lub nauki` | `per work or study day` |
 | `future-*` | `za {years} lat` / `za 1 rok` | `in {years} years` / `in 1 year` |
 
@@ -172,16 +172,16 @@ Komponenty zdania `compare` — wszystkie zbudowane z istniejących `ref.*` (źr
 | **C. Czas** | godziny | godziny → doby lub lata (§4.3) | j.w. |
 | **D. Instalacja** | sztuki, strony, kroki | `Jeden model na cokole to {model}. Ściana ma ich {models}, po {u} {noun} każdy.` | `One model on the plinth is a {model}. The wall holds {models}, each standing for {u} {noun}.` |
 | **E. Grupy po dziesięć** | tylko panel, gdy `scaleStory` zwraca `groups-of-ten` | `Dla porządku: to {g} grup po dziesięć. To umowne liczenie, nie prawdziwy przelicznik.` | `For counting: that is {g} groups of ten. A counting convention, not a real-world conversion.` |
-| **F. Brak porównania** | kroki, strony, sztuki bez wymiaru modelu | `Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.` | `We don't convert this into a distance or height — we don't know your stride or your books.` |
+| **F. Brak porównania** | kroki, strony, sztuki **bez wymiaru modelu** (`scaleCandidates`/Scale Room wywołuje `scaleStory` bez wymiaru, więc tam zawsze `groups-of-ten`; z wymiarem modelu `extent-line` daje długość rzędu modeli i porównanie z `ref.*` — to długość modeli w muzeum, nie kroków) | `Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.` | `We don't convert this into a distance or height — we don't know your stride or your books.` |
 
-„raz/razy/raza": PL `1` → „raz", `2–4` → „razy", `5+` → „razy", ułamki → „raza". Przykład: `Maraton: 42,195 km. Twój wynik to około 433 razy tyle.` (dla 18 262,5 km; `compareStatistic` wybiera największą referencję ≤ wartości = maraton).
+„raz/razy/raza": PL `1` → „raz", `2–4` → „razy", `5+` → „razy", ułamki → „raza". Przykład (`compareStatistic`): `Maraton: 42,195 km. Twój wynik to około 433 razy tyle.` (dla 18 262,5 km).
 
 ### 4.1 Etykiety referencji (istniejące `ref.*`, źródło w panelu)
 
 | `ref.*` | Wartość | Etykieta (EN, istniejąca) | Źródło (z `references.ts`) | Rodzaj |
 |---|---|---|---|---|
-| `earth-equator` | 40 075,017 km | Earth's equatorial circumference | NASA NSSDCA Earth Fact Sheet | obliczenie |
-| `earth-moon` | 384 400 km | Mean Earth–Moon distance | NASA NSSDCA Moon Fact Sheet | fakt |
+| `earth-equator` | ≈ 40 075 km | Earth's equatorial circumference | NASA NSSDCA Earth Fact Sheet | obliczenie |
+| `earth-moon` | 384 400 km (półoś wielka orbity użyta jako średnia — zachować kwalifikator w panelu) | Mean Earth–Moon distance | NASA NSSDCA Moon Fact Sheet | fakt |
 | `marathon` | 42,195 km | Marathon distance | World Athletics, Book C | fakt |
 | `football-pitch-min` | 100 m | Minimum international football pitch length | IFAB Laws of the Game, 1.4 | fakt |
 | `liberty-torch` | 92,99 m | Statue of Liberty from ground to torch tip | NPS Statue Statistics | fakt |
@@ -200,7 +200,7 @@ Przy porównaniu do `year`/`year-hours` odznaka porównania to Szacunek (zgodnie
 
 ### 4.2 Km i litry
 
-- km: wariant A/B z listy powyżej. Przykład (wartość przykładowa 18 262,5 km): PL `Maraton: 42,195 km. Twój wynik to około 433 razy tyle.`; EN `Marathon distance: 42.195 km. Your total is about 433 times that.` Gdy wartość < 100 m (np. 0,05 km): `Minimalna długość boiska (IFAB): 100 m. Twój wynik to około 50% tego.`
+- km: wariant A/B z listy powyżej. Przykład (wartość przykładowa 18 262,5 km): PL `Maraton: 42,195 km. Twój wynik to około 433 razy tyle.`; EN `Marathon distance: 42.195 km. Your total is about 433 times that.` Uwaga: `scaleStory` wybiera referencję **najbliższą wg ilorazu**, `compareStatistic` — **największą ≤ wartości**; tekst bierze liczbę z funkcji, której wynik pokazuje dany panel. Dla 18 262,5 km `scaleStory` (Scale Room, `scaleCandidates`) daje `earth-equator` (≈ 46% obwodu), a `compareStatistic` — maraton (≈ 433 razy). Wariant B (< 1) w `compareStatistic` pojawia się tylko poniżej 2,44 m; przykład `scaleStory` dla 0,05 km: `Wysokość Statuy Wolności do pochodni (NPS): 92,99 m. Twój wynik to około 54% tego.`
 - litry (gdy woda podana w litrach, nie w szklankach): ściana przedmiotów **nie** powstaje (`objectWallAccepts`); licznik z porównaniem do `metre-cube` (1000 l) / `soda-can` / `juice-box` / `olympic-pool-min`. Tekst: wariant A/B, plus: `Przykład z tabeli NIST, nie typowa puszka.` dla `soda-can`/`juice-box`.
 
 ### 4.3 Czas (godziny → doby/lata)
@@ -211,7 +211,7 @@ Dla `hour`: poniżej 8 766 h porównanie w dobach (24 h, NIST), od 8 766 h w lat
 |---|---|---|
 | < 8 766 h | `To około {d} pełnych dób, jedna po drugiej.` | `That is about {d} whole days, back to back.` |
 | ≥ 8 766 h | `Gdyby zebrać te godziny w jeden ciąg, bez przerw: około {y} lat.` | `Put end to end without a break, that is about {y} years.` |
-| przykład: ≈ 93 504 h snu | `Gdyby zebrać te godziny w jeden ciąg, bez przerw: około 10,7 roku.` | `Put end to end without a break, that is about 10.7 years.` |
+| przykład: ≈ 93 504 h snu | `Gdyby zebrać te godziny w jeden ciąg, bez przerw: około 11 lat.` | `Put end to end without a break, that is about 11 years.` |
 
 (`{y}` odmiana PL: 1 rok, 2–4 lata, 5+ lat, ułamki „roku" — przez `stat.unit.year.*`.)
 
@@ -283,7 +283,7 @@ Przykład (dane przykładowe):
 
 | PL | EN |
 |---|---|
-| `Kawa — 8 766 filiżanek kawy (Obliczenie), łącznie od początku nawyku. Dzienna porcja przez każdy dzień od 20. roku życia, bez przerw. Źródło: Deklaracja: Kawa. Zobacz w sali Nawyków.` | `Coffee — 8,766 cups of coffee (Calculated), in total since you started. Your daily amount, every day since age 20, minus any breaks. Source: Declared: Coffee. Show in Hall of Habits.` |
+| `Kawa — ≈ 8 766 filiżanek kawy (Szacunek), łącznie od początku nawyku do dziś. Dzienna porcja przez każdy dzień od 20. roku życia, bez przerw. Źródło: Deklaracja: Kawa. Zobacz w sali Nawyków.` | `Coffee — ≈ 8,766 cups of coffee (Estimate), in total since you started until today. Your daily amount, every day since age 20, minus any breaks. Source: Declared: Coffee. Show in Hall of Habits.` |
 
 Reguły:
 - Liczba pozycji = `min(3, scaleCandidates.length)`; kolejność = kolejność z `scaleCandidates` (stabilna, rosnący leksykograficznie przy remisie).
@@ -305,7 +305,7 @@ Konwencja kluczy: istniejące `exhibit.<type>.<statId|activity>.title|descriptio
 | Pole | PL | EN |
 |---|---|---|
 | title | `Oś życia` | `Life Timeline` |
-| what | `Kładka przez Twoje lata: każdy odcinek to rok życia, a kolorowe pasy pokazują, kiedy zaczęły się nawyki.` | `A walkway through your years: each section is a year of life, coloured bands show when your habits began.` |
+| what | `Kładka przez Twoje lata: każdy odcinek to rok życia, a kolorowe pasy pokazują, kiedy nawyki trwały (początek, koniec i przerwy).` | `A walkway through your years: each section is a year of life, coloured bands show when your habits were going (start, end and breaks).` |
 | value | `≈ {n} dni` | `≈ {n} days` |
 | badge | Szacunek | Estimate |
 | how | `life-days` (§3) | `life-days` (§3) |
@@ -333,9 +333,9 @@ Konwencja kluczy: istniejące `exhibit.<type>.<statId|activity>.title|descriptio
 | what — rozłączne | `Cały tydzień w 168 polach, jedno pole to jedna godzina; kolory pokazują, na co ją przeznaczasz.` | `A whole week in 168 cells, one cell per hour; colours show what you use it for.` |
 | what — nakładanie | `Niektóre zajęcia dzieją się jednocześnie (np. muzyka w tle), więc każde pokazujemy osobno, bez sumy.` | `Some activities happen at once (e.g. music in the background), so each is shown separately, with no total.` |
 | what — przekroczenie | `Podane godziny razem dają więcej niż 168 — część zajęć się nakłada. Pokazujemy je osobno.` | `The hours you gave add up to more than 168, so some activities overlap. We show them separately.` |
-| value — rozłączne | `{x} z 168 godz.` (x = `declaredSum`) | `{x} of 168 h` |
+| value — rozłączne | `{x} z 168 godz.` (x = `declaredSum`; **tylko** gdy `additive` i bez przekroczenia 168, inaczej wariant „udziały osobno") | `{x} of 168 h` |
 | value — nakładanie | `168 godz. · udziały osobno` | `168 h · shares shown separately` |
-| badge | Obliczenie | Calculated |
+| badge | z `kind` rekordu; kolekcja bez jednego rekordu: badge „zależnie od wiersza" (`kind` każdego wiersza w panelu) | from the record's `kind`; for collections: “depends on row” |
 | how | wiersz „tydzień 168" z §3 | row “week 168” in §3 |
 | compare | `{u} godz. bez przypisanego zajęcia.` (tylko gdy `additive`; **nie** „wolny czas") | `{u} h with no assigned activity.` |
 | przypis `omitted` | `Pominięto (brak liczby dni w tygodniu): {lista}.` | `Left out (days per week missing): {list}.` |
@@ -348,7 +348,7 @@ Konwencja kluczy: istniejące `exhibit.<type>.<statId|activity>.title|descriptio
 | what — `balanced` | `Jedna doba, 24 godziny, podzielona na Twoje zajęcia; reszta to czas bez przypisanego zajęcia.` | `One day, 24 hours, split between your activities; the rest has no assigned activity.` |
 | what — nie `balanced` | `Zajęcia mogą się nakładać, więc pokazujemy je osobno, bez sumy do 24 godzin.` | `Activities may overlap, so we show them separately, without adding up to 24 hours.` |
 | value | `{x} z 24 godz.` (balanced) / `24 godz. · udziały osobno` | `{x} of 24 h` / `24 h · shares shown separately` |
-| badge | Obliczenie | Calculated |
+| badge | jak w tygodniu: `kind` rekordu / „zależnie od wiersza" | as for the week |
 | how | `hourglass` | `hourglass` |
 | compare (balanced) | `Reszta doby: {r} godz. bez przypisanego zajęcia.` | `Rest of the day: {r} h with no assigned activity.` |
 
@@ -374,8 +374,8 @@ Dla `<activity>` ∈ {`sleep`, `work-study`, `screen`, `music`, `movement`}; w S
 | `work-study.workday-hours` | `Tyle godzin trwa Twój dzień pracy lub nauki. Bez liczby dni w tygodniu nie liczymy sumy.` | `The length of your work or study day. Without days per week, we don't total it.` | `{n} godz.` | w dniu pracy lub nauki |
 
 - how: `hours-total` / `hours-total-dates` / `year-hours` / `workday-declared`; dla snu przy braku początku `sleep-from-birth`.
-- compare: §4.3 (doby/lata). Przykład sen ≈ 93 504 godz.: `Gdyby zebrać te godziny w jeden ciąg, bez przerw: około 10,7 roku.`
-- badge: Szacunek dla sumy życia ze względu na wiek/przedział lub sen od urodzenia; Obliczenie dla `year-hours` przy znanej stawce; Fakt dla `workday-declared`.
+- compare: §4.3 (doby/lata). Przykład sen ≈ 93 504 godz.: `Gdyby zebrać te godziny w jeden ciąg, bez przerw: około 11 lat.`
+- badge: zawsze z `kind` rekordu (suma od wieku = Szacunek; `year-hours` Obliczenie lub Szacunek przy przedziale wieku/65+; `workday-declared` Fakt).
 
 #### `spatial-chart` — `exhibit.spatial-chart.*` (Sala Czasu lub Cyfrowa)
 
@@ -387,7 +387,7 @@ Dla `<activity>` ∈ {`sleep`, `work-study`, `screen`, `music`, `movement`}; w S
 | pod kolumną | `{zajęcie} · {h} godz.` | `{activity} · {h} h` |
 | how | `year-hours` | `year-hours` |
 | compare | `Rok ma 8 766 godzin (umownie).` | `A year has 8,766 hours (by convention).` |
-| badge | Obliczenie | Calculated |
+| badge | `kind` rekordu kolumny (`year-hours` bywa Szacunkiem przy przedziale wieku) | `kind` of the column's record |
 
 ### 6.2 Sala Nawyków (`habits`)
 
@@ -402,19 +402,19 @@ Dla 7 nawyków z §1.1. Szablony z `{noun}`, `{unit}`, `{model}`, `{verb}` z tab
 | what — skala 1:1 | `Każdy model na ścianie to jedna {model}. Przed ścianą stoi jeden w naturalnym rozmiarze.` | `Each model on the wall is one {model}. One at natural size stands in front of it.` |
 | what — skala 1:N | `Każdy model na ścianie to {u} {noun}. Przed ścianą stoi jeden w naturalnym rozmiarze.` | `Each model on the wall stands for {u} {noun}. One at natural size stands in front of it.` |
 | what — pojedynczy (≤ 16) | `Każda {model} z tej liczby stoi osobno na półce.` | `Every {model} in this number stands on its own shelf.` |
-| value | `{n} {unit}` — np. `8 766 filiżanek` | `{n} {unit}` — e.g. `8,766 cups` |
+| value | `{n} {unit}` — np. `≈ 8 766 filiżanek` | `{n} {unit}` — e.g. `≈ 8,766 cups` |
 | legend | `1 model = {u} {unit}` (tylko `u > 1`) | `1 model = {u} {unit}` |
 | zatoka reszty (osobna etykieta) | `Reszta: {r} {noun}, za mało na pełny model.` | `Remainder: {r} {noun}, too few for a full model.` |
 | how | `habit-total` / `habit-total-dates` / `year-total` | j.w. |
 | compare | wariant D, §4 | wariant D, §4 |
-| badge | wg `kind` (zwykle Obliczenie; Szacunek przy przedziale wieku) | j.w. |
+| badge | wg `kind` (suma liczona od wieku: **zawsze Szacunek**; Obliczenie tylko dla sumy między podanymi datami — `habit-total-dates`) | j.w. |
 
-Przykład (kawa, 2 filiżanki dziennie od 20. do 32. roku życia = 8 766 filiżanek; podział jak w `objectWallScale`: 1:10 → 876 pełnych modeli + 6 w zatoce reszty):
+Przykład (kawa, 2 filiżanki dziennie od 20. do 32. roku życia ≈ 8 766 filiżanek, Szacunek; podział jak w `objectWallScale`: 1:10 → 876 pełnych modeli + 6 w zatoce reszty — `fullModels`/`unitsPerModel` brać z faktycznego `exhibit.scale` po limicie jakości, `capExhibitScale`: Low 1000, Med/High 2000 modeli):
 
 | Pole | PL | EN |
 |---|---|---|
 | title | `Ściana: kawa` | `Wall: coffee` |
-| value | `8 766 filiżanek` | `8,766 cups` |
+| value | `≈ 8 766 filiżanek` | `≈ 8,766 cups` |
 | legend | `1 model = 10 filiżanek` | `1 model = 10 cups` |
 | how | `Twoja dzienna porcja przez każdy dzień od 20. roku życia, bez przerw.` | `Your daily amount, every day since age 20, minus any breaks.` |
 | compare | `Jeden model na cokole to filiżanka. Ściana ma ich 876, po 10 filiżanek każdy.` | `One model on the plinth is a cup. The wall holds 876, each standing for 10 cups.` |
@@ -470,12 +470,12 @@ Pizza i km: klucze `exhibit.object-stack.pizza.*` i `…km.*` nie istnieją w en
 | Pole | PL | EN |
 |---|---|---|
 | title | `Korytarz godzin: ekran` / `…: muzyka` | `Hours Corridor: screens` / `…: music` |
-| what | `Przechodzisz przez bramki — każda to {u} godzin {gen}. Dopiero spacer pokazuje, jak to dużo miejsca.` → bez oceny: `Przechodzisz przez bramki — każda to {u} godzin {gen}.` | `You walk through gates — each one stands for {u} hours {gen}.` |
+| what | `Przechodzisz przez bramki — razem {n} godz. {gen}.` | `You walk through gates — {n} h {gen} in all.` |
 | value | `{n} godz.` | `{n} h` |
-| legend | `1 bramka = {u} godz.` | `1 gate = {u} h` |
+| legend | **brak** do czasu, aż generator poda `{u}` (liczba bramek to tylko `clamp(8,16,ceil(h/1000))`; wartość÷bramki nie jest całkowita) | none until the generator supplies `{u}` |
 | compare, how, badge | jak ściana ekranów | j.w. |
 
-`{u}` dostarcza generator (`sections` = `clamp(8, 16, ceil(value / 1000))` — przy zaciśnięciu 16 bramek jednostka na bramkę może nie być równa 1000; **do potwierdzenia przez World/Generator**, §11 pyt. 3).
+Nie podajemy legendy z jednostką; opis mówi tylko `Przechodzisz przez bramki — razem {n} godz. {gen}.` / `You walk through gates — {n} h {gen} in all.`
 
 #### `cinema-screen` — `exhibit.cinema-screen.*`
 
@@ -510,7 +510,7 @@ Obowiązkowa etykieta: `future.disclaimer` — PL `Scenariusz matematyczny — n
 
 Przykład (kawa, dzienna stawka 2, horyzont 10 lat, bez suwaka): 2 × 10 × 365,25 = 7 305 → PL `≈ 7 305 filiżanek za 10 lat`, EN `≈ 7,305 cups in 10 years`; how `Gdyby Twoje dzisiejsze tempo trwało 10 lat. To nie prognoza.`
 
-Suwak (`hud`/panel): etykieta `Tempo dzienne` / `Daily pace` (`future.rateTitle`); wartość `{x} {unit} dziennie`; zakres 0 do 3-krotności bieżącego; `aria-valuetext`: PL `{x} {unit} dziennie; scenariusz matematyczny, nie prognoza.` EN `{x} {unit} a day; mathematical scenario, not a forecast.`; odczyt zmiany wartości po 250 ms debounce (`aria-live="polite"`): `Za {y} lat: około {n} {unit}. Scenariusz matematyczny.`
+Suwak (`hud`/panel): etykieta `Tempo dzienne` / `Daily pace` (`future.rateTitle`); wartość `{x} {unit} dziennie`; zakres 0 do 3-krotności bieżącego; `aria-valuetext`: PL `{x} {unit} dziennie; scenariusz matematyczny, nie prognoza.` EN `{x} {unit} a day; mathematical scenario, not a forecast.`; Suwak nie zmienia zapisanej deklaracji. Odczyt zmiany wartości po 250 ms debounce (`aria-live="polite"`): `Za {y} lat: około {n} {unit}. Scenariusz matematyczny.`
 
 Brakujące/skrajne:
 - brak stawki dziennej → aktywność nie występuje w wyborze; gdy nie ma żadnej: `room.empty`; w kiosku: `Brak tempa dziennego dla {nazwa} — uzupełnij odpowiedź, aby zobaczyć scenariusz.` / `No daily pace for {name} — add an answer to see the scenario.`
@@ -543,13 +543,13 @@ Trzy tabliczki w sali i jedna etykieta:
 
 Dla godzin (`screen`, `music`, `sleep`, `work-study`, `movement`): model to „moduł godziny" (sześcian): Hero `Jedna godzina` / `One hour`, `what`: `To jedna godzina {gen}. Za nią stoją wszystkie.` / `This is one hour {gen}. Behind it stand all of them.`; legenda `1 moduł = {u} godz.` / `1 block = {u} h`.
 
-`how`, `badge`, `compare` — jak w ścianie przedmiotów (§6.2), z przesunięciem: compare dla Scale zawsze zaczyna od wariantu D („Jeden model na cokole…"), a **dodatkowo** (jeśli istnieje) wariant A/B/C. Przykład kompletny (kawa, 8 766 filiżanek):
+`how`, `badge`, `compare` — jak w ścianie przedmiotów (§6.2), z przesunięciem: compare dla Scale zawsze zaczyna od wariantu D („Jeden model na cokole…"), a **dodatkowo** (jeśli istnieje) wariant A/B/C. Przykład kompletny (kawa, ≈ 8 766 filiżanek, Szacunek):
 
 | Element | PL | EN |
 |---|---|---|
 | Hero | `Jedna filiżanka. To jedna filiżanka kawy. Za nią stoją wszystkie.` | `One cup. This is one cup of coffee. Behind it stand all of them.` |
-| Instalacja | `8 766 filiżanek · 1 model = 10 filiżanek` | `8,766 cups · 1 model = 10 cups` |
-| Legenda pod ekranem 9:16 | `8 766 filiżanek kawy · 1 model = 10` | `8,766 cups of coffee · 1 model = 10` |
+| Instalacja | `≈ 8 766 filiżanek · 1 model = 10 filiżanek` | `≈ 8,766 cups · 1 model = 10 cups` |
+| Legenda pod ekranem 9:16 | `≈ 8 766 filiżanek kawy · 1 model = 10` | `≈ 8,766 cups of coffee · 1 model = 10` |
 
 ##### Podpisy choreografii „Od jednej filiżanki do całej instalacji" (`Play Scale Reveal` / `Odtwórz skalę`)
 
@@ -607,15 +607,16 @@ Tekst bierze `kind` ze `statistic.kind` (silnik). Redakcja nie zmienia go; dobie
 | deklaracja dzienna (`rate-declared`) | Fakt | — |
 | stawka przeliczona z tygodnia/miesiąca/roku/dni w tygodniu | Obliczenie | — |
 | stawka z przedziału wieku | Szacunek | `age.assumed` + granice (§2.2) |
-| suma życia (`*.total`, `*.hours`) | Obliczenie lub Szacunek | przy przedziale/roku urodzenia: Szacunek + dopisek wieku |
+| suma od wieku (`*.total`, `*.hours`) | **Szacunek (zawsze)** | dopisek wieku przy przedziale/roku urodzenia |
+| suma między podanymi datami (`*-dates`) | Obliczenie | — |
 | `life.days` | Szacunek | `life-days` how |
 | sen od urodzenia | Szacunek | `sleep-from-birth` how |
 | `year-total`, `year-hours` | Obliczenie | brak sumy za życie |
 | `future-*` | **Szacunek (zawsze)** | `future.disclaimer` |
 | `extent-*` | Obliczenie | „wymiary modelu w muzeum" |
-| `comparison-ratio` do referencji `fact` | Obliczenie | źródło ref |
-| porównanie do `year`/`year-hours` | Szacunek (konwencja) | „rok umownie 365,25 dnia" |
-| `groups-of-ten` | Obliczenie | „umowne liczenie" |
+| `comparison-ratio` | co najmniej Obliczenie; Szacunek, gdy wejście lub referencja jest szacunkiem | źródło ref |
+| `convert-time` (godziny → doby/lata) | słabszy z kindu wejścia i Obliczenia (np. sen od urodzenia → Szacunek); rok umownie → zawsze Szacunek | „rok umownie 365,25 dnia" |
+| `groups-of-ten` | co najmniej Obliczenie; Szacunek, gdy statystyka wejściowa jest szacunkiem | „umowne liczenie" |
 
 ---
 
@@ -686,7 +687,7 @@ Parytet PL/EN: każdy nowy klucz w obu słownikach (test `i18n.review.test.ts`);
 
 1. **Herbata: „kubek" czy „filiżanka"?** Quick mówi „kubki/dzień"; model 3D to filiżanka z spodkiem. Decyzja produktowa (Orchestrator/Frontend) — wpływa na `quick.tea.unit` i `plaque.*.tea`.
 2. **Gdzie zachować największe liczby po usunięciu stojaków (§5.3):** czy akceptujemy P0+P1 (katalog + panel rzeźby), czy użytkownik chce P2 (linia ścienna)? §15 formalnie wymienia „najważniejsze statystyki" jako element atrium.
-3. **Hours-corridor:** jaka jednostka na bramkę przy zaciśnięciu do 16 bramek? Legenda `1 bramka = {u} godz.` wymaga wartości `{u}` od generatora (World/Generator).
-4. **Statistics:** czy `scaleStory` dla `km` powinno wybierać referencję na podstawie ilorazu (obecnie najbliższa wg skali multiplikatywnej, a `compareStatistic` — największa ≤ wartości)? Wpływa na przykład „433 razy maraton" — spójność między panelem a Scale do potwierdzenia.
-5. **Statistics:** potwierdzenie źródeł z §4.1 (data weryfikacji w `references.ts`: 2026-12-03) po ich równoległej weryfikacji; do czasu wyniku oznaczać wszystkie jako „zgodne ze stanem repo".
+3. **Hours-corridor:** legenda jednostki bramki wymaga, by generator zwrócił `{u}` — do tego czasu bez legendy.
+4. **Statistics (rozstrzygnięte):** oba mechanizmy zostają bez zmian; tekst używa wyniku funkcji, którą pokazuje dany panel (§4.2). **Do decyzji Orchestratora:** polityka zaokrągleń `formatStatisticHeadline` (10,67 roku → „11") — zostawić czy pokazywać 1 miejsce po przecinku także ≥ 10.
+5. **Statistics:** wartości i etykiety `ref.*` zgodne z kodem (weryfikacja 2026-12-03); źródła zewnętrzne nie sprawdzane ponownie. Szczegóły kodowe: `docs/handoff/E3-17.md` (gałąź `agent/statistics/E3-17`).
 6. **Własne nawyki:** czy MVP dopuszcza etykiety wpisane przez użytkownika? Jeśli tak — potrzebny limit znaków, filtrowanie i brak odmiany (`{nazwa}` bez deklinacji; zdania tak zbudowane, żeby nazwa występowała tylko w mianowniku — §1.1).
