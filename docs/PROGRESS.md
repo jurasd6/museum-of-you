@@ -94,7 +94,8 @@
 - **E2-18c przyjęte** (`f7699f5`): handoff PNG Scale Room (hero + transformed) + atrium-sculpture w `docs/handoff/E2-18c/`; e2e capture `e2-18c-handoff.spec.ts`; drobna poprawka ScaleRoomView. typecheck✓ lint✓ vitest exhibits+rendering **128/128**. Zlecone: World F-12 (R-03 W2 SceneLighting §6.2). In-progress: Frontend F-11, Architect F-14. F-13 po F-11.
 - **F-14 przyjęte** (`c372bda` / `07bddf8`): JSDoc `QualityHints.touch` tylko `(pointer: coarse)`; bez zmian logiki. In-progress: Frontend F-11, World F-12.
 - **F-11 przyjęte** (`a7036b7` z `c5673a6`): przy `#m=` z aktywną prywatną sesją gość widzi confirm (wejdź jako gość / zostań); bez potwierdzenia snapshot prywatny zostaje; EN/PL `guest.shareConfirm*`. typecheck✓ lint✓ vitest **540/540**; e2e slice-flow+mobile **10/10** na main.
-- **F-12 przyjęte** (`b1629dc` z `cf89e0a`): SceneLighting bierze `atr.sun/hemi` lub `sc.sun/hemi` z aktywnej sali (§6.2), Low 0.95/0.90; lokalny rig E2-18 bez zmian. typecheck✓; section6+rendering **67/67**; na main vitest **541/541**, e2e **10/10**. Zostało R-03 D2: F-13 (notice w Foto) — zlecone Frontendowi.
+- **F-12 przyjęte** (`b1629dc` z `cf89e0a`): SceneLighting bierze `atr.sun/hemi` lub `sc.sun/hemi` z aktywnej sali (§6.2), Low 0.95/0.90; lokalny rig E2-18 bez zmian. typecheck✓; section6+rendering **67/67**; na main vitest **541/541**, e2e **10/10**.
+- **F-13 przyjęte** (`dc6ce6d`+): guest.refreshNotice widoczny też w trybie Foto (górny pas kadru, DOM-only — nie trafia do eksportu); bez nowych kluczy i18n. Na main vitest **544/544**, e2e slice-flow+mobile **10/10**. **R-03 zamknięte w całości** (W1, W2, D1, D2) — MVP code-complete; pozostała tylko publikacja #21 (czeka na zgodę użytkownika).
 
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).

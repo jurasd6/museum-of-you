@@ -90,7 +90,7 @@ Prace przygotowawcze (już zrobione):
 | F-11 | R-03 W1: `#m=` nie kasuje prywatnej sesji bez potwierdzenia (confirm albo stash; Dexie OK) | 10 Frontend | R-03 | done (scalone `a7036b7` z `c5673a6`; dialog EN/PL, 540/540, e2e 10/10) |
 | F-12 | R-03 W2: per-sala sun/hemi §6.2 w SceneLighting (nie tylko lokalny rig) | 5+7+9 World | R-03, E2-18 | done (scalone `b1629dc` z `cf89e0a`; 541/541, e2e 10/10) |
 
-| F-13 | R-03 D2: guest.refreshNotice widoczny także w trybie Foto | 10 Frontend | R-03, F-10 | todo (po F-11) |
+| F-13 | R-03 D2: guest.refreshNotice widoczny także w trybie Foto | 10 Frontend | R-03, F-10 | done (scalone z `166205b`; DOM-only, poza eksportem; 544/544, e2e 10/10) |
 | F-14 | R-03 D1: JSDoc QualityHints — tylko `(pointer: coarse)` (F-08) | 3 Architect | R-03, F-08 | done (scalone `c372bda` / `07bddf8`) |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |
 | F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | done (scalone `1ee56e2` z `a8051e0`) |
