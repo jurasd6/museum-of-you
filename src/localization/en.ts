@@ -23,6 +23,7 @@ export const en = {
   'landing.cta.primary': 'Build My Museum',
   'landing.cta.secondary': 'Explore a Demo Museum',
   'landing.cta.demoDisabledHint': 'Demo museum will be enabled once the 3D generator is connected.',
+  'landing.cta.demoExampleNote': 'Fictional example profile — not personal data.',
   'landing.hero.trust': 'Runs locally in your browser. No account, no sign-up, zero runtime AI.',
   'landing.preview.caption': 'Modern Gallery · Atrium architectural elevation',
   'landing.preview.ariaLabel': 'Architectural diagram of the Museum of You Atrium',

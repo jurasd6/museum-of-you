@@ -13,7 +13,7 @@ test('landing shows real example stats without developer placeholder texts and s
   await expect(
     page.getByRole('heading', { name: 'What if your entire life was a museum?' }),
   ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Explore a Demo Museum' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Explore a Demo Museum' })).toBeEnabled()
 
   // No developer strings visible on landing
   await expect(page.getByText('3D Museum Preview Slot')).toHaveCount(0)

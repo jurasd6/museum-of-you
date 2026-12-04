@@ -25,6 +25,7 @@ export const pl: Dictionary = {
   'landing.cta.primary': 'Zbuduj moje muzeum',
   'landing.cta.secondary': 'Zwiedź muzeum demo',
   'landing.cta.demoDisabledHint': 'Muzeum demo zostanie włączone po podpięciu generatora 3D.',
+  'landing.cta.demoExampleNote': 'Fikcyjny profil przykładowy — to nie są dane osobowe.',
   'landing.hero.trust': 'Działa lokalnie w przeglądarce. Bez konta, bez rejestracji, zero AI w tle.',
   'landing.preview.caption': 'Modern Gallery · Przekrój architektoniczny Atrium',
   'landing.preview.ariaLabel': 'Rysunek architektoniczny Atrium w Museum of You',

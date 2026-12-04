@@ -43,9 +43,9 @@ test('holding W for ~1 s moves the camera; releasing stops it', async ({ page })
   const atrium = await page.evaluate(() => window.__museumDebug!.rooms.find(r => r.kind === 'atrium')!.bounds)
   await page.evaluate(([x, z]) => window.__museumDebug!.teleport(x!, z!, 0), [atrium.x + 4, atrium.z + atrium.depth - 4]) // wolny róg atrium, z dala od rzeźby i drzwi
   const before = await player(page)
-
+  await page.waitForTimeout(500)
   await page.keyboard.down('KeyW')
-  await page.waitForTimeout(1000)
+  await page.waitForTimeout(1200)
   await page.keyboard.up('KeyW')
   const after = await player(page)
   const moved = Math.hypot(after.x - before.x, after.z - before.z)

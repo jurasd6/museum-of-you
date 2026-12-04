@@ -1,12 +1,18 @@
-import { Component, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
+import type { PlayerState } from '../camera'
 import type { MuseumSettings } from '../app/settingsStore'
 import { useSettingsStore } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
 import type { Exhibit, MuseumLayout } from '../core/schema'
 import { resolveMaybeTranslation } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
+import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
+import { roomAt, travelDestination } from '../museum/navigation'
+import type { MuseumSceneApi } from '../rendering/MuseumScene'
+import type { Quality } from '../rendering/MuseumScene'
 import { ExhibitPanel } from './ExhibitPanel'
+import { LiveMuseumSceneSlot, playerMapPosition } from './LiveMuseumSceneSlot'
 import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
@@ -21,8 +27,13 @@ import { buildPreviewLayout } from './previewLayout'
 export interface MuseumViewProps {
   museumTitle?: string
   layout?: MuseumLayout
-  /** Slot na <MuseumScene>; gdy pominięty, renderuje pusty canvas dev. */
+  /** Slot na <MuseumScene>; gdy pominięty, renderuje pusty canvas dev (chyba że `liveScene`). */
   children?: ReactNode
+  /** Prawdziwa scena 3D z layoutu sesji (E1-06) — etykiety z i18n aplikacji. */
+  liveScene?: {
+    readonly exhibitLabels: ExhibitLabels
+    readonly emptyRoomLabel: EmptyRoomLabels
+  }
   /** Identyfikator eksponatu w zasięgu celownika (<= 3.5 m) lub null. */
   nearestExhibitId?: string | null
   /** Opcjonalny kontrolowany identyfikator aktualnie otwartego eksponatu. */
@@ -81,6 +92,27 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
+function NoWebGlFallback({ onOpenCatalog }: { onOpenCatalog: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <div
+      data-testid="museum-no-webgl"
+      className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[var(--color-bg-canvas)] px-6 text-center"
+    >
+      <h2 className="font-display text-2xl text-[var(--color-text-primary)]">{t('museum.noWebGl.title')}</h2>
+      <p className="max-w-md text-sm leading-relaxed text-[var(--color-text-secondary)]">{t('museum.noWebGl.body')}</p>
+      <button
+        type="button"
+        data-testid="museum-no-webgl-catalog"
+        onClick={onOpenCatalog}
+        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-accent-primary)] px-6 py-2 text-sm font-medium text-[var(--color-accent-primary-text)]"
+      >
+        {t('museum.noWebGl.openCatalog')}
+      </button>
+    </div>
+  )
+}
+
 function EmptyDevCanvas() {
   const webGl = useMemo(() => hasWebGlSupport(), [])
   const fallback = (
@@ -128,6 +160,7 @@ export function MuseumView({
   museumTitle,
   layout: providedLayout,
   children,
+  liveScene,
   nearestExhibitId = null,
   inspectedExhibitId,
   currentRoomId,
@@ -162,6 +195,11 @@ export function MuseumView({
   const [overlay, setOverlay] = useState<OverlayMode>('none')
   const [internalExhibitId, setInternalExhibitId] = useState<string | null>(null)
   const [localRoomId, setLocalRoomId] = useState<string | null>(null)
+  const [sceneNearestId, setSceneNearestId] = useState<string | null>(null)
+  const [livePlayer, setLivePlayer] = useState<PlayerState | null>(null)
+  const sceneApi = useRef<MuseumSceneApi | undefined>(undefined)
+  const sessionActive = Boolean(liveScene && providedLayout)
+  const webGl = useMemo(() => hasWebGlSupport(), [])
 
   const effectiveRoomId =
     currentRoomId ?? localRoomId ?? layout.rooms[0]?.id ?? null
@@ -174,10 +212,12 @@ export function MuseumView({
     return layout.exhibits.find(e => e.id === activeExhibitId) ?? null
   }, [activeExhibitId, layout.exhibits])
 
+  const effectiveNearestId = sessionActive ? sceneNearestId : nearestExhibitId
+
   const nearestExhibit = useMemo(() => {
-    if (!nearestExhibitId) return null
-    return layout.exhibits.find(e => e.id === nearestExhibitId) ?? null
-  }, [nearestExhibitId, layout.exhibits])
+    if (!effectiveNearestId) return null
+    return layout.exhibits.find(e => e.id === effectiveNearestId) ?? null
+  }, [effectiveNearestId, layout.exhibits])
 
   const currentRoom = useMemo(() => {
     if (!effectiveRoomId) return layout.rooms[0] ?? null
@@ -190,8 +230,12 @@ export function MuseumView({
     ? resolveMaybeTranslation(nearestExhibit.title, locale)
     : null
 
-  const effectivePlayerPos: [number, number, number] =
-    playerPosition ?? currentRoom?.entrance ?? layout.spawn
+  const effectivePlayerPos: [number, number, number] = sessionActive && livePlayer
+    ? playerMapPosition(livePlayer)
+    : (playerPosition ?? currentRoom?.entrance ?? layout.spawn)
+  const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
+  const scenePaused = overlay !== 'none' || Boolean(activeExhibit)
+  const sceneQuality: Quality = settings.graphicsQuality
 
   const openOverlay = useCallback((mode: OverlayMode) => {
     if (mode !== 'none') releasePointerLock()
@@ -205,30 +249,48 @@ export function MuseumView({
     onCloseInspect?.()
   }, [inspectedExhibitId, onCloseInspect])
 
+  const handleSceneInspect = useCallback(
+    (exhibitId: string) => {
+      releasePointerLock()
+      sceneApi.current?.releasePointer()
+      onInspect?.(exhibitId)
+      if (inspectedExhibitId === undefined) setInternalExhibitId(exhibitId)
+    },
+    [inspectedExhibitId, onInspect],
+  )
+
   const handleInspectNearest = useCallback(() => {
-    if (!nearestExhibitId) return
-    releasePointerLock()
-    onInspect?.(nearestExhibitId)
-    if (inspectedExhibitId === undefined) {
-      setInternalExhibitId(nearestExhibitId)
-    }
-  }, [nearestExhibitId, inspectedExhibitId, onInspect])
+    if (!effectiveNearestId) return
+    handleSceneInspect(effectiveNearestId)
+  }, [effectiveNearestId, handleSceneInspect])
 
   const handleTravel = useCallback(
     (roomId: string) => {
       setLocalRoomId(roomId)
+      const dest = travelDestination(layout, roomId)
+      if (dest) sceneApi.current?.teleport(dest.x, dest.z, dest.yaw)
       travelTo?.(roomId)
       setOverlay('none')
     },
-    [travelTo],
+    [layout, travelTo],
   )
 
   const handleReturnToAtrium = useCallback(() => {
     const atrium = layout.rooms.find(r => r.kind === 'atrium') ?? layout.rooms[0]
     if (atrium) setLocalRoomId(atrium.id)
+    sceneApi.current?.returnToAtrium()
     returnToAtrium?.()
     setOverlay('none')
   }, [layout.rooms, returnToAtrium])
+
+  const handleLivePlayerChange = useCallback(
+    (state: PlayerState) => {
+      setLivePlayer(state)
+      const roomId = roomAt(layout, state.x, state.z)
+      if (roomId) setLocalRoomId(roomId)
+    },
+    [layout],
+  )
 
   // Global keyboard shortcuts: E (inspect), M (map), Esc (menu when idle)
   useEffect(() => {
@@ -257,7 +319,7 @@ export function MuseumView({
         (event.key === 'e' || event.key === 'E') &&
         overlay === 'none' &&
         !activeExhibit &&
-        nearestExhibitId
+        effectiveNearestId
       ) {
         event.preventDefault()
         handleInspectNearest()
@@ -266,7 +328,7 @@ export function MuseumView({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeExhibit, handleInspectNearest, nearestExhibitId, openOverlay, overlay])
+  }, [activeExhibit, effectiveNearestId, handleInspectNearest, openOverlay, overlay])
 
   const hudVisible = overlay === 'none' && !activeExhibit
 
@@ -276,13 +338,35 @@ export function MuseumView({
       className="relative h-dvh w-full overflow-hidden bg-[var(--color-bg-canvas)]"
     >
       {/* 3D Scene slot (E1-06 injects <MuseumScene> here) */}
-      <div className="h-full w-full">{children ?? <EmptyDevCanvas />}</div>
+      <div className="h-full w-full">
+        {sessionActive ? (
+          webGl ? (
+            <LiveMuseumSceneSlot
+              layout={layout}
+              exhibitLabels={liveScene!.exhibitLabels}
+              emptyRoomLabel={liveScene!.emptyRoomLabel}
+              quality={sceneQuality}
+              paused={scenePaused}
+              onInspect={handleSceneInspect}
+              onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
+              onPlayerChange={handleLivePlayerChange}
+              onReady={api => {
+                sceneApi.current = api
+              }}
+            />
+          ) : (
+            <NoWebGlFallback onOpenCatalog={() => setOverlay('catalog')} />
+          )
+        ) : (
+          children ?? <EmptyDevCanvas />
+        )}
+      </div>
 
       {/* Discreet HUD while exploring */}
       {hudVisible && (
         <MuseumHud
           {...(currentRoomName ? { currentRoomName } : {})}
-          nearestExhibitId={nearestExhibitId}
+          nearestExhibitId={effectiveNearestId}
           nearestExhibitTitle={nearestExhibitTitle}
           reducedMotion={settings.reducedMotion}
           {...(controlsFadeMs !== undefined ? { controlsFadeMs } : {})}
@@ -305,7 +389,7 @@ export function MuseumView({
         layout={layout}
         currentRoomId={effectiveRoomId}
         playerPosition={effectivePlayerPos}
-        playerHeading={playerHeading}
+        playerHeading={effectiveHeading}
         onTravel={handleTravel}
         onClose={() => setOverlay('none')}
       />

@@ -12,7 +12,10 @@ interface MuseumSessionState {
   error: { code: BuildMuseumErrorCode; issues: readonly string[] } | null
   /** Buduje muzeum z profilu; wynik trafia do `museum` albo `error` (nigdy nie rzuca do UI). */
   build: (profile: ProfileInput) => BuiltMuseum | null
-  clear: () => void
+  /** Czyści wynik błędu i układ; zachowuje seed (edycja odpowiedzi, D-012). */
+  clearSession: () => void
+  /** Nowe muzeum od zera (landing / reset onboardingu). */
+  clearAll: () => void
 }
 
 export const useMuseumStore = create<MuseumSessionState>((set, get) => ({
@@ -31,5 +34,6 @@ export const useMuseumStore = create<MuseumSessionState>((set, get) => ({
       return null
     }
   },
-  clear: () => set({ museum: null, seed: null, error: null }),
+  clearSession: () => set({ museum: null, error: null }),
+  clearAll: () => set({ museum: null, seed: null, error: null }),
 }))
