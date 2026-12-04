@@ -2,6 +2,7 @@ import type { Exhibit } from '../../core/schema'
 import {
   formatStatisticHeadline,
   formatUnitLabel,
+  resolveMaybeTranslation,
   resolveStatisticMethodLabel,
 } from '../../localization'
 import type { EmptyRoomLabel, ExhibitLabel } from '../../museum/exhibits/views'
@@ -25,7 +26,14 @@ const number = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
 
 export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
   const { statistic, scale } = exhibit
-  const known = NAMES[statistic.id.replace(/\.year-/, '.')] ?? { title: statistic.id, noun: statistic.unit }
+  const named = NAMES[statistic.id.replace(/\.year-/, '.')]
+  // Tytuł z katalogu i18n eksponatu (np. Scenariusz przyszłości); surowe id statystyki tylko w ostateczności.
+  const translated = resolveMaybeTranslation(exhibit.title, 'en')
+  const hasCatalogTitle = translated !== exhibit.title
+  const known = {
+    title: hasCatalogTitle ? translated : (named?.title ?? translated),
+    noun: named?.noun ?? statistic.unit,
+  }
   const headline = formatStatisticHeadline(statistic, 'en')
   const unitLabel = formatUnitLabel(headline.rounded, statistic.unit, 'en')
   const method = resolveStatisticMethodLabel(statistic.method, 'en')
