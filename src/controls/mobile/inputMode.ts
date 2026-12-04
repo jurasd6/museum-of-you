@@ -8,26 +8,21 @@ export interface InputEnvironment {
 }
 
 /**
- * Wykrywa tryb sterowania na podstawie `(pointer: coarse)` oraz `navigator.maxTouchPoints`.
+ * Wykrywa tryb sterowania głównie z `(pointer: coarse)`.
+ * Sam `maxTouchPoints > 0` (laptop z panelem + fine pointer) nie wymusza touch — zostaje desktop/WASD.
  * Działa bezpiecznie w środowiskach bez DOM (SSR/Node).
  */
 export function detectInputMode(env?: InputEnvironment): InputMode {
   if (env) {
-    if (env.coarsePointer) return 'touch'
-    if ((env.maxTouchPoints ?? 0) > 0) return 'touch'
-    return 'desktop'
+    return env.coarsePointer ? 'touch' : 'desktop'
   }
 
   const hasCoarsePointer =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
       ? window.matchMedia('(pointer: coarse)').matches
       : false
-  const maxTouchPoints =
-    typeof navigator !== 'undefined' && typeof navigator.maxTouchPoints === 'number'
-      ? navigator.maxTouchPoints
-      : 0
 
-  return hasCoarsePointer || maxTouchPoints > 0 ? 'touch' : 'desktop'
+  return hasCoarsePointer ? 'touch' : 'desktop'
 }
 
 /**

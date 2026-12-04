@@ -43,10 +43,10 @@ function mockMatchMedia(initialCoarse: boolean) {
 }
 
 describe('detectInputMode i useInputMode', () => {
-  it('wykrywa desktop vs touch na podstawie pointer: coarse i maxTouchPoints', () => {
+  it('wykrywa touch tylko przy pointer: coarse; sam touchscreen (fine) zostaje desktop', () => {
     expect(detectInputMode({ coarsePointer: false, maxTouchPoints: 0 })).toBe('desktop')
     expect(detectInputMode({ coarsePointer: true, maxTouchPoints: 0 })).toBe('touch')
-    expect(detectInputMode({ coarsePointer: false, maxTouchPoints: 5 })).toBe('touch')
+    expect(detectInputMode({ coarsePointer: false, maxTouchPoints: 5 })).toBe('desktop')
   })
 
   it('reaguje w hooku useInputMode() na zmianę media query (pointer: coarse)', () => {
