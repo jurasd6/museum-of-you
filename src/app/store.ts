@@ -101,13 +101,18 @@ interface AppState {
   exitToLanding: () => void
 }
 
+/** F-21: wspólne kryterium ochrony (poprawny i uszkodzony #m=): prywatna sesja z danymi albo prywatne muzeum na ekranie (np. demo bez snapshotu/seedu). */
 function hasActivePrivateSession(state: {
   mode: MuseumSessionMode
+  view: AppView
   activeSnapshot: MuseumSnapshot | null
   activeSeed: number | null
+  activeLayout: MuseumLayout | null
 }): boolean {
+  const hasLiveMuseum = state.activeLayout != null || useMuseumStore.getState().museum != null
   return (
-    state.mode === 'private' && (state.activeSnapshot != null || state.activeSeed != null)
+    state.mode === 'private' &&
+    (state.activeSnapshot != null || state.activeSeed != null || (state.view === 'museum' && hasLiveMuseum))
   )
 }
 
@@ -480,8 +485,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       return true
     } catch (error) {
       const state = get()
-      // F-20: demo/live museum may have no snapshot or seed yet — a private museum on screen is still private.
-      if (hasActivePrivateSession(state) || (state.mode === 'private' && state.view === 'museum')) {
+      if (hasActivePrivateSession(state)) {
         // Keep private UI; only surface the broken-link code.
         set({
           pendingGuestShare: null,
