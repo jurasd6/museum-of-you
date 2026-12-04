@@ -17,10 +17,12 @@ export function ColoredInstances({ geometry, material = 'wall', positions, color
   const ref = useRef<InstancedMesh>(null)
   const count = positions.length / 3
   const mat = useMemo(() => {
+    // E3-15: kolor z instanceColor (setColorAt). Bez atrybutu 'color' w geometrii vertexColors=true
+    // dawało czerń (domyślny atrybut WebGL = 0,0,0) — czarne bloki Tygodnia 168 h i Ściany dni.
     const base = getMaterials()[material].clone()
-    base.vertexColors = true
+    base.vertexColors = geometry.hasAttribute('color')
     return base
-  }, [material])
+  }, [material, geometry])
   useLayoutEffect(() => () => mat.dispose(), [mat])
   useLayoutEffect(() => {
     const mesh = ref.current

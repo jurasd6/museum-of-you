@@ -18,7 +18,6 @@ export interface AtriumPanelPose {
 const SIGN_Y = 3.55
 const TITLE_Y = 2.35
 const MAP_Y = 1.65
-const STAT_Y = 1.35
 
 function moduleRoomId(layout: MuseumLayout, moduleId: string): string | undefined {
   return layout.modules.find(m => m.id === moduleId)?.roomId
@@ -218,39 +217,6 @@ export function buildAtriumWallMapPose(layout: MuseumLayout): AtriumPanelPose | 
       break
   }
   return { position: [x, MAP_Y, z], rotationY: rotationForInwardFacing(facing) }
-}
-
-/** Odległość boczna tablic Top Stat od osi spawn→rzeźba (m): poza promieniem 1,8 m + przejście ≥ 2,2 m. */
-export const TOP_STAT_LATERAL = 4.6
-
-/**
- * Tablice Top Stat — E3-11: w układzie osi wejścia (spawn → rzeźba), nigdy na tej osi.
- * Wcześniej slot `cx + 4,2` wypadał między spawnem a totemem i pokazywał graczowi czarny tył tablicy.
- * Teraz: dwie po bokach przed rzeźbą + jedna z boku za nią; każda zwrócona frontem do spawnu,
- * ≥ 40° od osi widoku startowego przy bliskich slotach — totem zostaje odsłonięty także w wąskim FOV telefonu.
- */
-export function buildAtriumTopStatPoses(layout: MuseumLayout, count: number): AtriumPanelPose[] {
-  const atrium = layout.rooms.find(r => r.kind === 'atrium')
-  if (!atrium || count <= 0) return []
-  const sculpture = layout.sculpture?.position
-  const cx = sculpture?.[0] ?? atrium.bounds.x + atrium.bounds.width / 2
-  const cz = sculpture?.[2] ?? atrium.bounds.z + atrium.bounds.depth / 2
-  const [sx, , sz] = layout.spawn
-  let fx = cx - sx
-  let fz = cz - sz
-  const len = Math.hypot(fx, fz)
-  if (len < 1e-6) { fx = 0; fz = -1 } else { fx /= len; fz /= len }
-  // Prawa strona względem kierunku patrzenia (północ = −Z): r = (−fz, fx).
-  const rx = -fz
-  const rz = fx
-  const slot = (side: number, forward: number): AtriumPanelPose => {
-    const px = cx + rx * TOP_STAT_LATERAL * side + fx * forward
-    const pz = cz + rz * TOP_STAT_LATERAL * side + fz * forward
-    // Front panelu (+Z lokalnie) w stronę spawnu: obrót θ daje kierunek (sin θ, cos θ).
-    return { position: [px, STAT_Y, pz], rotationY: Math.atan2(sx - px, sz - pz) }
-  }
-  const slots: AtriumPanelPose[] = [slot(-1, -1.0), slot(1, -1.0), slot(-1, 2.6)]
-  return slots.slice(0, Math.min(count, slots.length))
 }
 
 /** Deterministic brass emblem (seed + interests) — 3 overlapping primitives. */

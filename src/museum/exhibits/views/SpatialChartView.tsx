@@ -4,7 +4,8 @@ import { PlaqueStand } from './Plaque'
 import { box } from './shared'
 import type { ExhibitViewProps } from './types'
 
-const MATERIALS = ['oak', 'concrete', 'brass', 'steel', 'plinthDark', 'screen', 'floor', 'wall'] as const
+/** E3-15: bez czarnych steel/screen — kolumny czytelne na jasnym cokole; jedna ciemna dla kontrastu. */
+const MATERIALS = ['oak', 'concrete', 'brass', 'plinthDark', 'wall', 'floor', 'oak', 'brass'] as const
 
 /** Przestrzenny wykres kolumn na cokole (installations-mvp §3.13). */
 export function SpatialChartView({ exhibit, label }: ExhibitViewProps) {
@@ -26,7 +27,7 @@ export function SpatialChartView({ exhibit, label }: ExhibitViewProps) {
 
   return (
     <group>
-      <MergedBoxes boxes={base} material="plinthDark" castShadow />
+      <MergedBoxes boxes={base} material="plinthLight" castShadow />
       {pillars.map((p, i) => (
         <MergedBoxes key={i} boxes={p.boxes} material={p.material} castShadow />
       ))}
