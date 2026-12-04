@@ -37,10 +37,14 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 
 Bramka zamknięcia etapu 1: DoD z ROADMAP, Orchestrator sam uruchamia `npm ci`, typecheck, lint, test, build, test:e2e i przechodzi slice w przeglądarce.
 
-## Etap 2 — MVP (§54) · Etap 3 (§55) · Etap 4 (§56) · Etap 5 (§57)
-Rozpisuje Orchestrator po zamknięciu etapu 1. Znane: code-splitting bundla (1,14 MB, ostrzeżenie Vite) — Performance w etapie 2.
+## Etap 1 — zamknięcie
+Etap 1 (E1-00…E1-10 + E1-07/E1-08 + F-04…F-06) przyjęty na main. Dalsza praca = MVP etap 2.
 
-Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
+## Etap 2 — MVP (§54, kryteria §59)
+
+Znane długi: code-splitting bundla (>500 kB). **#21 deployment:** tylko przygotowanie buildu; publikacja wyłącznie po zgodzie użytkownika.
+
+Prace przygotowawcze (już zrobione):
 
 | ID | Zadanie | Rola / agent | Zależy od | Status |
 |----|---------|------|-----------|--------|
@@ -58,3 +62,20 @@ Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
 | E2-09 | Pełne widoki 17 instalacji MVP (Scale Room WOW + Habity + Czas; reszta proceduralna PBR) zamiast placeholderów | 5+7+9 World | E2-05, E2-06, E1-06 | done (scalone `d447b33`; 16 typów proceduralnych + atrium-sculpture w rendererze) |
 | F-02 | Poprawki R-01: W1 (budżet węzłów walidatora), W2 (kolizje odtwarzane z geometrii), D1 (wartości poza bezpiecznym zakresem) — w ramach E2-05 | 4 Generator | R-01 | done (w E2-05, scalone 7f92414) |
 | F-03 | Poprawka R-01: W7 (para ID–jednostka w definicjach eksponatów) — w ramach E1-04 | 5+7+9 World | R-01 | done (w E1-04, scalone d56d741) |
+
+### MVP — fala A (2026-12-04, D-028 Cursor Auto)
+
+| ID | Zadanie (ROADMAP #) | Rola / agent | Zależy od | Status |
+|----|---------|------|-----------|--------|
+| E2-10 | #10 Scale Room WOW: dopracowanie choreografii kamery 9,5 s, materiałów PBR, LOD/Low caps, wybór nawyku → transformacja sali; atrium rzeźba+światło | 5+7+9 World | E2-09, E2-06 | in-progress (`agent/world/E2-10`) |
+| E2-10d | #10 Spec doprecyzowanie Scale Room + atrium (materiały, kadry, budżety) → patch `docs/design/installations-mvp.md` | 2 Designer | E2-06 | in-progress (`agent/designer/E2-10d`) |
+| E2-11 | #3/#7 Quick: pizza + km (i brakujące nawyki §18) w `quick.ts` + statistics + klucze i18n metod | 8 Statistics | E2-01 | in-progress (`agent/statistics/E2-11`) |
+| E2-12 | #9 Sala Przyszłości: suwaki horyzontów 1/5/10/20/50, reakcja instalacji, etykieta „scenariusz matematyczny” | 10 Frontend | E2-01, E2-09 | in-progress (`agent/frontend/E2-12`) |
+| E2-14 | #19 Presety jakości Low/Medium/High/Auto w renderingu + ustawienia (cienie, DPR, instancing) | 3 Architect (+ World API) | E1-04 | in-progress (`agent/architect/E2-14`) |
+| E2-15 | #20 Dostępność: katalog bez WebGL, tour bez FPP, reducedMotion wyłącza animacje Scale/Future, czułość w menu | 11 Mobile | E2-07b, E2-09 | in-progress (`agent/mobile/E2-15`) |
+| E2-13 | #16 Eksport zdjęcia: tryb F, ukrycie HUD, FOV, 9:16/1:1/16:9/4:5, PNG/JPEG | 10 Frontend (+ World capture) | E1-06 | todo (po E2-12) |
+| E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | todo |
+| E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki | 10 Frontend | E2-11 | todo |
+| E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | todo |
+| R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | todo |
+| E2-17 | QA e2e MVP desktop+mobile (Playwright) | 11 Mobile | R-02 lub po falach A | todo |
