@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "n": 22,
+    "types": [
+      "exhibit"
+    ],
+    "rooms": [
+      "atrium",
+      "time",
+      "habits",
+      "digital",
+      "future",
+      "scale"
+    ]
+  },
+  "futureTitles": [
+    "exhibit.future-scenario.steps.future-10y => Steps Future Scenario",
+    "exhibit.method-kiosk.future => Future Scenario Kiosk",
+    "exhibit.scale-room.steps.total => Scale Room"
+  ]
+}
