@@ -457,6 +457,114 @@ export const pl: Dictionary = {
   'exhibit.monumental-counter.movement.year-hours.description':
     'Roczne godziny poświęcone na ruch i sport ujęte w formie monolitu.',
 
+  // Generator MVP v2 (E2-05) — instalacje zbiorcze
+  'exhibit.wall-of-days.title': 'Ściana dni',
+  'exhibit.wall-of-days.description':
+    'Ściana galerii, na której każda jednostka to jeden przeżyty dzień, w skali Twojego życia.',
+  'exhibit.week-168.title': 'Tydzień 168 godzin',
+  'exhibit.week-168.description':
+    'Cały tydzień podzielony na 168 równych pól — widać naraz bloki czasu w ciągu doby.',
+  'exhibit.hourglass.title': 'Klepsydra życia',
+  'exhibit.hourglass.description':
+    'Klepsydra na podłodze pokazująca, jak dzienne godziny przepływają przez wybrane aktywności.',
+  'exhibit.activity-clocks.title': 'Zegary aktywności',
+  'exhibit.activity-clocks.description':
+    'Analogowe tarcze na ścianie — wskazówki wynikają z zadeklarowanych dziennych stawek.',
+  'exhibit.cinema-screen.title': 'Ekran kinowy',
+  'exhibit.cinema-screen.description':
+    'Szeroki ekran z rozdziałami: czas ekranowy, muzyka i rytm pracy w jednej opowieści.',
+  'exhibit.spatial-chart.title': 'Wykres przestrzenny',
+  'exhibit.spatial-chart.description':
+    'Roczne godziny zestawione obok siebie jako kolumny, między którymi można przejść.',
+  'exhibit.scale-room.title': 'Sala skali',
+  'exhibit.scale-room.description':
+    'Obiekt na cokole z pełną instalacją za nim — wybierz nawyk, by przemienić całą salę.',
+
+  // Instalacje MVP powiązane z aktywnością
+  'exhibit.object-stack.coffee.title': 'Stos kawy',
+  'exhibit.object-stack.coffee.description':
+    'Filiżanki kawy ułożone warstwami, by całkowita konsumpcja stała się wieżą.',
+  'exhibit.object-stack.tea.title': 'Stos herbaty',
+  'exhibit.object-stack.tea.description':
+    'Kubki herbaty ułożone pionowo proporcjonalnie do ilości wypitej herbaty.',
+  'exhibit.object-stack.water.title': 'Stos wody',
+  'exhibit.object-stack.water.description':
+    'Szklanki wody ułożone w stos pokazujący nawodnienie w skali życia.',
+  'exhibit.object-stack.reading-pages.title': 'Stos czytania',
+  'exhibit.object-stack.reading-pages.description':
+    'Przeczytane strony zebrane w warstwową kolumnę książek i tomów.',
+  'exhibit.object-stack.steps.title': 'Stos kroków',
+  'exhibit.object-stack.steps.description':
+    'Ślady stóp lub płytki ułożone w wysokość, by uczynić kroki namacalnymi.',
+
+  'exhibit.physical-comparison.coffee.title': 'Porównanie skali — kawa',
+  'exhibit.physical-comparison.coffee.description':
+    'Suma kawy zmierzona względem znanych punktów odniesienia na podłodze galerii.',
+  'exhibit.physical-comparison.tea.title': 'Porównanie skali — herbata',
+  'exhibit.physical-comparison.tea.description':
+    'Picie herbaty zestawione z realnymi odniesieniami, obok których można przejść.',
+  'exhibit.physical-comparison.water.title': 'Porównanie skali — woda',
+  'exhibit.physical-comparison.water.description':
+    'Szklanki wody z życia zestawione z codziennymi przedmiotami w skali 1:1.',
+  'exhibit.physical-comparison.reading-pages.title': 'Porównanie skali — czytanie',
+  'exhibit.physical-comparison.reading-pages.description':
+    'Przeczytane strony ułożone względem odległości i obiektów z katalogu odniesień.',
+  'exhibit.physical-comparison.steps.title': 'Porównanie skali — kroki',
+  'exhibit.physical-comparison.steps.description':
+    'Kroki zestawione z długościami i wysokościami, które można przemierzyć w sali.',
+
+  'exhibit.screen-wall.screen.title': 'Ściana ekranów',
+  'exhibit.screen-wall.screen.description':
+    'Panele świecących powierzchni — każdy odpowiada blokowi godzin przed ekranem.',
+  'exhibit.screen-wall.music.title': 'Ściana słuchania',
+  'exhibit.screen-wall.music.description':
+    'Ściana paneli w skali skumulowanych godzin słuchania muzyki.',
+
+  'exhibit.hours-corridor.screen.title': 'Korytarz godzin ekranu',
+  'exhibit.hours-corridor.screen.description':
+    'Korytarz do przejścia, którego odcinki liczą kolejne godziny czasu ekranowego.',
+  'exhibit.hours-corridor.music.title': 'Korytarz godzin muzyki',
+  'exhibit.hours-corridor.music.description':
+    'Korytarz, w którym każdy segment odpowiada czasowi słuchania.',
+
+  'exhibit.future-scenario.coffee.title': 'Scenariusz przyszłości — kawa',
+  'exhibit.future-scenario.coffee.description':
+    'Wysuń kawę na kolejne lata suwakiem i zobacz, jak zmienia się suma w sali.',
+  'exhibit.future-scenario.tea.title': 'Scenariusz przyszłości — herbata',
+  'exhibit.future-scenario.tea.description':
+    'Sprawdź, jak nawyk picia herbaty może się zsumować w ciągu dekady.',
+  'exhibit.future-scenario.water.title': 'Scenariusz przyszłości — woda',
+  'exhibit.future-scenario.water.description':
+    'Rozszerz dzienne nawodnienie na przyszłe lata i obserwuj rosnącą sumę.',
+  'exhibit.future-scenario.reading-pages.title': 'Scenariusz przyszłości — czytanie',
+  'exhibit.future-scenario.reading-pages.description':
+    'Przesuń horyzont lat, by zobaczyć, ile stron może przybyć przy dzisiejszym tempie.',
+  'exhibit.future-scenario.steps.title': 'Scenariusz przyszłości — kroki',
+  'exhibit.future-scenario.steps.description':
+    'Ustaw horyzont i podejrzyj, jak codzienne kroki mogą się ułożyć w czasie.',
+  'exhibit.future-scenario.screen.title': 'Scenariusz przyszłości — ekran',
+  'exhibit.future-scenario.screen.description':
+    'Wydłuż trend czasu ekranowego i odczytaj prognozowaną sumę w galerii.',
+  'exhibit.future-scenario.music.title': 'Scenariusz przyszłości — muzyka',
+  'exhibit.future-scenario.music.description':
+    'Przyszłe godziny słuchania z Twojej stawki — wizualizowane w przestrzeni sali.',
+  'exhibit.future-scenario.movement.title': 'Scenariusz przyszłości — ruch',
+  'exhibit.future-scenario.movement.description':
+    'Wybiegnij godziny sportu i ruchu na kolejne lata interaktywnym horyzontem.',
+  'exhibit.future-scenario.sleep.title': 'Scenariusz przyszłości — sen',
+  'exhibit.future-scenario.sleep.description':
+    'Zobacz, ile godzin snu mogłoby się ułożyć, gdyby dzisiejszy rytm trwał dalej.',
+  'exhibit.future-scenario.work-study.title': 'Scenariusz przyszłości — praca i nauka',
+  'exhibit.future-scenario.work-study.description':
+    'Przesuń oś czasu, by oszacować przyszłe godziny pracy i nauki ze stawki.',
+
+  'exhibit.method-kiosk.future.title': 'Kiosk scenariusza przyszłości',
+  'exhibit.method-kiosk.future.description':
+    'Wybierz aktywność i przeczytaj, jak liczona jest projekcja, zanim wejdziesz w salę.',
+  'exhibit.method-kiosk.scale.title': 'Kiosk sali skali',
+  'exhibit.method-kiosk.scale.description':
+    'Wybierz nawyk sterujący instalacją w sali skali i zobacz wzór obliczeń.',
+
   // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Ściana filiżanek kawy',
   'exhibit.object-wall.coffee.desc':

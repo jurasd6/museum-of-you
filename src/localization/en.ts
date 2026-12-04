@@ -452,6 +452,114 @@ export const en = {
   'exhibit.monumental-counter.movement.year-hours.description':
     'Annual hours dedicated to movement and sport rendered as a monument.',
 
+  // Generator MVP v2 exhibit types (E2-05) — collection installations
+  'exhibit.wall-of-days.title': 'Wall of Days',
+  'exhibit.wall-of-days.description':
+    'A gallery wall where each unit represents one day lived, sized to your life so far.',
+  'exhibit.week-168.title': 'Week in 168 Hours',
+  'exhibit.week-168.description':
+    'A full week divided into 168 equal units so daily time blocks become visible at once.',
+  'exhibit.hourglass.title': 'Life Hourglass',
+  'exhibit.hourglass.description':
+    'A floor-standing hourglass projection comparing how daily hours flow through chosen activities.',
+  'exhibit.activity-clocks.title': 'Activity Clocks',
+  'exhibit.activity-clocks.description':
+    'Analog clock faces on the wall — each hand driven by a declared daily rate from your profile.',
+  'exhibit.cinema-screen.title': 'Cinema Screen',
+  'exhibit.cinema-screen.description':
+    'A wide screen chaptering screen time, music, and work rhythms as a single narrative reel.',
+  'exhibit.spatial-chart.title': 'Spatial Chart',
+  'exhibit.spatial-chart.description':
+    'Annual hours compared side by side as columns you can walk between in the gallery.',
+  'exhibit.scale-room.title': 'Scale Room',
+  'exhibit.scale-room.description':
+    'Hero object on a pedestal with the full-scale installation behind it — switch habits to transform the hall.',
+
+  // Per-activity MVP installations
+  'exhibit.object-stack.coffee.title': 'Coffee Stack',
+  'exhibit.object-stack.coffee.description':
+    'Cups of coffee stacked in layers so total consumption becomes a physical tower.',
+  'exhibit.object-stack.tea.title': 'Tea Stack',
+  'exhibit.object-stack.tea.description':
+    'Tea cups arranged in a vertical stack proportional to how much you drink.',
+  'exhibit.object-stack.water.title': 'Water Stack',
+  'exhibit.object-stack.water.description':
+    'Glasses of water piled into a walkable stack showing lifetime hydration.',
+  'exhibit.object-stack.reading-pages.title': 'Reading Stack',
+  'exhibit.object-stack.reading-pages.description':
+    'Pages read gathered into a layered column of books and paper volumes.',
+  'exhibit.object-stack.steps.title': 'Steps Stack',
+  'exhibit.object-stack.steps.description':
+    'Footprints or tiles stacked to make everyday steps tangible in height.',
+
+  'exhibit.physical-comparison.coffee.title': 'Coffee Scale Comparison',
+  'exhibit.physical-comparison.coffee.description':
+    'Your coffee total measured against familiar landmarks on the gallery floor.',
+  'exhibit.physical-comparison.tea.title': 'Tea Scale Comparison',
+  'exhibit.physical-comparison.tea.description':
+    'Tea drinking compared to real-world references you can walk alongside.',
+  'exhibit.physical-comparison.water.title': 'Water Scale Comparison',
+  'exhibit.physical-comparison.water.description':
+    'Lifetime glasses of water set against everyday objects at true scale.',
+  'exhibit.physical-comparison.reading-pages.title': 'Reading Scale Comparison',
+  'exhibit.physical-comparison.reading-pages.description':
+    'Pages read lined up against distances and objects from the reference catalog.',
+  'exhibit.physical-comparison.steps.title': 'Steps Scale Comparison',
+  'exhibit.physical-comparison.steps.description':
+    'Steps taken compared to lengths and heights you can pace out in the room.',
+
+  'exhibit.screen-wall.screen.title': 'Screen Wall',
+  'exhibit.screen-wall.screen.description':
+    'Panels of glowing surfaces — one for each block of hours spent looking at screens.',
+  'exhibit.screen-wall.music.title': 'Listening Wall',
+  'exhibit.screen-wall.music.description':
+    'A wall of panels sized to cumulative hours spent listening to music.',
+
+  'exhibit.hours-corridor.screen.title': 'Screen Hours Corridor',
+  'exhibit.hours-corridor.screen.description':
+    'A walkable corridor whose sections count hours of screen use in sequence.',
+  'exhibit.hours-corridor.music.title': 'Music Hours Corridor',
+  'exhibit.hours-corridor.music.description':
+    'A corridor you can enter where each segment represents listening time.',
+
+  'exhibit.future-scenario.coffee.title': 'Coffee Future Scenario',
+  'exhibit.future-scenario.coffee.description':
+    'Project coffee forward across years with a slider — see totals change in the room.',
+  'exhibit.future-scenario.tea.title': 'Tea Future Scenario',
+  'exhibit.future-scenario.tea.description':
+    'Explore how tea habits might add up over the next decade.',
+  'exhibit.future-scenario.water.title': 'Water Future Scenario',
+  'exhibit.future-scenario.water.description':
+    'Project daily hydration into future years and watch the estimate grow.',
+  'exhibit.future-scenario.reading-pages.title': 'Reading Future Scenario',
+  'exhibit.future-scenario.reading-pages.description':
+    'Slide years ahead to see how pages read could accumulate from today’s pace.',
+  'exhibit.future-scenario.steps.title': 'Steps Future Scenario',
+  'exhibit.future-scenario.steps.description':
+    'Adjust the horizon to preview how daily steps might stack over time.',
+  'exhibit.future-scenario.screen.title': 'Screen Future Scenario',
+  'exhibit.future-scenario.screen.description':
+    'Extend screen-time trends forward and read the projected total in the gallery.',
+  'exhibit.future-scenario.music.title': 'Music Future Scenario',
+  'exhibit.future-scenario.music.description':
+    'Hear the numbers as space — future listening hours visualized from your rate.',
+  'exhibit.future-scenario.movement.title': 'Movement Future Scenario',
+  'exhibit.future-scenario.movement.description':
+    'Project sport and movement hours into coming years with an interactive horizon.',
+  'exhibit.future-scenario.sleep.title': 'Sleep Future Scenario',
+  'exhibit.future-scenario.sleep.description':
+    'See how sleep hours could accumulate if tonight’s rhythm continues.',
+  'exhibit.future-scenario.work-study.title': 'Work & Study Future Scenario',
+  'exhibit.future-scenario.work-study.description':
+    'Slide the timeline to estimate future work and study hours from declared rates.',
+
+  'exhibit.method-kiosk.future.title': 'Future Scenario Kiosk',
+  'exhibit.method-kiosk.future.description':
+    'Pick an activity and read how the future projection is calculated before you explore the hall.',
+  'exhibit.method-kiosk.scale.title': 'Scale Room Kiosk',
+  'exhibit.method-kiosk.scale.description':
+    'Choose which habit drives the Scale Room installation and see its formula here.',
+
   // Legacy short exhibit keys (kept for backwards compatibility)
   'exhibit.object-wall.coffee.title': 'Coffee Cups Wall',
   'exhibit.object-wall.coffee.desc':
