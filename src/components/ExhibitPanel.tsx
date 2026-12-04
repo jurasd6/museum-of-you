@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import type { Exhibit } from '../core/schema'
+import type { FutureHorizonYears, FutureScenarioOverride } from '../app/futureScenarioSession'
 import {
   formatStatisticHeadline,
   formatStatisticMethod,
@@ -9,11 +10,15 @@ import {
   resolveMaybeTranslation,
 } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
+import { FutureHorizonControls } from './FutureHorizonControls'
 
 interface ExhibitPanelProps {
   exhibit: Exhibit | null
   onClose: () => void
   onEditData: (exhibit: Exhibit) => void
+  /** Session controls for future-scenario (E2-12); omitted for other exhibits. */
+  futureControls?: FutureScenarioOverride | null
+  onFutureControlsChange?: (next: FutureScenarioOverride) => void
 }
 
 const KIND_BADGE_CLASS = {
@@ -22,7 +27,13 @@ const KIND_BADGE_CLASS = {
   estimate: 'bg-[var(--color-status-estimate-bg)] text-[var(--color-status-estimate-fg)]',
 } as const
 
-export function ExhibitPanel({ exhibit, onClose, onEditData }: ExhibitPanelProps) {
+export function ExhibitPanel({
+  exhibit,
+  onClose,
+  onEditData,
+  futureControls = null,
+  onFutureControlsChange,
+}: ExhibitPanelProps) {
   const { locale, t, num } = useTranslation()
   const titleId = useId()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -99,6 +110,26 @@ export function ExhibitPanel({ exhibit, onClose, onEditData }: ExhibitPanelProps
         <p className="text-sm leading-relaxed text-[var(--color-hud-text-secondary)]">
           {description}
         </p>
+
+        {/* 4b. Hall of Future horizon + rate (E2-12) */}
+        {exhibit.params?.type === 'future-scenario' &&
+          futureControls &&
+          onFutureControlsChange && (
+            <FutureHorizonControls
+              years={futureControls.years}
+              ratePerDay={futureControls.ratePerDay}
+              rateMin={exhibit.params.slider.min}
+              rateMax={exhibit.params.slider.max}
+              rateStep={exhibit.params.slider.step}
+              rateUnitLabel={formatUnitLabel(1, exhibit.params.rate.unit, locale)}
+              onYearsChange={(years: FutureHorizonYears) =>
+                onFutureControlsChange({ ...futureControls, years })
+              }
+              onRateChange={ratePerDay =>
+                onFutureControlsChange({ ...futureControls, ratePerDay })
+              }
+            />
+          )}
 
         {/* 5. Physical scale legend (when unitsPerModel > 1) */}
         {showScaleLegend && exhibit.scale && (

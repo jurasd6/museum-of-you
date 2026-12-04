@@ -8,35 +8,63 @@ import { PlaqueStand } from './Plaque'
 import { box } from './shared'
 import type { ExhibitViewProps } from './types'
 
-/** Pięć filarów horyzontów 1–50 lat (installations-mvp §3.14). Przy reducedMotion — pełna wysokość od razu. */
+function ratePerDayFromExhibit(
+  exhibit: ExhibitViewProps['exhibit'],
+  years: number,
+): number {
+  const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
+  const fromInput = exhibit.statistic.inputs.find(i => i.key === 'rate')
+  if (typeof fromInput?.value === 'number' && Number.isFinite(fromInput.value)) {
+    return Math.max(0, fromInput.value)
+  }
+  if (params && years > 0) {
+    return Math.max(0, exhibit.statistic.value / (years * 365.25))
+  }
+  return Math.max(0, params?.rate.value ?? 0)
+}
+
+/** Pięć filarów horyzontów 1–50 lat; wybrany horyzont z params.years. Przy reducedMotion — pełna wysokość od razu. */
 export function FutureScenarioView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
   const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
+  const selectedYears = params?.years ?? 10
   const [w, , d] = exhibit.size
   const base = useMemo(() => [box(-w / 2, 0, -d / 2, w / 2, 0.25, d / 2)], [w, d])
   const pillarsRef = useRef<Group>(null)
   const elapsed = useRef(0)
 
   const pillars = useMemo(() => {
-    const rate = params?.rate.value ?? exhibit.statistic.value
+    const rate = ratePerDayFromExhibit(exhibit, selectedYears)
     const values = FUTURE_HORIZONS.map(years => Math.max(0, rate * years * 365.25))
     const max = Math.max(...values, 1)
     return FUTURE_HORIZONS.map((years, i) => {
       const value = values[i]!
       const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
+      const selected = years === selectedYears
       const h = Math.min(3.1, Math.max(0.15, 3.1 * (value / max)))
       return {
         years,
+        selected,
         base: [box(x - 0.375, 0.25, -0.375, x + 0.375, 0.25 + h, 0.375)],
-        glass: [box(x - 0.46, 0.25, -0.46, x + 0.46, 0.25 + h * 1.08, 0.46)],
+        glass: [
+          box(
+            x - (selected ? 0.5 : 0.46),
+            0.25,
+            -(selected ? 0.5 : 0.46),
+            x + (selected ? 0.5 : 0.46),
+            0.25 + h * (selected ? 1.12 : 1.08),
+            selected ? 0.5 : 0.46,
+          ),
+        ],
       }
     })
-  }, [params, exhibit.statistic.value, w])
+  }, [exhibit, selectedYears, w])
 
   const ticks = useMemo(
-    () => FUTURE_HORIZONS.map((_, i) => {
-      const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
-      return box(x - 0.08, 0.25, d / 2 - 0.2, x + 0.08, 0.28, d / 2 - 0.05)
-    }),
+    () =>
+      FUTURE_HORIZONS.map((_, i) => {
+        const x = -w / 2 + 0.7 + i * ((w - 1.4) / 4)
+        return box(x - 0.08, 0.25, d / 2 - 0.2, x + 0.08, 0.28, d / 2 - 0.05)
+      }),
     [w, d],
   )
 
@@ -58,7 +86,7 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
       <group ref={pillarsRef} scale={reducedMotion ? [1, 1, 1] : [1, 0.02, 1]}>
         {pillars.map(p => (
           <group key={p.years}>
-            <MergedBoxes boxes={p.base} material="oak" castShadow />
+            <MergedBoxes boxes={p.base} material={p.selected ? 'brass' : 'oak'} castShadow />
             <MergedBoxes boxes={p.glass} material="glass" />
           </group>
         ))}

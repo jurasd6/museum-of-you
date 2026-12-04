@@ -2,6 +2,11 @@ import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, use
 import { Canvas } from '@react-three/fiber'
 import type { PlayerState } from '../camera'
 import {
+  layoutWithFutureOverrides,
+  readFutureControls,
+  type FutureScenarioOverride,
+} from '../app/futureScenarioSession'
+import {
   buildPrivateDownloadBlob,
   toStorageSettings,
   triggerTextDownload,
@@ -222,7 +227,7 @@ export function MuseumView({
   const effectiveSnapshot =
     providedSnapshot !== undefined ? providedSnapshot : storeSnapshot
 
-  const layout = useMemo(
+  const baseLayout = useMemo(
     () => providedLayout ?? buildPreviewLayout(profile),
     [providedLayout, profile],
   )
@@ -232,6 +237,15 @@ export function MuseumView({
   const [localRoomId, setLocalRoomId] = useState<string | null>(null)
   const [sceneNearestId, setSceneNearestId] = useState<string | null>(null)
   const [livePlayer, setLivePlayer] = useState<PlayerState | null>(null)
+  /** Session-only future-scenario horizons/rates (E2-12); never written to IndexedDB. */
+  const [futureOverrides, setFutureOverrides] = useState<
+    Record<string, FutureScenarioOverride>
+  >({})
+
+  const layout = useMemo(
+    () => layoutWithFutureOverrides(baseLayout, futureOverrides) as MuseumLayout,
+    [baseLayout, futureOverrides],
+  )
   const sceneApi = useRef<MuseumSceneApi | undefined>(undefined)
   const movementInputRef = useRef(createMovementInputRef())
   const cancelGlideRef = useRef<(() => void) | undefined>(undefined)
@@ -316,6 +330,19 @@ export function MuseumView({
     if (!effectiveNearestId) return
     handleSceneInspect(effectiveNearestId)
   }, [effectiveNearestId, handleSceneInspect])
+
+  const activeFutureControls = useMemo(() => {
+    if (!activeExhibit || activeExhibit.params?.type !== 'future-scenario') return null
+    return futureOverrides[activeExhibit.id] ?? readFutureControls(activeExhibit)
+  }, [activeExhibit, futureOverrides])
+
+  const handleFutureControlsChange = useCallback(
+    (next: FutureScenarioOverride) => {
+      if (!activeExhibitId) return
+      setFutureOverrides(prev => ({ ...prev, [activeExhibitId]: next }))
+    },
+    [activeExhibitId],
+  )
 
   const handleTravel = useCallback(
     (roomId: string) => {
@@ -487,11 +514,22 @@ export function MuseumView({
         />
       )}
 
+      {hudVisible && currentRoom?.kind === 'future' && (
+        <div
+          data-testid="future-room-disclaimer"
+          className="pointer-events-none absolute top-16 left-1/2 z-20 max-w-[min(92vw,28rem)] -translate-x-1/2 rounded-[var(--radius-sm)] border border-[var(--color-status-estimate-fg)]/35 bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-center text-[10px] font-semibold tracking-[0.08em] text-[var(--color-status-estimate-fg)] uppercase backdrop-blur-md"
+        >
+          {t('future.disclaimer')}
+        </div>
+      )}
+
       {/* Contextual Exhibit Inspection Panel */}
       <ExhibitPanel
         exhibit={activeExhibit}
         onClose={handleClosePanel}
         onEditData={() => (guestMode ? onBuildOwn?.() : onEditAnswers())}
+        futureControls={activeFutureControls}
+        onFutureControlsChange={handleFutureControlsChange}
       />
 
       {/* 2D Map (M) */}

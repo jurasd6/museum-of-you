@@ -611,6 +611,12 @@ export const pl: Dictionary = {
   'panel.sourceTitle': 'Źródło danych',
   'panel.editData': 'Edytuj te dane',
 
+  // Sala Przyszłości (ROADMAP #9 / E2-12)
+  'future.disclaimer': 'Scenariusz matematyczny — nie prognoza',
+  'future.horizonTitle': 'Horyzont',
+  'future.horizonYears': '{years} l.',
+  'future.rateTitle': 'Stawka dzienna',
+
   // Text Catalog (docs/design/hud.md §7)
   'catalog.title': 'Tekstowy katalog eksponatów',
   'catalog.subtitle':

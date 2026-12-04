@@ -606,6 +606,12 @@ export const en = {
   'panel.sourceTitle': 'Data source',
   'panel.editData': 'Edit this data',
 
+  // Hall of Future (ROADMAP #9 / E2-12)
+  'future.disclaimer': 'Mathematical scenario — not a forecast',
+  'future.horizonTitle': 'Horizon',
+  'future.horizonYears': '{years}y',
+  'future.rateTitle': 'Daily rate',
+
   // Text Catalog (docs/design/hud.md §7)
   'catalog.title': 'Text Catalog of Exhibits',
   'catalog.subtitle':
