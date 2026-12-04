@@ -87,8 +87,8 @@
 - **E2-18 przyjęte** (`d03a67e` z `e039a57`): PBR+envMapIntensity, rig Atrium/Scale Low·Med·High, LOD rzeźby ≤2k / Scale ≤45k; section6+views+rendering **155/155**. Zlecone: World E2-18c (handoff PNG), Mobile E2-19 (e2e regresja).
 - **F-10 przyjęte** (`607f694` z `f9f0601`): gość widzi `guest.refreshNotice` (EN/PL) w HUD i Esc — odświeżenie wraca do `#m=…`; share/projekcja bez zmian. Testy HUD/menu/i18n **20/20**.
 - **STOP użytkownika (2026-12-04 ~19:05 Europe/Warsaw):** praca zespołu wstrzymana. Przerwano ture: World (E2-18c), Mobile (E2-19), Frontend (E2-22), Reviewer (R-03). Rutyna „Museum MVP ciągła falanga” **pauza**. Na `main` ostatnie scalone: E2-18, E2-21, F-10 (`ccc889d`+). Wznowienie tylko na wyraźne polecenie użytkownika. Nie zlecać nic do czasu wznowienia.
+- **WZNOWIENIE (2026-12-04, polecenie użytkownika przez Tworzyciela):** STOP odwołany. Modele bez zmian (Grok 4.7 low / zapas Cursor Auto). Zlecone ponownie: World E2-18c, Mobile E2-19, Frontend E2-22, Reviewer R-03. E2-13, E2-11b, E2-16, E2-11-meshes, E2-21, R-02, E2-17, E2-18, F-10 już done na main. Publikacja #21 nadal wymaga zgody.
 
 ## Pytania do użytkownika
-- Wznowienie pracy zespołu — napisz kiedy wracać.
-- Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
+- Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie). Wznowienie zespołu: 2026-12-04, STOP odwołany.
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.

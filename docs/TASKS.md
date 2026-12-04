@@ -77,15 +77,15 @@ Prace przygotowawcze (już zrobione):
 | E2-13w | Capture API sceny + 7 presetów kamery §6.4 (gl.read / toBlob PNG|JPEG) dla trybu Foto | 5+7+9 World | E2-10, E2-10d | done (scalone `4bb8c7a` z `02ba692`; +E2-13 setFov/captureCanvas) |
 | F-09 | R-02 D1: FutureScenarioView — `reducedMotion \|\| prefersReducedMotion()` jak Scale/Atrium | 5+7+9 World | R-02 | done (scalone `1e79e7b` z `75ba5f6`) |
 | E2-18 | Jakość grafiki §6: materiały PBR, rig świateł, rzeźba atrium, capy tris Low — bez przepisywania choreografii Scale | 5+7+9 World | E2-10, E2-10d | done (scalone `d03a67e` z `e039a57`; section6+views+rendering 155/155) |
-| E2-18c | Handoff wizualny po E2-18: PNG Scale Room + atrium (CAPTURE) pod Designer/QA | 5+7+9 World | E2-18 | blocked (STOP użytkownika 2026-12-04; wznowić na żądanie) |
-| E2-19 | QA regresja e2e po E2-18 (slice-flow + mobile + Foto F) | 11 Mobile | E2-18, E2-17 | blocked (STOP użytkownika 2026-12-04; wznowić na żądanie) |
+| E2-18c | Handoff wizualny po E2-18: PNG Scale Room + atrium (CAPTURE) pod Designer/QA | 5+7+9 World | E2-18 | in-progress (wznowione 2026-12-04; gałąź agent/world/E2-18c) |
+| E2-19 | QA regresja e2e po E2-18 (slice-flow + mobile + Foto F) | 11 Mobile | E2-18, E2-17 | in-progress (wznowione 2026-12-04; gałąź agent/mobile/E2-19) |
 | E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | done (scalone `673bd83` z `46fedde`) |
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | done (scalone `bdf555e` z `d4ad0a8`) |
 | E2-11-meshes | Geometrie `pizza` + `kilometre` w `objects.ts` (object-wall/Scale; dziś fallback cup) | 5+7+9 World | E2-11, E2-10 | done (scalone `6dc36ab` z `780750e`) |
 | E2-21 | #21 Build statyczny prod-ready (Pages); **bez publikacji** | 10 Frontend | E2-08 | done (scalone `0418b56`; base `/museum-of-you/`, `.nojekyll`; bez publikacji) |
 | F-10 | R-02 D2: po udanym share gość widzi, że odświeżenie wraca do linku (komunikat; hash zostaje, D-014) | 10 Frontend | R-02, E2-08, E2-21 | done (scalone `607f694` z `f9f0601`; guest.refreshNotice HUD+Esc) |
-| E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | blocked (STOP użytkownika 2026-12-04; wznowić na żądanie) |
-| R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | blocked (STOP użytkownika 2026-12-04; wznowić na żądanie) |
+| E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | in-progress (wznowione 2026-12-04; gałąź agent/frontend/E2-22) |
+| R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | in-progress (wznowione 2026-12-04; gałąź agent/reviewer/R-03) |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |
 | F-07 | R-02 W1: `buildMuseumSnapshot` / `layoutFromConfig` z `buildMvpInputs` (tydzień/ściana/klepsydra w zapisie) | 10 Frontend | R-02 | done (scalone `1ee56e2` z `a8051e0`) |
 | F-08 | R-02 W2: `detectTouchPrimary` = tylko `(pointer: coarse)` jak `detectInputMode` | 3 Architect | R-02 | done (scalone `21eb63e` z `4a99675`) |
