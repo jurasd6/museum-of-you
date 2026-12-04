@@ -46,6 +46,38 @@ describe('E3-02 atrium signage', () => {
     expect(buildAtriumTopStatPoses(layout, tops.length)).toHaveLength(tops.length)
   })
 
+  it('E3-11: top-stat boards stay off the spawn→sculpture sight line and face the visitor', () => {
+    for (const ex of exampleProfiles) {
+      const p = ex.profile
+      const st = calculateStatistics(p)
+      const s = seedFromProfile(p)
+      const l = generateLayout({ ...makeConfig(st, s, [...MVP_ROOMS]), mvp: buildMvpInputs(p, st, s) })
+      const atrium = l.rooms.find(r => r.kind === 'atrium')!
+      const [cx, , cz] = l.sculpture!.position
+      const [sx, , sz] = l.spawn
+      const len = Math.hypot(cx - sx, cz - sz)
+      const fx = (cx - sx) / len, fz = (cz - sz) / len
+      for (const pose of buildAtriumTopStatPoses(l, 3)) {
+        const [px, , pz] = pose.position
+        const vx = px - sx, vz = pz - sz
+        // Odległość od osi widoku (linia spawn→rzeźba) — panel 1,1 m nie zasłania totemu (r ≈ 1,8 m).
+        const lateral = Math.abs(vx * fz - vz * fx)
+        expect(lateral).toBeGreaterThanOrEqual(4)
+        // Kąt od osi startowej ≥ 25° → poza kadrem telefonu w pionie (½ hFOV ≈ 19°).
+        const along = vx * fx + vz * fz
+        expect((Math.atan2(lateral, along) * 180) / Math.PI).toBeGreaterThanOrEqual(25)
+        // Przejście: ≥ 2,2 m od obrysu rzeźby (r 1,8 m) do krawędzi panelu (½ szer. 0,55).
+        expect(Math.hypot(px - cx, pz - cz) - 1.8 - 0.55).toBeGreaterThanOrEqual(2.2)
+        // Front panelu (sin θ, cos θ) zwrócony do spawnu.
+        expect(Math.sin(pose.rotationY) * (sx - px) + Math.cos(pose.rotationY) * (sz - pz)).toBeGreaterThan(0)
+        expect(px).toBeGreaterThan(atrium.bounds.x + 1)
+        expect(px).toBeLessThan(atrium.bounds.x + atrium.bounds.width - 1)
+        expect(pz).toBeGreaterThan(atrium.bounds.z + 1)
+        expect(pz).toBeLessThan(atrium.bounds.z + atrium.bounds.depth - 1)
+      }
+    }
+  })
+
   it('derives a stable museum symbol from seed and interests', () => {
     const a = museumSymbolParams(layout.seed, profile.interests ?? [])
     const b = museumSymbolParams(layout.seed, profile.interests ?? [])
