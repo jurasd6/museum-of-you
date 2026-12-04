@@ -24,6 +24,12 @@ import { useSettingsStore } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
 import type { Exhibit, MuseumLayout, MuseumSnapshot } from '../core/schema'
 import { formatDate, resolveMaybeTranslation } from '../localization'
+import { atriumCenter } from '../rendering/AtriumSculpture'
+import { AtriumSculpturePanel } from './atrium/AtriumSculpturePanel'
+
+/** Id wirtualnego celu [E] (rzeźba nie jest eksponatem ze statystyką) i zasięg interakcji w metrach od środka atrium. */
+const SCULPTURE_INTERACT_ID = 'atrium-sculpture'
+const SCULPTURE_REACH_M = 3.4
 import { useTranslation } from '../localization/useTranslation'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { roomAt, travelDestination } from '../museum/navigation'
@@ -253,6 +259,8 @@ export function MuseumView({
     Record<string, FutureScenarioOverride>
   >({})
   const [photoMode, setPhotoMode] = useState(false)
+  /** E3-19: panel [E] na rzeźbie atrium (opis + największe liczby). */
+  const [sculptureOpen, setSculptureOpen] = useState(false)
   const [photoAspect, setPhotoAspect] = useState<PhotoAspectId>('16:9')
   const [photoFov, setPhotoFov] = useState(PHOTO_FOV_DEFAULT)
   const [photoFormat, setPhotoFormat] = useState<PhotoFileFormat>('png')
@@ -281,10 +289,21 @@ export function MuseumView({
     return layout.exhibits.find(e => e.id === activeExhibitId) ?? null
   }, [activeExhibitId, layout.exhibits])
 
-  const effectiveNearestId = sessionActive ? sceneNearestId : nearestExhibitId
+  const sceneNearestOrNull = sessionActive ? sceneNearestId : nearestExhibitId
+  const sculptureCenter = useMemo(() => atriumCenter(layout), [layout])
+  /** Gracz przy rzeźbie atrium i żaden eksponat nie jest bliżej → [E] otwiera panel rzeźby. */
+  const nearSculpture = Boolean(
+    layout.sculpture &&
+      sculptureCenter &&
+      livePlayer &&
+      !sceneNearestOrNull &&
+      Math.hypot(livePlayer.x - sculptureCenter.x, livePlayer.z - sculptureCenter.z) <= SCULPTURE_REACH_M,
+  )
+  const effectiveNearestId = sceneNearestOrNull ?? (nearSculpture ? SCULPTURE_INTERACT_ID : null)
+  const panelOpen = Boolean(activeExhibit) || sculptureOpen
 
   const nearestExhibit = useMemo(() => {
-    if (!effectiveNearestId) return null
+    if (!effectiveNearestId || effectiveNearestId === SCULPTURE_INTERACT_ID) return null
     return layout.exhibits.find(e => e.id === effectiveNearestId) ?? null
   }, [effectiveNearestId, layout.exhibits])
 
@@ -338,7 +357,9 @@ export function MuseumView({
     ),
     [atriumCopy, effectiveRoomId, interests, layout],
   )
-  const nearestExhibitTitle = nearestExhibit
+  const nearestExhibitTitle = effectiveNearestId === SCULPTURE_INTERACT_ID
+    ? t('atrium.sculpture.title')
+    : nearestExhibit
     ? resolveMaybeTranslation(nearestExhibit.title, locale)
     : null
 
@@ -346,7 +367,7 @@ export function MuseumView({
     ? playerMapPosition(livePlayer)
     : (playerPosition ?? currentRoom?.entrance ?? layout.spawn)
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
-  const scenePaused = overlay !== 'none' || Boolean(activeExhibit) || photoMode
+  const scenePaused = overlay !== 'none' || panelOpen || photoMode
   // Ograniczenie animacji nie może blokować chodzenia — wygasza tylko animacje i choreografie.
   const movementPaused = scenePaused
   const sceneQuality = resolveQuality(settings.graphicsQuality, { touch: touchControls })
@@ -426,6 +447,12 @@ export function MuseumView({
 
   const handleInspectNearest = useCallback(() => {
     if (!effectiveNearestId) return
+    if (effectiveNearestId === SCULPTURE_INTERACT_ID) {
+      releasePointerLock()
+      sceneApi.current?.releasePointer()
+      setSculptureOpen(true)
+      return
+    }
     handleSceneInspect(effectiveNearestId)
   }, [effectiveNearestId, handleSceneInspect])
 
@@ -491,7 +518,7 @@ export function MuseumView({
       if (
         settings.reducedMotion &&
         overlay === 'none' &&
-        !activeExhibit &&
+        !panelOpen &&
         (event.key === 'Tab' ||
           event.key === 'ArrowRight' ||
           event.key === 'ArrowLeft' ||
@@ -510,7 +537,7 @@ export function MuseumView({
           exitPhotoMode()
           return
         }
-        if (activeExhibit) return
+        if (panelOpen) return
         if (overlay === 'none') {
           event.preventDefault()
           openOverlay('menu')
@@ -521,7 +548,7 @@ export function MuseumView({
         return
       }
 
-      if ((event.key === 'f' || event.key === 'F') && !activeExhibit && overlay !== 'share') {
+      if ((event.key === 'f' || event.key === 'F') && !panelOpen && overlay !== 'share') {
         event.preventDefault()
         if (photoMode) exitPhotoMode()
         else if (overlay === 'none' || overlay === 'menu') enterPhotoMode()
@@ -530,7 +557,7 @@ export function MuseumView({
 
       if (photoMode) return
 
-      if ((event.key === 'm' || event.key === 'M') && !activeExhibit && overlay !== 'share') {
+      if ((event.key === 'm' || event.key === 'M') && !panelOpen && overlay !== 'share') {
         event.preventDefault()
         openOverlay(overlay === 'map' ? 'none' : 'map')
         return
@@ -539,7 +566,7 @@ export function MuseumView({
       if (
         (event.key === 'e' || event.key === 'E') &&
         overlay === 'none' &&
-        !activeExhibit &&
+        !panelOpen &&
         effectiveNearestId
       ) {
         event.preventDefault()
@@ -551,7 +578,7 @@ export function MuseumView({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [
     accessibleTour,
-    activeExhibit,
+    panelOpen,
     effectiveNearestId,
     enterPhotoMode,
     exitPhotoMode,
@@ -562,7 +589,7 @@ export function MuseumView({
     settings.reducedMotion,
   ])
 
-  const hudVisible = overlay === 'none' && !activeExhibit && !photoMode
+  const hudVisible = overlay === 'none' && !panelOpen && !photoMode
 
   return (
     <div
@@ -659,6 +686,12 @@ export function MuseumView({
           onExit={exitPhotoMode}
         />
       )}
+
+      <AtriumSculpturePanel
+        open={sculptureOpen && !photoMode}
+        topStats={topStats}
+        onClose={() => setSculptureOpen(false)}
+      />
 
       {/* Contextual Exhibit Inspection Panel */}
       {!photoMode && (

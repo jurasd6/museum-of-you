@@ -12,6 +12,7 @@ import {
 } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
 import { BrandMark } from './BrandMark'
+import { BigNumbersList } from './atrium/BigNumbersList'
 import { LanguageSwitch } from './LanguageSwitch'
 import { buildAtriumSignposts } from './atrium/atriumSignage'
 
@@ -155,46 +156,14 @@ export function TextCatalog({
                         </ul>
                       </div>
                     )}
-                    {topStats.length > 0 ? (
-                      <div data-testid="catalog-atrium-topstats">
-                        <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
-                          {t('catalog.atrium.topStats')}
-                        </h3>
-                        <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t('catalog.atrium.topStats.note')}</p>
-                        <ul className="mt-2 space-y-2">
-                          {topStats.map(stat => {
-                            const headline = formatStatisticHeadline(stat, locale)
-                            const unit = formatStatisticUnit(stat, headline.rounded, locale, 'full')
-                            const head = stat.id.split('.')[0] ?? ''
-                            const nameKey = `plaque.name.${head}`
-                            const name = resolveMaybeTranslation(nameKey, locale)
-                            const periodKey = stat.id.endsWith('.year-total') || stat.id.endsWith('.year-hours')
-                              ? 'plaque.period.year'
-                              : stat.id.endsWith('.rate')
-                                ? 'plaque.period.rate'
-                                : stat.id.endsWith('.workday-hours')
-                                  ? 'plaque.period.workday'
-                                  : 'plaque.period.total'
-                            const how = formatStatisticMethod(stat, locale).description
-                            return (
-                              <li key={stat.id} className="space-y-0.5 text-sm">
-                                <p className="text-[var(--color-text-primary)]">
-                                  <span className="font-medium">{name}</span>{' — '}
-                                  <span className="font-mono-data">{headline.formatted} {unit}</span>{' · '}
-                                  {t(`stat.kind.${stat.kind}`)}
-                                </p>
-                                <p className="text-xs text-[var(--color-text-secondary)]">{t(periodKey)}. {how}</p>
-                                <p className="text-xs text-[var(--color-text-muted)]">
-                                  {t('panel.sourceTitle')}: {formatStatisticSource(stat.source, locale)}
-                                </p>
-                              </li>
-                            )
-                          })}
-                        </ul>
+                    <div>
+                      <h3 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
+                        {t('catalog.atrium.topStats')}
+                      </h3>
+                      <div className="mt-1">
+                        <BigNumbersList stats={topStats} />
                       </div>
-                    ) : (
-                      <p className="text-sm text-[var(--color-text-muted)]">{t('catalog.atrium.topStats.empty')}</p>
-                    )}
+                    </div>
                   </div>
                 )}
 
