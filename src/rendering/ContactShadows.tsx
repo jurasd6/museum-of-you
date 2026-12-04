@@ -8,6 +8,7 @@ import { useFrame } from '@react-three/fiber'
 import {
   CanvasTexture,
   DoubleSide,
+  LinearFilter,
   Matrix4,
   MeshBasicMaterial,
   PlaneGeometry,
@@ -41,7 +42,7 @@ const ROT_FLAT = (() => {
 let sharedAlpha: Texture | null = null
 function contactShadowAlpha(): Texture {
   if (sharedAlpha) return sharedAlpha
-  const size = 64
+  const size = 256 // F-19: 64 px dawało schodkową krawędź po powiększeniu
   const canvas = document.createElement('canvas')
   canvas.width = size
   canvas.height = size
@@ -49,14 +50,24 @@ function contactShadowAlpha(): Texture {
   if (ctx) {
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
     // Rdzeń ~0.74 promienia ≈ 0.85/1.15 footprint; dalej miękki spadek.
-    g.addColorStop(0, 'rgba(255,255,255,1)')
-    g.addColorStop(0.55, 'rgba(255,255,255,0.85)')
-    g.addColorStop(0.74, 'rgba(255,255,255,0.35)')
-    g.addColorStop(1, 'rgba(255,255,255,0)')
+    // Gładki spadek (smoothstep próbkowany co 0,1) — bez widocznego pierścienia.
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20
+      const u = Math.min(1, Math.max(0, (t - 0.8) / 0.2)) // rdzeń do 0,8 promienia (cokół ≈ 0,87), potem smoothstep do 0
+      const a = 1 - u * u * (3 - 2 * u)
+      // alphaMap czyta kanał G: rysujemy nieprzezroczysty szary gradient (RGBA z alfą dawał szum kwantyzacji na krawędzi).
+      const v = Math.round(a * 255)
+      g.addColorStop(t, `rgb(${v},${v},${v})`)
+    }
+    ctx.fillStyle = '#000'
+    ctx.fillRect(0, 0, size, size)
     ctx.fillStyle = g
     ctx.fillRect(0, 0, size, size)
   }
   sharedAlpha = new CanvasTexture(canvas)
+  sharedAlpha.generateMipmaps = false
+  sharedAlpha.minFilter = LinearFilter
+  sharedAlpha.magFilter = LinearFilter
   sharedAlpha.needsUpdate = true
   return sharedAlpha
 }
