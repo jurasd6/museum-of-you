@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { SLICE_ROOMS, generateLayout, makeConfig, seedFromProfile } from '../../museum/generator'
+import {
+  MVP_ROOMS,
+  buildMvpInputs,
+  generateLayout,
+  makeConfig,
+  seedFromProfile,
+} from '../../museum/generator'
 import { exampleProfiles } from '../../museum/generator/fixtures/profiles'
 import { calculateStatistics } from '../../statistics'
 import {
@@ -14,14 +20,17 @@ import { pickAtriumTopStats } from './atriumTopStats'
 describe('E3-02 atrium signage', () => {
   const profile = exampleProfiles[0]!.profile
   const statistics = calculateStatistics(profile)
-  const layout = generateLayout(
-    makeConfig(statistics, seedFromProfile(profile), [...SLICE_ROOMS]),
-  )
+  const seed = seedFromProfile(profile)
+  const layout = generateLayout({
+    ...makeConfig(statistics, seed, [...MVP_ROOMS]),
+    mvp: buildMvpInputs(profile, statistics, seed),
+  })
 
   it('builds signposts from layout rooms/doors (not a hard-coded gallery list)', () => {
     const signs = buildAtriumSignposts(layout)
     const expected = layout.rooms.filter(r => r.kind !== 'atrium').map(r => r.id).sort()
     expect(signs.map(s => s.roomId).sort()).toEqual(expected)
+    expect(signs.some(s => s.roomKind === 'future' || s.roomKind === 'scale')).toBe(true)
     expect(signs.length).toBeGreaterThanOrEqual(3)
     for (const sign of signs) {
       expect(sign.position[1]).toBeCloseTo(3.55, 5)

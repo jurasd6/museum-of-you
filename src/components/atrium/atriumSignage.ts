@@ -62,13 +62,11 @@ function inwardOffset(facing: Cardinal, meters: number): [number, number] {
   }
 }
 
-/** Drogowskazy nad portalami atrium — budowane z listy sal/doors, nie na sztywno. */
+/** Drogowskazy dla każdej sali z layout.rooms (nie na sztywno); portal atrium gdy jest. */
 export function buildAtriumSignposts(layout: MuseumLayout): AtriumSignpost[] {
   const atrium = layout.rooms.find(r => r.kind === 'atrium')
   if (!atrium) return []
-  const roomById = new Map(layout.rooms.map(r => [r.id, r]))
-  const out: AtriumSignpost[] = []
-  const seen = new Set<string>()
+  const byDoor = new Map<string, AtriumSignpost>()
 
   for (const door of layout.doors) {
     const fromRoom = moduleRoomId(layout, door.from.moduleId)
@@ -77,19 +75,66 @@ export function buildAtriumSignposts(layout: MuseumLayout): AtriumSignpost[] {
     const atriumSide = fromRoom === atrium.id ? 'from' : toRoom === atrium.id ? 'to' : null
     if (!atriumSide) continue
     const destId = atriumSide === 'from' ? toRoom : fromRoom
-    if (destId === atrium.id || seen.has(destId)) continue
-    const dest = roomById.get(destId)
+    if (destId === atrium.id || byDoor.has(destId)) continue
+    const dest = layout.rooms.find(r => r.id === destId)
     if (!dest || dest.kind === 'atrium') continue
-    seen.add(destId)
 
     const facing = facingFromDoor(door.bounds, atrium)
     const [ox, oz] = inwardOffset(facing, 0.12)
     const cx = door.bounds.x + door.bounds.width / 2 + ox
     const cz = door.bounds.z + door.bounds.depth / 2 + oz
-    out.push({
+    byDoor.set(destId, {
       roomId: dest.id,
       roomKind: dest.kind,
       position: [cx, SIGN_Y, cz],
+      rotationY: rotationForInwardFacing(facing),
+      facing,
+    })
+  }
+
+  const acx = atrium.bounds.x + atrium.bounds.width / 2
+  const acz = atrium.bounds.z + atrium.bounds.depth / 2
+  const out: AtriumSignpost[] = []
+
+  for (const room of layout.rooms) {
+    if (room.kind === 'atrium') continue
+    const fromDoor = byDoor.get(room.id)
+    if (fromDoor) {
+      out.push(fromDoor)
+      continue
+    }
+    // Sala bez bezpośredniego portalu (np. Future za łącznikiem): drogowskaz na ścianie w jej stronę.
+    const rcx = room.bounds.x + room.bounds.width / 2
+    const rcz = room.bounds.z + room.bounds.depth / 2
+    const dx = rcx - acx
+    const dz = rcz - acz
+    const facing: Cardinal =
+      Math.abs(dx) >= Math.abs(dz) ? (dx >= 0 ? 'E' : 'W') : dz >= 0 ? 'S' : 'N'
+    const inset = 0.12
+    let x = acx
+    let z = acz
+    switch (facing) {
+      case 'N':
+        z = atrium.bounds.z + inset
+        x = acx + Math.max(-6, Math.min(6, dx * 0.15))
+        break
+      case 'S':
+        z = atrium.bounds.z + atrium.bounds.depth - inset
+        x = acx + Math.max(-6, Math.min(6, dx * 0.15))
+        break
+      case 'E':
+        x = atrium.bounds.x + atrium.bounds.width - inset
+        z = acz + Math.max(-6, Math.min(6, dz * 0.15))
+        break
+      case 'W':
+        x = atrium.bounds.x + inset
+        z = acz + Math.max(-6, Math.min(6, dz * 0.15))
+        break
+    }
+    out.push({
+      roomId: room.id,
+      roomKind: room.kind,
+      position: [x, SIGN_Y, z],
       rotationY: rotationForInwardFacing(facing),
       facing,
     })
