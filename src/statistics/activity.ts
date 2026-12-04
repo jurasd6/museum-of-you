@@ -143,9 +143,18 @@ export function computeRecord(record: ActivityRecord, age: ResolvedAge | undefin
     current = { perDay: rate.perDay, kind: rate.kind, inputs: [] }
   } else {
     const factor = factorAt(axis.present, axis, axis.breaks, axis.intensity)
-    current = factor === 1
+    current = factor === 1 || rate.perDay === 0
       ? { perDay: rate.perDay, kind: rate.kind, inputs: [] }
       : { perDay: rate.perDay * factor, kind: weakest(rate.kind, 'calculated'), inputs: [input('current-multiplier', factor)] }
+    if (record.axis === 'age' && age?.bounds && rate.perDay !== 0) {
+      const { min, max = Infinity } = age.bounds
+      // [start,end) factors are constant between boundaries. Endpoints of the age band alone miss interior breaks.
+      const probes = [min, axis.start, axis.end, ...[...axis.breaks, ...axis.intensity].flatMap(p => [p.start, p.end])]
+      if (probes.some(at => at !== undefined && at >= min && at <= max && factorAt(at, axis, axis.breaks, axis.intensity) !== factor)) {
+        current.kind = 'estimate'
+        current.inputs.push(...age.inputs)
+      }
+    }
   }
 
   const result: RecordResult = { rate, current }

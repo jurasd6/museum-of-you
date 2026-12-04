@@ -255,6 +255,40 @@ export function formatStatisticMethod(
       }
       formula = `${description} = ${resultText}`
       break
+    case 'stat.method.extent-line':
+    case 'stat.method.extent-stack':
+    case 'stat.method.extent-volume': {
+      const countInput = findInput(statistic.inputs, 'collection.count')
+      const dims = statistic.inputs.filter(i => i.key.startsWith('museum-model.'))
+      if (countInput && dims.length > 0) {
+        const dimsExpr = dims.map(d => `${fmtExact(Number(d.value), locale)} m`).join(' × ')
+        const factor = statistic.method === 'stat.method.extent-volume' ? '1000' : '0.001'
+        formula = `${formatStatisticInputValue(countInput, locale)} × ${dimsExpr} × ${factor} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
+        break
+      }
+      formula = `${description} = ${resultText}`
+      break
+    }
+    case 'stat.method.convert-time': {
+      const valInput = findInput(statistic.inputs, 'value')
+      const factor = findInput(statistic.inputs, 'conversion.factor')
+      if (valInput && factor) {
+        formula = `${formatStatisticInputValue(valInput, locale)} × ${fmtExact(Number(factor.value), locale)} ${eq} ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
+        break
+      }
+      formula = `${description} ${eq} ${resultText}`
+      break
+    }
+    case 'stat.method.groups-of-ten': {
+      const valInput = findInput(statistic.inputs, 'value')
+      const groupSize = findInput(statistic.inputs, 'group.size')
+      if (valInput && groupSize) {
+        formula = `${formatStatisticInputValue(valInput, locale)} ÷ ${fmtExact(Number(groupSize.value), locale)} = ${formatValueWithUnit(Number(statistic.value.toFixed(2)), statistic.unit, locale)}`
+        break
+      }
+      formula = `${description} = ${resultText}`
+      break
+    }
     default:
       formula = `${inputs.map(i => `${i.label}: ${i.formattedValue}`).join(' · ')} ${eq} ${resultText}`
       break

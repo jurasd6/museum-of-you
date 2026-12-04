@@ -11,19 +11,30 @@ export interface ObjectKind {
   readonly pitch: readonly [number, number]
   /** Ile modeli przypada na jednostkę statystyki (obecnie wszędzie 1: woda to szklanki/dzień, unit count — Quick). */
   readonly objectsPerUnit: number
+  /**
+   * Jednostki statystyki, które wolno pokazać 1 model = 1 jednostka × objectsPerUnit (D-017: ID + jednostka).
+   * Inna jednostka (np. woda w litrach) to inna wielkość — bez przeliczenia na sztuki (R-01 W7).
+   */
+  readonly units: readonly Statistic['unit'][]
 }
 
 export const objectKinds: Readonly<Record<string, ObjectKind>> = {
-  'coffee.total': { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1 },
-  'tea.total': { geometry: 'teacup', pitch: [0.10, 0.11], objectsPerUnit: 1 },
-  'water.total': { geometry: 'glass', pitch: [0.09, 0.11], objectsPerUnit: 1 },
-  'reading-pages.total': { geometry: 'page', pitch: [0.08, 0.11], objectsPerUnit: 1 },
-  'steps.total': { geometry: 'step', pitch: [0.09, 0.11], objectsPerUnit: 1 },
+  'coffee.total': { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['count'] },
+  'tea.total': { geometry: 'teacup', pitch: [0.10, 0.11], objectsPerUnit: 1, units: ['count'] },
+  'water.total': { geometry: 'glass', pitch: [0.09, 0.11], objectsPerUnit: 1, units: ['count'] },
+  'reading-pages.total': { geometry: 'page', pitch: [0.08, 0.11], objectsPerUnit: 1, units: ['page', 'count'] },
+  'steps.total': { geometry: 'step', pitch: [0.09, 0.11], objectsPerUnit: 1, units: ['step', 'count'] },
 }
-const fallbackKind: ObjectKind = { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1 }
+const fallbackKind: ObjectKind = { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['count'] }
 
 export function objectKindFor(statisticId: string): ObjectKind {
   return objectKinds[statisticId.replace(/\.year-total$/, '.total')] ?? fallbackKind
+}
+
+/** Czy statystyka (ID + jednostka) może stać na ścianie przedmiotów; nieznane ID lub obca jednostka → nie. */
+export function objectWallAccepts(statistic: Pick<Statistic, 'id' | 'unit'>): boolean {
+  const kind = objectKinds[statistic.id.replace(/\.year-total$/, '.total')]
+  return kind !== undefined && kind.units.includes(statistic.unit)
 }
 
 /** Liczba modeli do pokazania dla statystyki (wartość × modeli na jednostkę, zaokrąglona). */
@@ -41,7 +52,8 @@ const round2 = (v: number) => Math.round(v * 100) / 100
 
 export const objectWallDefinition: ExhibitDefinition = {
   type: 'object-wall',
-  select: statistics => selectPreferred(statistics, OBJECT_WALL_PREFERRED),
+  // Tylko dozwolone pary ID–jednostka; odrzucona statystyka (np. woda w litrach) przechodzi do kolejnej w łańcuchu albo znika.
+  select: statistics => selectPreferred({ ...statistics, values: statistics.values.filter(objectWallAccepts) }, OBJECT_WALL_PREFERRED),
   measure: statistic => {
     const kind = objectKindFor(statistic.id)
     const [pw, ph] = kind.pitch

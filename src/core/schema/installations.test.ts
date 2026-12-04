@@ -43,6 +43,23 @@ const variants = [
 
 // Adding a branch requires both a positive fixture and a rejected mutation.
 const coverage: Record<Exclude<ExhibitParams['type'], typeof variants[number][0]['type']>, never> = {}
+it('W6: separate durations need no relation; a balance requires the right flag for every pair', () => {
+  const activities = ['screen', 'movement']
+  const weekly = { type: 'week-168', hoursInWeek: 168, activities: activities.map(activity => ({
+    activity, hoursPerWeek: 7, kind: 'calculated' })), omitted: [], relations: [], declaredSum: 14, exceedsWeek: false, additive: false }
+  const daily = { type: 'hourglass', activities: activities.map(activity => ({
+    activity, hoursPerDay: 1, share: 1 / 24, kind: 'calculated' })), omitted: [], relations: [], hoursPerDay: 2, exceedsDay: false, balanced: false }
+  for (const [raw, balance] of [[weekly, { additive: true, unallocatedHours: 154 }],
+    [daily, { balanced: true, rest: { hoursPerDay: 22, share: 22 / 24 } }]] as const) {
+    expect(ExhibitParamsSchema.safeParse(raw).success).toBe(true)
+    expect(ExhibitParamsSchema.safeParse({ ...raw, ...balance }).success).toBe(false)
+    const relation = { activities, flag: 'screenDuringWorkStudy', status: 'excluded' }
+    expect(ExhibitParamsSchema.safeParse({ ...raw, ...balance, relations: [relation] }).success).toBe(false)
+    const documented = ['screen', 'work-study']
+    expect(ExhibitParamsSchema.safeParse({ ...raw, ...balance, activities: raw.activities.map((a, i) => ({
+      ...a, activity: documented[i] })), relations: [{ ...relation, activities: documented }] }).success).toBe(true)
+  }
+})
 it.each(variants.map(([good, bad]) => [good.type, good, bad] as const))('%s: JSON, strict, granice', (_type, good, bad) => {
   expect(coverage).toEqual({})
   expect(ExhibitParamsSchema.parse(JSON.parse(JSON.stringify(good)))).toEqual(good)

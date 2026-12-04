@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { resolveLocale, type Locale } from '../localization'
-import type { QuickAnswers } from '../core/quick'
+import {
+  profileToQuickAnswers,
+  quickAnswersToProfile,
+  type QuickAnswers,
+} from '../core/quick'
+import type { ProfileInput } from '../core/schema'
 
 export type AppView = 'landing' | 'onboarding' | 'building' | 'museum'
 
@@ -11,12 +16,17 @@ interface AppState {
   onboardingStep: number
   museumName: string
   answers: QuickAnswers
+  profile: ProfileInput | null
   setView: (view: AppView) => void
   setLocale: (locale: Locale) => void
   setOnboardingStep: (step: number) => void
   setMuseumName: (name: string) => void
-  patchAnswers: (patch: Partial<Record<keyof QuickAnswers, QuickAnswers[keyof QuickAnswers] | undefined>>) => void
+  patchAnswers: (
+    patch: Partial<Record<keyof QuickAnswers, QuickAnswers[keyof QuickAnswers] | undefined>>,
+  ) => void
   clearStepAnswers: (keys: readonly (keyof QuickAnswers)[]) => void
+  finalizeOnboarding: (asOf?: string) => ProfileInput
+  beginEditAnswers: () => void
   resetOnboarding: () => void
 }
 
@@ -25,13 +35,18 @@ function getInitialLocale(): Locale {
   return resolveLocale(null, navigator.languages ?? [navigator.language])
 }
 
-export const useAppStore = create<AppState>(set => ({
+export function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
   view: 'landing',
   locale: getInitialLocale(),
   userLocaleSet: false,
   onboardingStep: 1,
   museumName: '',
   answers: {},
+  profile: null,
   setView: view => set({ view }),
   setLocale: locale => set({ locale, userLocaleSet: true }),
   setOnboardingStep: onboardingStep => set({ onboardingStep }),
@@ -52,5 +67,22 @@ export const useAppStore = create<AppState>(set => ({
       for (const key of keys) delete next[key]
       return { answers: next }
     }),
-  resetOnboarding: () => set({ onboardingStep: 1, museumName: '', answers: {} }),
+  finalizeOnboarding: (asOf = todayIsoDate()) => {
+    const profile = quickAnswersToProfile(get().answers, asOf)
+    set({ profile })
+    return profile
+  },
+  beginEditAnswers: () => {
+    const { profile } = get()
+    if (profile) {
+      set({
+        answers: profileToQuickAnswers(profile),
+        onboardingStep: 1,
+        view: 'onboarding',
+      })
+      return
+    }
+    set({ onboardingStep: 1, view: 'onboarding' })
+  },
+  resetOnboarding: () => set({ onboardingStep: 1, museumName: '', answers: {}, profile: null }),
 }))

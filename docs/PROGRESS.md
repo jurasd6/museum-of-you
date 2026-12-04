@@ -37,6 +37,17 @@
 - Port e2e zależny od worktree (D-027) — usunięta kolizja portów między agentami.
 - Nowe: Architect → E2-04 (kontrakt layoutu MVP), Designer → E2-06 (specyfikacja instalacji MVP), Reviewer (nowy, cursor gpt-6.2-astra, id `agent-48ca66f8-04d8-49fe-91d8-dcbe5338f28b`) → R-01. World kończy E1-04 na prawdziwym generatorze, Frontend E2-02 z tłumaczeniami eksponatów. Generator czeka na E2-04 (→ E2-05).
 - Od 2026-12-04 04:00 dostawca claude wyłączony (D-026) — zapasy agentów przestawione na Cursor.
+- E2-04 przyjęte (224 testy, build, e2e) i scalone (1816773): kontrakt MVP — 17 typów eksponatów z `params`, rzeźba atrium, spawnYaw, notice/titleKey sal, obrys cokołu.
+- E2-06 scalone (bd53dd4): `docs/design/installations-mvp.md` — sale i 17 instalacji, choreografia Scale Room (9,5 s, 9:16/16:9), budżety wydajności.
+- E1-04 (scena) zgłoszone: MuseumScene z layoutu, widoki 3 eksponatów, tabliczki, sterowanie desktop, harness — World kończy przełączenie na prawdziwy generator + W7; zrzuty w `docs/handoff/E1-04/` na gałęzi. Uwaga jakości: rzeźba atrium i tabliczki do dopracowania w MVP; 677k trójkątów w Sali Nawyków (high) do optymalizacji.
+- E2-02 (HUD, menu, mapa) zgłoszone — Frontend kończy tłumaczenia eksponatów z generatora (niezgodność kluczy `.desc` vs `.description` zgłoszona).
+- R-01 (review) scalone (f7168be): 0 krytycznych, 7 ważnych, 2 drobne; testy reprodukujące jako `it.fails`. Poprawki: F-01 Statistics, F-02 Generator (w E2-05), F-03 World (w E1-04).
+- Nowe: Generator → E2-05 (generator MVP), Mobile (nowy agent 11, cursor gemini, id `agent-5e6c2b72-77e5-4c12-a3bd-9da50ff0a537`) → E2-07.
+- E2-02 przyjęte i scalone (8c0f857): HUD, menu Esc (ustawienia, powrót do atrium, edycja odpowiedzi), mapa SVG z teleportem, tłumaczenia kluczy eksponatów z generatora, testy na prawdziwym generateLayout.
+- F-01 przyjęte i scalone (8c0f857, b073713): W3–W7 (część share), D2 naprawione; reguła tygodnia/klepsydry wspólna dla silnika i schematu instalacji. Na main 253 testy + 2 oczekiwane porażki (W2 → Generator w E2-05, W7 → World w E1-04).
+- Frontend → E2-08 (UI zapisu, listy muzeów, eksportu/importu, udostępniania).
+- E1-04 + F-03 (W7) przyjęte i scalone (d56d741), E2-07 przyjęte i scalone (4ecdbfc). Naprawione kodowanie `src/museum/navigation/index.ts` (e479a0f) — skan zależności Vite padał, przez co pierwsze e2e po `npm ci` bywało niestabilne. Na main (4ecdbfc): typecheck, lint, 414 testów, build, e2e 10/10. Pusty widok muzeum w aplikacji = brak E1-06 (scena jeszcze niepodpięta), nie błąd renderu.
+- **STOP 2026-12-03 ~23:10 (polecenie użytkownika):** przerwani World (E1-06, zlecone przed chwilą), Generator (E2-05, w toku) i Frontend (E2-08, w toku) — możliwe commity WIP na ich gałęziach, nic niescalone. Jutro: wznowić E1-06 → E1-07/E1-08 → zamknięcie etapu 1. Do zlecenia: nowy Exhibit Engineer (widoki 14 instalacji MVP), R-02 (review sceny i mobile), baza wydajności (code-splitting), eksport zdjęcia, integracja mobile po E1-06. U Generatora anulowano 2 zakolejkowane wiadomości — przy wznowieniu wysłać mu zlecenie E2-05 ponownie.
 
 ## Pytania do użytkownika
 - (brak)

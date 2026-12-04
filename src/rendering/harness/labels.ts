@@ -1,0 +1,40 @@
+import type { Exhibit } from '../../core/schema'
+import type { EmptyRoomLabel, ExhibitLabel } from '../../museum/exhibits/views'
+
+/** Teksty harnessu (dev-only, angielskie literały) — aplikacja dostarcza własne przez słowniki i `Intl`. */
+const NAMES: Readonly<Record<string, { title: string; noun: string }>> = {
+  'coffee.total': { title: 'Cups of coffee', noun: 'cups' },
+  'tea.total': { title: 'Cups of tea', noun: 'cups' },
+  'water.total': { title: 'Glasses of water', noun: 'glasses' },
+  'steps.total': { title: 'Steps walked', noun: 'steps' },
+  'reading-pages.total': { title: 'Pages read', noun: 'pages' },
+  'life.days': { title: 'Days of life', noun: 'days' },
+  'sleep.hours': { title: 'Hours of sleep', noun: 'hours' },
+  'screen.hours': { title: 'Hours on screens', noun: 'hours' },
+  'work-study.hours': { title: 'Hours of work and study', noun: 'hours' },
+  'music.hours': { title: 'Hours of music', noun: 'hours' },
+}
+const KIND = { fact: 'FACT', calculated: 'CALCULATED', estimate: 'ESTIMATE' } as const
+
+const number = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
+
+export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
+  const { statistic, scale } = exhibit
+  const known = NAMES[statistic.id.replace(/\.year-/, '.')] ?? { title: statistic.id, noun: statistic.unit }
+  const legend = scale && scale.unitsPerModel > 1
+    ? `1 model = ${number.format(scale.unitsPerModel)} ${known.noun}` + (scale.remainder > 0 ? ` · +${number.format(scale.remainder)} shown apart` : '')
+    : undefined
+  return {
+    title: known.title,
+    value: `${number.format(statistic.value)} ${known.noun}`,
+    kindLabel: KIND[statistic.kind],
+    method: `Method: ${statistic.method} (${statistic.id})`,
+    ...(legend && { scaleLegend: legend }),
+    hint: '[E] Details',
+  }
+}
+
+/** Tabliczka pustej sali (klucz `room.empty` po stronie aplikacji). */
+export function harnessEmptyRoom(): EmptyRoomLabel {
+  return { title: 'No data for this room yet', description: 'Add more details about your life to fill it.' }
+}
