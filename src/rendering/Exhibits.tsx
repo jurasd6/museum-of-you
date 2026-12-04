@@ -1,9 +1,12 @@
-import { memo, useMemo } from 'react'
-import type { Exhibit } from '../core/schema'
+import { memo, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
+import type { Exhibit, MuseumLayout } from '../core/schema'
 import { getExhibitView } from '../museum/exhibits/views'
 import type { ExhibitLabels } from '../museum/exhibits/views'
 import type { Quality } from './quality'
 import { DEFAULT_QUALITY } from './quality'
+import { usePlayerRef } from './player-context'
+import { visibleRoomIds } from './room-visibility'
 
 interface ExhibitNodeProps {
   readonly exhibit: Exhibit
@@ -29,20 +32,45 @@ export const ExhibitNode = memo(function ExhibitNode({
   )
 })
 
+/**
+ * Eksponaty z LOD widoczności §1.3: montujemy tylko sale bieżącą + sąsiednie (przez drzwi).
+ * Odległe sale odpadają z draw calli / tris (architektura zostaje).
+ */
 export function Exhibits({
+  layout,
   exhibits,
   labels,
   reducedMotion = false,
   quality = DEFAULT_QUALITY,
 }: {
+  readonly layout: MuseumLayout
   readonly exhibits: readonly Exhibit[]
   readonly labels: ExhibitLabels
   readonly reducedMotion?: boolean
   readonly quality?: Quality
 }) {
+  const player = usePlayerRef()
+  const [visible, setVisible] = useState(() =>
+    visibleRoomIds(layout, player.current.x, player.current.z),
+  )
+  const lastKey = useRef('')
+
+  useFrame(() => {
+    const next = visibleRoomIds(layout, player.current.x, player.current.z)
+    const key = [...next].sort().join(',')
+    if (key === lastKey.current) return
+    lastKey.current = key
+    setVisible(next)
+  })
+
+  const shown = useMemo(
+    () => exhibits.filter(e => visible.has(e.roomId)),
+    [exhibits, visible],
+  )
+
   return (
     <>
-      {exhibits.map(exhibit => (
+      {shown.map(exhibit => (
         <ExhibitNode
           key={exhibit.id}
           exhibit={exhibit}

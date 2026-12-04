@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { MuseumLayout } from '../core/schema'
@@ -9,8 +9,10 @@ import {
   atriumLocalLights,
 } from '../museum/lighting'
 import { getMaterials } from '../museum/materials'
+import { usePlayerRef } from './player-context'
 import type { Quality } from './quality'
 import { DEFAULT_QUALITY } from './quality'
+import { visibleRoomIds } from './room-visibility'
 import { PLINTH_DIAMETER, PLINTH_HEIGHT, sculptureLod, sculpturePlan, sculpturePlanFromParams } from './sculpture'
 
 const systemReducedMotion = () =>
@@ -57,9 +59,16 @@ export function AtriumSculpture({
   const ringB = useRef<Group>(null)
   const halo = useRef<Group>(null)
   const still = reducedMotion || systemReducedMotion()
+  const player = usePlayerRef()
+  const atriumId = useMemo(() => layout.rooms.find(r => r.kind === 'atrium')?.id, [layout.rooms])
+  const [show, setShow] = useState(true)
 
   useFrame((_, delta) => {
-    if (still) return
+    if (atriumId) {
+      const visible = visibleRoomIds(layout, player.current.x, player.current.z).has(atriumId)
+      if (visible !== show) setShow(visible)
+    }
+    if (still || !show) return
     const dt = Math.min(delta, 0.1)
     const a = plan.rings[0]
     const b = plan.rings[1]
@@ -68,7 +77,7 @@ export function AtriumSculpture({
     if (halo.current) halo.current.rotation.y += (plan.rings[0]?.spin ?? 0.05) * dt
   })
 
-  if (!center) return null
+  if (!center || !show) return null
   const m = getMaterials()
 
   return (

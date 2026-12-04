@@ -218,7 +218,7 @@ export function MuseumScene({
         <PlayerContext.Provider value={player}>
           <Architecture layout={layout} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
-          <Exhibits exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
+          <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
           <SceneLighting layout={layout} preset={preset} quality={quality} />
           {controlMode === 'touch' && movementInputRef ? (

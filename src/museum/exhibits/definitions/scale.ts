@@ -38,3 +38,20 @@ export function objectWallScale(count: number, unitsPerModel: number = defaultUn
   const mode = units > 1 ? 'groups' : n <= SINGLE_MAX ? 'single' : 'instances'
   return { mode, unitsPerModel: units, fullModels, remainder }
 }
+
+/**
+ * Podbija `unitsPerModel` ×10 aż `fullModels ≤ maxInstances` (Low 1000 / Med+High 2000).
+ * Zachowuje `fullModels × units + remainder ===` pierwotną reprezentowaną liczbę.
+ */
+export function capExhibitScale(scale: ExhibitScale, maxInstances: number): ExhibitScale {
+  const cap = Number.isFinite(maxInstances) && maxInstances >= 1 ? Math.floor(maxInstances) : ONE_TO_ONE_MAX
+  const total = scale.fullModels * scale.unitsPerModel + scale.remainder
+  if (scale.fullModels <= cap) return scale
+  let units = scale.unitsPerModel
+  let full = scale.fullModels
+  while (full > cap) {
+    units *= 10
+    full = Math.floor(total / units)
+  }
+  return objectWallScale(total, units)
+}
