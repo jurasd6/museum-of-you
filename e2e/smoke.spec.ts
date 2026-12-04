@@ -116,6 +116,7 @@ test('mobile viewport (390x844) renders landing and onboarding cleanly', async (
 test('museum view opens Esc menu, toggles settings, and opens 2D map on desktop & mobile', async ({
   page,
 }) => {
+  test.setTimeout(120_000) // wolne WebGL/CI: dwie karty i scena przekraczały 30 s
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
@@ -215,6 +216,7 @@ test('share dialog creates #m=... link and opens guest museum in a new tab witho
   page,
   context,
 }) => {
+  test.setTimeout(120_000) // wolne WebGL/CI: dwie karty i scena przekraczały 30 s
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
