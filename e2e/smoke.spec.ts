@@ -167,3 +167,128 @@ test('museum view opens Esc menu, toggles settings, and opens 2D map on desktop 
 
   expect(errors).toEqual([])
 })
+
+test('auto-saves built museum, reloads page, reopens from Your Museums list, and deletes it', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Build My Museum' }).click()
+  await page.locator('#museum-name').fill('Persisted Gallery')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('option', { name: '25–34' }).click()
+  for (let step = 2; step <= 8; step++) {
+    await page.getByRole('button', { name: 'Next' }).click()
+  }
+  await page.getByRole('button', { name: 'Generate My Museum' }).click()
+  const enterButton = page.getByRole('button', { name: 'Enter Museum' })
+  await expect(enterButton).toBeEnabled({ timeout: 5000 })
+  await enterButton.click()
+  await expect(page.getByTestId('museum-hud')).toBeVisible()
+
+  // Reload page and reopen from Your Museums
+  await page.reload()
+  await expect(page.getByTestId('saved-museums-list')).toContainText('Persisted Gallery')
+  await page.getByRole('button', { name: 'Open' }).first().click()
+  await expect(page.getByTestId('museum-hud')).toBeVisible()
+
+  // Return to landing and delete saved museum with confirmation
+  await page.keyboard.press('Escape')
+  await page.getByTestId('menu-exit-btn').click()
+  await page.getByRole('button', { name: 'Delete' }).first().click()
+  await page.getByRole('button', { name: 'Confirm delete' }).click()
+  await expect(page.getByTestId('saved-museums-empty')).toBeVisible()
+
+  expect(errors).toEqual([])
+})
+
+test('share dialog creates #m=... link and opens guest museum in a new tab without saving', async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Build My Museum' }).click()
+  await page.locator('#museum-name').fill('Shared Source Gallery')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('option', { name: '25–34' }).click()
+  for (let step = 2; step <= 5; step++) {
+    await page.getByRole('button', { name: 'Next' }).click()
+  }
+  // Step 6: enable Coffee habit so coffee.total is shareable
+  await page.getByLabel(/Coffee/i).check()
+  for (let step = 6; step <= 8; step++) {
+    await page.getByRole('button', { name: 'Next' }).click()
+  }
+  await page.getByRole('button', { name: 'Generate My Museum' }).click()
+  const enterButton = page.getByRole('button', { name: 'Enter Museum' })
+  await expect(enterButton).toBeEnabled({ timeout: 5000 })
+  await enterButton.click()
+
+  // Open Esc menu -> Share dialog
+  await page.keyboard.press('Escape')
+  await page.getByTestId('menu-share-btn').click()
+  await expect(page.getByTestId('share-dialog')).toBeVisible()
+  await expect(page.getByTestId('share-d014-warning')).toBeVisible()
+  await expect(page.getByTestId('share-stat-coffee.total')).not.toBeChecked()
+
+  // Select Hall of Habits + coffee.total and copy share link
+  await page.getByTestId('share-room-habits').check()
+  await page.getByTestId('share-stat-coffee.total').check()
+  await page.getByTestId('share-copy-btn').click()
+
+  const urlInput = page.getByTestId('share-generated-url')
+  await expect(urlInput).toBeVisible()
+  const shareUrl = await urlInput.inputValue()
+  expect(shareUrl).toContain('#m=0.2.')
+
+  // Open share link in a fresh page (guest tab)
+  const guestPage = await context.newPage()
+  guestPage.on('pageerror', error => errors.push(error.message))
+  guestPage.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await guestPage.goto(shareUrl)
+
+  await expect(guestPage.getByTestId('museum-hud')).toBeVisible()
+  await expect(guestPage.getByTestId('hud-guest-badge')).toBeVisible()
+  await guestPage.keyboard.press('m')
+  await expect(guestPage.getByTestId('map-room-habits')).toBeVisible()
+  await guestPage.keyboard.press('Escape')
+  await guestPage.keyboard.press('Escape')
+  await expect(guestPage.getByTestId('menu-guest-notice')).toBeVisible()
+  await expect(guestPage.getByTestId('menu-share-btn')).toHaveCount(0)
+  await guestPage.close()
+
+  expect(errors).toEqual([])
+})
+
+test('invalid #m= share link shows readable error banner without crashing', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+
+  await page.goto('/#m=0.1.corrupted_fragment!!!')
+  await expect(page.getByTestId('hash-error-banner')).toBeVisible()
+  await expect(page.getByTestId('hash-error-banner')).toContainText(
+    'Could not open shared museum link',
+  )
+  await page.getByTestId('hash-error-dismiss-btn').click()
+  await expect(page.getByTestId('hash-error-banner')).toHaveCount(0)
+
+  expect(errors).toEqual([])
+})

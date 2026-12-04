@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useAppStore } from './store'
-import { useSettingsStore } from './settingsStore'
+import { useSettingsStore, type MuseumSettings } from './settingsStore'
 import { useMuseumStore } from './museumStore'
 import { createMuseumSceneLabels } from './museumLabels'
 import { LandingPage } from '../components/LandingPage'
@@ -23,6 +23,7 @@ import { useInputMode } from '../controls/mobile'
 
 export function App() {
   const view = useAppStore(state => state.view)
+  const mode = useAppStore(state => state.mode)
   const setView = useAppStore(state => state.setView)
   const step = useAppStore(state => state.onboardingStep)
   const setStep = useAppStore(state => state.setOnboardingStep)
@@ -35,6 +36,22 @@ export function App() {
   const beginEditAnswers = useAppStore(state => state.beginEditAnswers)
   const resetOnboarding = useAppStore(state => state.resetOnboarding)
   const profile = useAppStore(state => state.profile)
+  const activeSnapshot = useAppStore(state => state.activeSnapshot)
+  const activeLayout = useAppStore(state => state.activeLayout)
+  const isSavedLocally = useAppStore(state => state.isSavedLocally)
+  const saveWarningCode = useAppStore(state => state.saveWarningCode)
+  const hashErrorCode = useAppStore(state => state.hashErrorCode)
+  const savedMuseums = useAppStore(state => state.savedMuseums)
+  const refreshSavedMuseums = useAppStore(state => state.refreshSavedMuseums)
+  const persistActiveSnapshot = useAppStore(state => state.persistActiveSnapshot)
+  const openSavedMuseum = useAppStore(state => state.openSavedMuseum)
+  const deleteSavedMuseum = useAppStore(state => state.deleteSavedMuseum)
+  const deleteAllMuseums = useAppStore(state => state.deleteAllMuseums)
+  const openImportedFile = useAppStore(state => state.openImportedFile)
+  const openShareHash = useAppStore(state => state.openShareHash)
+  const clearHashError = useAppStore(state => state.clearHashError)
+  const startOwnFromGuest = useAppStore(state => state.startOwnFromGuest)
+  const exitToLanding = useAppStore(state => state.exitToLanding)
   const settings = useSettingsStore()
   const museum = useMuseumStore(state => state.museum)
   const buildError = useMuseumStore(state => state.error)
@@ -45,13 +62,42 @@ export function App() {
   const inputMode = useInputMode()
 
   const sceneLabels = useMemo(() => createMuseumSceneLabels(locale, num), [locale, num])
+  // Live scene from museumStore (E1-06) wins; saved/guest/import fall back to activeLayout (E2-08).
+  const sessionLayout = museum?.layout ?? activeLayout
 
   useEffect(() => {
     if (view !== 'building' || !profile || museum || buildError) return
     buildMuseum(profile)
   }, [view, profile, museum, buildError, buildMuseum])
 
+  // Initial load: refresh local museums + check #m= share fragment on mount & hashchange
+  useEffect(() => {
+    void refreshSavedMuseums()
+
+    const handleHash = () => {
+      if (typeof window === 'undefined') return
+      if (window.location.hash.startsWith('#m=')) {
+        void openShareHash(window.location.hash, window.location.href)
+      }
+    }
+    handleHash()
+    window.addEventListener('hashchange', handleHash)
+    return () => window.removeEventListener('hashchange', handleHash)
+  }, [openShareHash, refreshSavedMuseums])
+
+  const handleUpdateSettings = (patch: Partial<MuseumSettings>) => {
+    settings.updateSettings(patch)
+    const persistsInRow =
+      patch.graphicsQuality !== undefined || patch.reducedMotion !== undefined
+    if (persistsInRow && mode === 'private' && activeSnapshot && isSavedLocally) {
+      void persistActiveSnapshot()
+    }
+  }
+
   if (view === 'landing') {
+    const latestSaved = savedMuseums[0]
+    const hasSessionOrSaved = Boolean(sessionLayout) || savedMuseums.length > 0
+
     return (
       <LandingPage
         onStartOnboarding={() => {
@@ -71,6 +117,23 @@ export function App() {
             view: 'building',
           })
         }}
+        hasSavedMuseum={hasSessionOrSaved}
+        onResumeMuseum={() => {
+          if (sessionLayout) {
+            setView('museum')
+            return
+          }
+          if (latestSaved) {
+            void openSavedMuseum(latestSaved.profileId, latestSaved.id)
+          }
+        }}
+        savedMuseums={savedMuseums}
+        onOpenSavedMuseum={openSavedMuseum}
+        onDeleteSavedMuseum={deleteSavedMuseum}
+        onDeleteAllMuseums={deleteAllMuseums}
+        onImportFile={openImportedFile}
+        hashErrorCode={hashErrorCode}
+        onDismissHashError={clearHashError}
       />
     )
   }
@@ -104,7 +167,7 @@ export function App() {
 
     const handleBack = () => {
       if (step <= 1) {
-        setView('landing')
+        exitToLanding()
         return
       }
       setStep(step - 1)
@@ -158,7 +221,7 @@ export function App() {
     )
   }
 
-  if (!museum) {
+  if (!sessionLayout) {
     return (
       <BuildingScreen
         ready={false}
@@ -168,25 +231,35 @@ export function App() {
     )
   }
 
-  const trimmedTitle = museumName.trim()
+  const trimmedTitle =
+    mode === 'guest'
+      ? t('guest.badge')
+      : activeSnapshot?.name ?? (museumName.trim() || undefined)
 
   return (
     <MuseumView
       {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
-      layout={museum.layout}
+      layout={sessionLayout}
       liveScene={sceneLabels}
+      snapshot={activeSnapshot}
+      guestMode={mode === 'guest'}
+      isSavedLocally={isSavedLocally}
+      saveWarningCode={saveWarningCode}
       settings={{
         mouseSensitivity: settings.mouseSensitivity,
         graphicsQuality: settings.graphicsQuality,
         reducedMotion: settings.reducedMotion,
       }}
+      onUpdateSettings={handleUpdateSettings}
+      onSaveLocal={() => void persistActiveSnapshot()}
+      onBuildOwn={startOwnFromGuest}
       onEditAnswers={() => {
         clearMuseumSession()
         beginEditAnswers()
       }}
       onExitHome={() => {
         clearMuseumAll()
-        setView('landing')
+        exitToLanding()
       }}
       inputMode={inputMode}
     />

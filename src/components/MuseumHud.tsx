@@ -8,6 +8,8 @@ export interface MuseumHudProps {
   nearestExhibitTitle?: string | null
   reducedMotion?: boolean
   controlsFadeMs?: number
+  guestMode?: boolean
+  onBuildOwn?: () => void
   onInspectNearest?: () => void
   onOpenMap: () => void
   onOpenMenu: () => void
@@ -19,6 +21,8 @@ export function MuseumHud({
   nearestExhibitTitle,
   reducedMotion = false,
   controlsFadeMs = 8000,
+  guestMode = false,
+  onBuildOwn,
   onInspectNearest,
   onOpenMap,
   onOpenMenu,
@@ -48,13 +52,34 @@ export function MuseumHud({
       data-testid="museum-hud"
       className="pointer-events-none fixed inset-0 z-10 select-none"
     >
-      {/* Top bar: current room pill on the left, Map & Menu buttons on the right */}
-      <div className="flex items-start justify-between gap-3 p-4">
-        <div
-          data-testid="hud-room-label"
-          className="rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-xs font-medium tracking-wide text-[var(--color-hud-text-primary)] backdrop-blur-md"
-        >
-          {currentRoomName || t('room.kind.atrium')}
+      {/* Top bar: current room pill (+ guest indicator) on the left, Map & Menu buttons on the right */}
+      <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            data-testid="hud-room-label"
+            className="rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-xs font-medium tracking-wide text-[var(--color-hud-text-primary)] backdrop-blur-md"
+          >
+            {currentRoomName || t('room.kind.atrium')}
+          </div>
+
+          {guestMode && (
+            <div
+              data-testid="hud-guest-badge"
+              className="pointer-events-auto flex items-center gap-2 rounded-[var(--radius-xs)] border border-[#E3B341]/50 bg-[var(--color-hud-bg-glass)] px-3 py-1 text-xs text-[var(--color-hud-text-primary)] backdrop-blur-md"
+            >
+              <span>{t('guest.badge')}</span>
+              {onBuildOwn && (
+                <button
+                  type="button"
+                  data-testid="guest-build-own-btn"
+                  onClick={onBuildOwn}
+                  className="cursor-pointer font-medium text-[#E3B341] underline underline-offset-2 hover:opacity-85"
+                >
+                  {t('guest.buildOwn')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
