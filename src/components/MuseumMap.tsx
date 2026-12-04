@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { MapPin, X } from 'lucide-react'
 import type { MuseumLayout } from '../core/schema'
+import { useInputMode } from '../controls/mobile'
 import { useTranslation } from '../localization/useTranslation'
 
 export interface MuseumMapProps {
@@ -94,6 +95,7 @@ export function MuseumMap({
   onClose,
 }: MuseumMapProps) {
   const { t } = useTranslation()
+  const inputMode = useInputMode()
   const titleId = useId()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -147,7 +149,7 @@ export function MuseumMap({
               {t('map.title')}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-hud-text-secondary)]">
-              {t('map.hint')}
+              {t(inputMode === 'touch' ? 'map.hintTouch' : 'map.hint')}
             </p>
           </div>
           <button

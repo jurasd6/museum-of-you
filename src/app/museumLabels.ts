@@ -30,8 +30,10 @@ export function createMuseumSceneLabels(
             units: `${num(exhibit.scale.unitsPerModel)} ${formatStatisticUnit(exhibit.statistic, exhibit.scale.unitsPerModel, locale, 'short')}`,
           })
         : undefined
+    const what = resolveMaybeTranslation(exhibit.description, locale)
     return {
       title,
+      ...(what && !/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/i.test(what) && { what }),
       value: collectionValueLabel(exhibit, locale) ?? `${headline.formatted} ${unitLabel}`.trim(),
       kindLabel: t(`stat.kind.${exhibit.statistic.kind}`),
       method: method.description,

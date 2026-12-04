@@ -8,7 +8,8 @@ export interface FutureHorizonControlsProps {
   rateMin: number
   rateMax: number
   rateStep: number
-  rateUnitLabel: string
+  /** Jednostka stawki dziennej; funkcja pozwala odmienić ją przez aktualną liczbę („8000 kroków”). */
+  rateUnitLabel: string | ((ratePerDay: number) => string)
   onYearsChange: (years: FutureHorizonYears) => void
   onRateChange: (ratePerDay: number) => void
 }
@@ -81,7 +82,7 @@ export function FutureHorizonControls({
             data-testid="future-rate-value"
             className="font-mono-data text-xs text-[var(--color-hud-text-primary)]"
           >
-            {num(ratePerDay)} {rateUnitLabel}
+            {num(ratePerDay)} {typeof rateUnitLabel === 'function' ? rateUnitLabel(ratePerDay) : rateUnitLabel}
           </span>
         </div>
         <input

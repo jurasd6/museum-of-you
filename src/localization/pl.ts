@@ -394,7 +394,7 @@ export const pl: Dictionary = {
   'room.kind.habits': 'Sala Nawyków',
   'room.kind.digital': 'Sala Cyfrowa',
   'room.kind.future': 'Sala Przyszłości',
-  'room.kind.scale': 'The Scale Room',
+  'room.kind.scale': 'Sala Skali',
   'room.empty':
     'Ta sala jest na razie pusta — gdy zechcesz, uzupełnij kilka odpowiedzi w konfiguracji, aby pojawiły się tu Twoje eksponaty.',
 
@@ -636,7 +636,7 @@ export const pl: Dictionary = {
   'exhibit.method-kiosk.scale.title': 'Kiosk skali',
   'exhibit.method-kiosk.scale.description': 'Wybierz nawyk, a sala zmieni się w jego skalę.',
   'exhibit.method-kiosk.scale.desc': 'Wybierz nawyk, a sala zmieni się w jego skalę.',
-  'exhibit.scale-room.title': 'The Scale Room',
+  'exhibit.scale-room.title': 'Sala Skali',
   'exhibit.scale-room.description': 'Jeden przedmiot w naturalnym rozmiarze na cokole, a za nim wszystkie, półka po półce. Zmień nawyk, a sala zmieni skalę.',
   'exhibit.scale-room.desc': 'Jeden przedmiot w naturalnym rozmiarze na cokole, a za nim wszystkie, półka po półce. Zmień nawyk, a sala zmieni skalę.',
   'plaque.unit.coffee.one': 'filiżanka',
@@ -775,7 +775,8 @@ export const pl: Dictionary = {
   'panel.compareTitle': 'Dla porównania',
   'plaque.compare.model': 'Jeden model na cokole to {model}. Ściana ma ich {models}, po {u} {noun} każdy.',
   'plaque.compare.model1': 'Jeden model na cokole to {model}. Na ścianie stoi ich {models}.',
-  'plaque.compare.noRef': 'Nie zestawiamy tego z odległością ani wysokością — nie znamy Twojego kroku ani rodzaju książek.',
+  'plaque.compare.noRef.steps': 'Nie zestawiamy tego z odległością — nie znamy długości Twojego kroku.',
+  'plaque.compare.noRef.reading': 'Nie zestawiamy tego z wysokością — nie znamy formatu Twoich książek.',
   'plaque.compare.days': 'To około {d} pełnych dób, jedna po drugiej.',
   'plaque.compare.years': 'Gdyby zebrać te godziny w jeden ciąg, bez przerw: około {y}.',
   'plaque.compare.yearConvention': 'Rok liczymy umownie jako 365,25 dnia.',
@@ -910,6 +911,7 @@ export const pl: Dictionary = {
   // 2D Map (docs/design/hud.md §5)
   'map.title': 'Mapa muzeum',
   'map.hint': 'Kliknij dowolną salę na planie lub liście, aby się tam przenieść.',
+  'map.hintTouch': 'Dotknij dowolnej sali na planie lub liście, aby się tam przenieść.',
   'map.close': 'Zamknij mapę',
   'map.roomsListTitle': 'Sale',
   'map.travelAction': 'Przejdź do: {room}',

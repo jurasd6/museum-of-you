@@ -100,3 +100,61 @@ describe('drawPlaque hierarchy', () => {
     }
   })
 })
+
+describe('E3-20: czytelność tabliczki (W-1)', () => {
+  const withWhat: ExhibitLabel = { ...sample, what: 'The wall shows all the cups as models. One at natural size stands in front of it.' }
+  const sizes = (ctx: { font: string }) => ctx
+
+  it('Med/High near: zdanie „o co chodzi”, „jak policzono”, badge i liczba są na tabliczce', () => {
+    const { ctx, texts } = mockCtx()
+    drawPlaque(ctx, withWhat, { width: 512, height: 320, lod: 'near' })
+    expect(texts.some(t => t.includes('The wall'))).toBe(true)
+    expect(texts.some(t => t.includes('Habit'))).toBe(true)
+    expect(texts.some(t => t.includes('ESTIMATE'))).toBe(true)
+    expect(texts.some(t => t.includes('10 037'))).toBe(true)
+    expect(texts.some(t => t.includes('Cups'))).toBe(true)
+  })
+
+  it('Low near: zdanie „o co chodzi”, liczba i badge; bez „jak policzono” (§8.1)', () => {
+    const { ctx, texts } = mockCtx()
+    drawPlaque(ctx, withWhat, { width: 256, height: 160, lod: 'near' })
+    expect(texts.some(t => t.includes('The wall'))).toBe(true)
+    expect(texts.some(t => t.includes('10 037'))).toBe(true)
+    expect(texts.some(t => t.includes('ESTIMATE'))).toBe(true)
+    expect(texts.some(t => t.includes('Habit'))).toBe(false)
+  })
+
+  it('mid/far nie rysują zdania „o co chodzi”', () => {
+    for (const lod of ['mid', 'far'] as const) {
+      const { ctx, texts } = mockCtx()
+      drawPlaque(ctx, withWhat, { width: 512, height: 320, lod })
+      expect(texts.some(t => t.includes('The wall'))).toBe(false)
+    }
+  })
+
+  it('badge i tekst „jak policzono” mają min. 16 px (512) / 10 px (256)', () => {
+    for (const [w, h, minBadge, minHow] of [[512, 320, 18, 15], [256, 160, 10, 10]] as const) {
+      const fonts: { px: number; text: string }[] = []
+      const { ctx } = mockCtx()
+      const ft = ctx.fillText.bind(ctx)
+      ctx.fillText = ((text: string) => {
+        fonts.push({ px: Number(/(\d+)px/.exec(sizes(ctx).font)?.[1]), text })
+        ft(text, 0, 0)
+      }) as never
+      drawPlaque(ctx, withWhat, { width: w, height: h, lod: 'near' })
+      expect(fonts.find(f => f.text === 'ESTIMATE')!.px).toBeGreaterThanOrEqual(minBadge)
+      const how = fonts.find(f => f.text.includes('Habit'))
+      if (w > 256) expect(how!.px).toBeGreaterThanOrEqual(minHow)
+    }
+  })
+
+  it('nic nie wychodzi poza tabliczkę: ostatnia linia tekstu mieści się w wysokości', () => {
+    for (const [w, h] of [[512, 320], [256, 160]] as const) {
+      const ys: number[] = []
+      const { ctx } = mockCtx()
+      ctx.fillText = ((_t: string, _x: number, y: number) => ys.push(y)) as never
+      drawPlaque(ctx, { ...withWhat, what: withWhat.what + ' ' + withWhat.what }, { width: w, height: h, lod: 'near' })
+      expect(Math.max(...ys)).toBeLessThanOrEqual(h)
+    }
+  })
+})

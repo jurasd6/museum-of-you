@@ -770,7 +770,8 @@ export const en = {
   'panel.compareTitle': 'In comparison',
   'plaque.compare.model': 'One model on the plinth is a {model}. The wall holds {models}, each standing for {u} {noun}.',
   'plaque.compare.model1': 'One model on the plinth is a {model}. The wall holds {models} of them.',
-  'plaque.compare.noRef': 'We don\'t convert this into a distance or height — we don\'t know your stride or your books.',
+  'plaque.compare.noRef.steps': 'We don\'t convert this into a distance — we don\'t know your stride length.',
+  'plaque.compare.noRef.reading': 'We don\'t convert this into a height — we don\'t know the format of your books.',
   'plaque.compare.days': 'That is about {d} whole days, back to back.',
   'plaque.compare.years': 'Put end to end without a break, that is about {y}.',
   'plaque.compare.yearConvention': 'A year is counted by convention as 365.25 days.',
@@ -905,6 +906,7 @@ export const en = {
   // 2D Map (docs/design/hud.md §5)
   'map.title': 'Museum Map',
   'map.hint': 'Click any room on the floorplan or list to teleport there.',
+  'map.hintTouch': 'Tap any room on the floorplan or list to teleport there.',
   'map.close': 'Close map',
   'map.roomsListTitle': 'Rooms',
   'map.travelAction': 'Teleport to {room}',
