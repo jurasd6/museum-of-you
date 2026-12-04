@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Exhibit, Statistic } from '../../../core/schema'
 import { WALL_THICKNESS, getModuleTemplate } from '../../architecture'
 import { exhibitDefinitions, exhibitFitsRoom, objectKindFor, objectWallScale, representedCount } from '../definitions'
-import { exhibitViews, getExhibitView } from './index'
+import { GENERATOR_EXHIBIT_TYPES, getExhibitView } from './index'
 import { getObjectModel, objectGeometryIds } from './objects'
 import { REMAINDER_INDIVIDUAL_MAX, WALL_PADDING, fitScale, objectWallLayout } from './wall-layout'
 import { signStep, timelineLayout } from './timeline-layout'
@@ -24,10 +24,12 @@ function made(type: string, statistic: Statistic): Exhibit {
 }
 
 describe('rejestr widoków ↔ definicje', () => {
-  it('te same typy w obu rejestrach, każdy widok jest komponentem', () => {
-    expect(Object.keys(exhibitViews).sort()).toEqual(exhibitDefinitions.map(d => d.type).sort())
+  it('definicje slice v1 mają widoki; generator MVP ma widok (pełny lub placeholder) dla każdego typu', () => {
     for (const definition of exhibitDefinitions) {
       expect(typeof getExhibitView(definition.type)).toBe('function')
+    }
+    for (const type of GENERATOR_EXHIBIT_TYPES) {
+      expect(typeof getExhibitView(type)).toBe('function')
     }
   })
   it('nieznany typ → brak widoku (zostaje w katalogu tekstowym), także dla nazw z prototypu', () => {
