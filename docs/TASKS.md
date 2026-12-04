@@ -68,7 +68,7 @@ Prace przygotowawcze (już zrobione):
 | ID | Zadanie (ROADMAP #) | Rola / agent | Zależy od | Status |
 |----|---------|------|-----------|--------|
 | E2-10 | #10 Scale Room WOW: dopracowanie choreografii kamery 9,5 s, materiałów PBR, LOD/Low caps, wybór nawyku → transformacja sali; atrium rzeźba+światło | 5+7+9 World | E2-09, E2-06 | in-progress (`agent/world/E2-10`) |
-| E2-10d | #10 Spec doprecyzowanie Scale Room + atrium (materiały, kadry, budżety) → patch `docs/design/installations-mvp.md` | 2 Designer | E2-06 | in-progress (`agent/designer/E2-10d`) |
+| E2-10d | #10 Spec doprecyzowanie Scale Room + atrium (materiały, kadry, budżety) → patch `docs/design/installations-mvp.md` | 2 Designer | E2-06 | done (scalone `cb35967`; §6 kontrakt PBR/światła/tris/kadry) |
 | E2-11 | #3/#7 Quick: pizza + km (i brakujące nawyki §18) w `quick.ts` + statistics + klucze i18n metod | 8 Statistics | E2-01 | in-progress (`agent/statistics/E2-11`) |
 | E2-12 | #9 Sala Przyszłości: suwaki horyzontów 1/5/10/20/50, reakcja instalacji, etykieta „scenariusz matematyczny” | 10 Frontend | E2-01, E2-09 | in-progress (`agent/frontend/E2-12`) |
 | E2-14 | #19 Presety jakości Low/Medium/High/Auto w renderingu + ustawienia (cienie, DPR, instancing) | 3 Architect (+ World API) | E1-04 | in-progress (`agent/architect/E2-14`) |

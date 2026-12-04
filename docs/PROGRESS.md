@@ -66,6 +66,7 @@
 - **F-05 przyjęte** (`b5a0697`): katalog bez fałszywego „powrót do 3D” bez WebGL; mapa ustawia salę dopiero po udanym teleport. Poprawki E1-08 W1–W4 zamknięte.
 - **2026-12-04 ~18:40 (ciągła praca MVP):** Etap 1 uznany za zamknięty. Fala A (6 agentów, D-028 Cursor Auto): World E2-10 Scale Room WOW; Designer E2-10d; Statistics E2-11 pizza/km; Frontend E2-12 Sala Przyszłości suwaki; Architect E2-14 presety jakości; Mobile E2-15 dostępność. Kolejka: E2-13 foto, E2-11b onboarding UI, E2-16 edycja seed, E2-21 build (bez publikacji), R-02, E2-17 QA. Rutyna OpenBot co 15 min: odbiór + następne zlecenia.
 - **D-029:** prywatne `origin` GitHub; po każdym scaleniu `git push origin main` (bez force).
+- **E2-10d przyjęte** (`cb35967`): `installations-mvp.md` v1.1 §6 — PBR/envMap, rig świateł Atrium/Scale, capy tris Low, 7 kadrów Foto. World E2-10 ma kontrakt.
 
 ## Pytania do użytkownika
 - (brak)
