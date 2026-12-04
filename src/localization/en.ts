@@ -739,6 +739,8 @@ export const en = {
   // Guest Mode & Broken Share Links
   'guest.badge': 'Shared museum (guest view)',
   'guest.buildOwn': 'Build your own',
+  'guest.refreshNotice':
+    'Refreshing the page returns to this shared link — the #m=… fragment stays in the address bar.',
   'guest.brokenLinkTitle': 'Could not open shared museum link',
   'guest.dismiss': 'Dismiss',
 

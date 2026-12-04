@@ -111,4 +111,32 @@ describe('MuseumMenu', () => {
     expect(onEditAnswers).toHaveBeenCalledTimes(1)
     expect(onExitHome).toHaveBeenCalledTimes(1)
   })
+
+  it('F-10: guest mode shows refresh-keeps-#m= notice (R-02 D2) in EN and PL', () => {
+    render(
+      createElement(MuseumMenu, {
+        open: true,
+        guestMode: true,
+        settings: { mouseSensitivity: 1.0, graphicsQuality: 'medium', reducedMotion: false },
+        onUpdateSettings: vi.fn(),
+        onResume: vi.fn(),
+        onReturnToAtrium: vi.fn(),
+        onOpenMap: vi.fn(),
+        onOpenCatalog: vi.fn(),
+        onEditAnswers: vi.fn(),
+        onExitHome: vi.fn(),
+        onBuildOwn: vi.fn(),
+      }),
+    )
+
+    const notice = screen.getByTestId('menu-guest-refresh-notice')
+    expect(notice.textContent).toMatch(/#m=/)
+    expect(notice.textContent?.toLowerCase()).toMatch(/refresh/)
+
+    fireEvent.click(screen.getByTestId('settings-lang-pl'))
+    expect(screen.getByTestId('menu-guest-refresh-notice').textContent).toMatch(/#m=/)
+    expect(screen.getByTestId('menu-guest-refresh-notice').textContent?.toLowerCase()).toMatch(
+      /odśwież/,
+    )
+  })
 })

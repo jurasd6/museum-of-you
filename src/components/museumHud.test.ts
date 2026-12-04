@@ -87,4 +87,21 @@ describe('MuseumHud', () => {
     expect(onOpenMap).toHaveBeenCalledTimes(1)
     expect(onOpenMenu).toHaveBeenCalledTimes(1)
   })
+
+  it('F-10: guest HUD shows refresh-keeps-#m= notice (R-02 D2)', () => {
+    render(
+      createElement(MuseumHud, {
+        guestMode: true,
+        onBuildOwn: vi.fn(),
+        onOpenMap: vi.fn(),
+        onOpenMenu: vi.fn(),
+      }),
+    )
+
+    expect(screen.getByTestId('hud-guest-badge')).toBeTruthy()
+    const notice = screen.getByTestId('hud-guest-refresh-notice')
+    expect(notice.getAttribute('role')).toBe('status')
+    expect(notice.textContent).toMatch(/#m=/)
+    expect(notice.textContent?.toLowerCase()).toMatch(/refresh/)
+  })
 })

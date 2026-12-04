@@ -135,6 +135,7 @@ export function MuseumMenu({
               className="space-y-2.5 rounded-[var(--radius-sm)] border border-[#E3B341]/50 bg-[#3B260C]/50 p-3 text-xs text-[#F5D3A3]"
             >
               <p>{t('menu.guestNotice')}</p>
+              <p data-testid="menu-guest-refresh-notice">{t('guest.refreshNotice')}</p>
               {onBuildOwn && (
                 <button
                   type="button"

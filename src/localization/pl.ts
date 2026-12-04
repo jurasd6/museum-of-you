@@ -744,6 +744,8 @@ export const pl: Dictionary = {
   // Guest Mode & Broken Share Links
   'guest.badge': 'Muzeum udostępnione przez kogoś',
   'guest.buildOwn': 'Zbuduj własne',
+  'guest.refreshNotice':
+    'Odświeżenie strony wraca do tego linku — fragment #m=… zostaje w pasku adresu.',
   'guest.brokenLinkTitle': 'Nie udało się otworzyć udostępnionego linku',
   'guest.dismiss': 'Zamknij',
 

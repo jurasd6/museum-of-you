@@ -65,19 +65,28 @@ export function MuseumHud({
           {guestMode && (
             <div
               data-testid="hud-guest-badge"
-              className="pointer-events-auto flex items-center gap-2 rounded-[var(--radius-xs)] border border-[#E3B341]/50 bg-[var(--color-hud-bg-glass)] px-3 py-1 text-xs text-[var(--color-hud-text-primary)] backdrop-blur-md"
+              className="pointer-events-auto flex max-w-[min(100%,22rem)] flex-col gap-1 rounded-[var(--radius-xs)] border border-[#E3B341]/50 bg-[var(--color-hud-bg-glass)] px-3 py-1.5 text-xs text-[var(--color-hud-text-primary)] backdrop-blur-md"
             >
-              <span>{t('guest.badge')}</span>
-              {onBuildOwn && (
-                <button
-                  type="button"
-                  data-testid="guest-build-own-btn"
-                  onClick={onBuildOwn}
-                  className="cursor-pointer font-medium text-[#E3B341] underline underline-offset-2 hover:opacity-85"
-                >
-                  {t('guest.buildOwn')}
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <span>{t('guest.badge')}</span>
+                {onBuildOwn && (
+                  <button
+                    type="button"
+                    data-testid="guest-build-own-btn"
+                    onClick={onBuildOwn}
+                    className="cursor-pointer font-medium text-[#E3B341] underline underline-offset-2 hover:opacity-85"
+                  >
+                    {t('guest.buildOwn')}
+                  </button>
+                )}
+              </div>
+              <p
+                role="status"
+                data-testid="hud-guest-refresh-notice"
+                className="text-[11px] leading-snug text-[var(--color-hud-text-secondary)]"
+              >
+                {t('guest.refreshNotice')}
+              </p>
             </div>
           )}
         </div>
