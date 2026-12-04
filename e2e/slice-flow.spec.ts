@@ -19,6 +19,51 @@ async function skipQuickToBuilding(page: Page) {
   await expect(page.getByRole('heading', { name: 'Building your museum' })).toBeVisible()
 }
 
+/** Wypełnia kluczowe pola Quick (nie sam Skip) — title, wiek, sen, kawa, styl. */
+async function fillQuickToBuilding(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Build My Museum' }).click()
+
+  // 1 title
+  await page.locator('#museum-name').fill('E1-07 Slice Museum')
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 2 age range 25–34
+  await page.getByRole('option', { name: '25–34' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 3 sleep — leave slider / Next (optional)
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 4 work — Next
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 5 screen — Next
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 6 habits — set coffee via first number-ish control if present, else Next
+  const coffeeLabel = page.getByText('Coffee', { exact: true })
+  if (await coffeeLabel.count()) {
+    const habitInput = page.locator('input[type="range"]').first()
+    if (await habitInput.count()) {
+      await habitInput.fill('2')
+    }
+  }
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 7 music/movement
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 8 travel + interest
+  await page.getByRole('option', { name: 'A few times a year' }).click()
+  await page.getByRole('button', { name: 'Books' }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+
+  // 9 style → generate
+  await page.getByRole('button', { name: 'Generate My Museum' }).click()
+  await expect(page.getByRole('heading', { name: 'Building your museum' })).toBeVisible()
+}
+
 async function enterMuseumFromBuilding(page: Page) {
   const enter = page.getByRole('button', { name: 'Enter Museum' })
   await expect(enter).toBeEnabled({ timeout: 20_000 })
@@ -27,20 +72,41 @@ async function enterMuseumFromBuilding(page: Page) {
   await page.waitForTimeout(800)
 }
 
-test('Quick (all skipped) → museum renders 3D geometry in the app', async ({ page }) => {
+async function assertLiveAtriumGeometry(page: Page) {
+  await expect(page.getByTestId('museum-empty-canvas')).toHaveCount(0)
+  const canvas = page.locator('canvas[data-engine]')
+  await expect(canvas).toBeVisible()
+  await expect
+    .poll(() => page.evaluate(() => window.__museumAppDebug!.stats().triangles), { timeout: 15_000 })
+    .toBeGreaterThan(0)
+  const triangles = await page.evaluate(() => window.__museumAppDebug!.stats().triangles)
+  expect(triangles).not.toBe(0)
+}
+
+test('Quick (all skipped) → atrium with live geometry (not EmptyDevCanvas)', async ({ page }) => {
   const errors = await collectErrors(page)
   await skipQuickToBuilding(page)
   await enterMuseumFromBuilding(page)
 
-  const canvas = page.locator('canvas[data-engine]')
-  await expect(canvas).toBeVisible()
-
-  await expect
-    .poll(() => page.evaluate(() => window.__museumAppDebug!.stats().triangles), { timeout: 15_000 })
-    .toBeGreaterThan(500)
+  await expect(page.getByTestId('hud-room-label')).toHaveText('Atrium')
+  await assertLiveAtriumGeometry(page)
 
   const drawCalls = await page.evaluate(() => window.__museumAppDebug!.stats().drawCalls)
   expect(drawCalls).toBeGreaterThan(5)
+
+  expect(errors).toEqual([])
+})
+
+test('Quick (filled answers) → building → atrium with triangles ≠ 0', async ({ page }) => {
+  const errors = await collectErrors(page)
+  await fillQuickToBuilding(page)
+  await enterMuseumFromBuilding(page)
+
+  await expect(page.getByTestId('hud-room-label')).toHaveText('Atrium')
+  await assertLiveAtriumGeometry(page)
+  await expect
+    .poll(() => page.evaluate(() => window.__museumAppDebug!.stats().triangles))
+    .toBeGreaterThan(500)
 
   expect(errors).toEqual([])
 })
@@ -50,6 +116,7 @@ test('demo profile → museum with real triangles', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()
   await enterMuseumFromBuilding(page)
+  await assertLiveAtriumGeometry(page)
   await expect
     .poll(() => page.evaluate(() => window.__museumAppDebug!.stats().triangles))
     .toBeGreaterThan(1000)
@@ -90,9 +157,75 @@ test('map teleport to Hall of Habits and Home returns to Atrium', async ({ page 
   await page.getByTestId('map-room-habits').click()
   await expect(page.getByTestId('hud-room-label')).toHaveText('Hall of Habits')
 
-  await page.keyboard.press('Escape')
-  await page.getByTestId('menu-atrium-btn').click()
-  await expect(page.getByTestId('hud-room-label')).toHaveText('Atrium')
+  // Home (DesktopControls) → atrium spawn; HUD room updates via live player
+  await page.keyboard.press('Home')
+  await expect(page.getByTestId('hud-room-label')).toHaveText('Atrium', { timeout: 10_000 })
 
   expect(errors).toEqual([])
+})
+
+test('Esc opens and closes museum menu', async ({ page }) => {
+  const errors = await collectErrors(page)
+  await skipQuickToBuilding(page)
+  await enterMuseumFromBuilding(page)
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-menu')).toBeVisible()
+  await page.getByTestId('menu-resume-btn').click()
+  await expect(page.getByTestId('museum-menu')).toHaveCount(0)
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-menu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('museum-menu')).toHaveCount(0)
+
+  expect(errors).toEqual([])
+})
+
+test.describe('museum mobile HUD (390×844, hasTouch)', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  })
+
+  test('touch museum shows MobileControls; joystick and map/menu do not overlap', async ({ page }) => {
+    const errors = await collectErrors(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()
+    await enterMuseumFromBuilding(page)
+
+    await assertLiveAtriumGeometry(page)
+    await expect(page.getByTestId('museum-empty-canvas')).toHaveCount(0)
+    // E2-07b: touch → MobileControls zamiast desktop HUD
+    await expect(page.getByTestId('mobile-controls')).toBeVisible()
+    await expect(page.getByTestId('museum-hud')).toHaveCount(0)
+
+    const mapBtn = page.getByTestId('mobile-map-button')
+    const menuBtn = page.getByTestId('mobile-menu-button')
+    const joystick = page.getByTestId('mobile-joystick')
+    await expect(mapBtn).toBeVisible()
+    await expect(menuBtn).toBeVisible()
+    await expect(joystick).toBeVisible()
+
+    const mapBox = await mapBtn.boundingBox()
+    const menuBox = await menuBtn.boundingBox()
+    const joyBox = await joystick.boundingBox()
+    expect(mapBox).not.toBeNull()
+    expect(menuBox).not.toBeNull()
+    expect(joyBox).not.toBeNull()
+    expect(mapBox!.width).toBeGreaterThanOrEqual(44)
+    expect(mapBox!.height).toBeGreaterThanOrEqual(44)
+    expect(menuBox!.width).toBeGreaterThanOrEqual(44)
+    expect(menuBox!.height).toBeGreaterThanOrEqual(44)
+    // Map/Menu (góra) nie nachodzą na joystick (dół-lewo)
+    expect(mapBox!.y + mapBox!.height).toBeLessThan(joyBox!.y)
+    expect(menuBox!.y + menuBox!.height).toBeLessThan(joyBox!.y)
+
+    await mapBtn.tap()
+    await expect(page.getByTestId('museum-map')).toBeVisible()
+    await page.getByTestId('map-close-btn').click()
+    await expect(page.getByTestId('museum-map')).toHaveCount(0)
+
+    expect(errors).toEqual([])
+  })
 })
