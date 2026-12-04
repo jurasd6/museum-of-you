@@ -20,7 +20,7 @@ export const PLAQUE_OFFSET_X = 0.9
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box => ({ minX: x0, minY: y0, minZ: z0, maxX: x1, maxY: y1, maxZ: z1 })
 
 /**
- * Ściana przedmiotów: ciemna tablica z półkami, `InstancedMesh` z modelami (1 model = `unitsPerModel` sztuk),
+ * Ściana przedmiotów: betonowa tablica z dębowymi półkami (E3-15: zamiast czarnej płyty), `InstancedMesh` z modelami (1 model = `unitsPerModel` sztuk),
  * zatoka z resztą pokazaną 1:1 i — z przodu — pojedynczy rzeczywisty model na cokole (kontrast 1:N).
  */
 export function ObjectWallView({ exhibit, label, quality = DEFAULT_QUALITY }: ExhibitViewProps) {
@@ -62,7 +62,7 @@ export function ObjectWallView({ exhibit, label, quality = DEFAULT_QUALITY }: Ex
 
   return (
     <group>
-      <MergedBoxes boxes={board} material="plinthDark" castShadow />
+      <MergedBoxes boxes={board} material="concrete" castShadow />
       <MergedBoxes boxes={shelves} material="oak" />
       <MergedBoxes boxes={divider} material="brass" />
       <Instances geometry={model.geometry} material={model.material} positions={main} scale={layout.mainScale} tint={0.07} />
