@@ -217,6 +217,7 @@ test('Foto (F) opens photo mode overlay and exits', async ({ page }) => {
 })
 
 test('Esc menu toggles reducedMotion; tour Tab still teleports', async ({ page }) => {
+  test.setTimeout(120_000) // pod obciążeniem (WebGL) przekraczał 30 s także na bazie
   const errors = await collectErrors(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()
