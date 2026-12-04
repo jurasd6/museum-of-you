@@ -188,9 +188,10 @@ describe('E2-09 layouty i Scale Reveal', () => {
     expect(reduced.fov).toBe(64)
   })
 
-  it('object-stack ≤ 800 instancji; scale-room Low ≤ 1000', async () => {
+  it('object-stack ≤ 800 instancji; scale-room Low ≤ 1000; wybór nawyku zmienia layout', async () => {
     const { objectStackLayout } = await import('./stack-layout')
     const { scaleRoomLayout } = await import('./scale-layout')
+    const { sampleScaleTransform, SCALE_TRANSFORM_TOTAL_MS } = await import('./scale-transform')
     const stack = objectStackLayout({
       ...made('object-wall', stat('coffee.total', 50_000)),
       type: 'object-stack',
@@ -200,20 +201,33 @@ describe('E2-09 layouty i Scale Reveal', () => {
     })
     expect(stack.fullModels).toBeLessThanOrEqual(800)
     expect(stack.positions.length).toBe(stack.fullModels * 3)
-    const scale = scaleRoomLayout({
+    const exhibit = {
       ...made('object-wall', stat('coffee.total', 500_000)),
       type: 'scale-room',
-      size: [12, 6.8, 4],
+      size: [12, 6.8, 4] as [number, number, number],
       params: {
-        type: 'scale-room',
-        candidates: [{
-          activity: 'coffee', period: 'activity-total', statistic: stat('coffee.total', 500_000),
-          scaleStory: [stat('coffee.total', 500_000)], suggestedType: 'scale-room',
-        }],
+        type: 'scale-room' as const,
+        candidates: [
+          {
+            activity: 'coffee', period: 'activity-total' as const, statistic: stat('coffee.total', 500_000),
+            scaleStory: [stat('coffee.total', 500_000)], suggestedType: 'scale-room',
+          },
+          {
+            activity: 'steps', period: 'activity-total' as const, statistic: stat('steps.total', 80_000),
+            scaleStory: [stat('steps.total', 80_000)], suggestedType: 'scale-room',
+          },
+        ],
       },
-    }, true)
+    }
+    const scale = scaleRoomLayout(exhibit, true, 0)
     expect(scale.count).toBeLessThanOrEqual(1000)
     expect(scale.heroZ).toBe(9.5)
+    expect(scale.activity).toBe('coffee')
+    expect(scaleRoomLayout(exhibit, true, 1).activity).toBe('steps')
+    const mid = sampleScaleTransform(100)
+    expect(mid.phase).toBe('out')
+    expect(sampleScaleTransform(SCALE_TRANSFORM_TOTAL_MS).done).toBe(true)
+    expect(sampleScaleTransform(0, true).done).toBe(true)
   })
 
   it('wall-of-days buduje kafelki z params.rows', async () => {

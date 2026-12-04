@@ -14,9 +14,9 @@ export const PLAQUE_TILT = (35 * Math.PI) / 180
 
 const CANVAS_W = 1024
 const CANVAS_H = 648
-const INK = '#161615'
-const MUTED = '#55524c'
-const BRASS = '#7A5E2E'
+const INK = '#0E0E0D'
+const MUTED = '#4A4742'
+const BRASS = '#8A6A32'
 const FONT = {
   title: '"Newsreader Variable", Newsreader, Georgia, serif',
   mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
@@ -60,15 +60,18 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel): 
   const inner = CANVAS_W - 2 * pad
   ctx.fillStyle = MATERIAL_SPECS.plaque.color
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H)
+  ctx.strokeStyle = 'rgba(36, 36, 34, 0.18)'
+  ctx.lineWidth = 4
+  ctx.strokeRect(18, 18, CANVAS_W - 36, CANVAS_H - 36)
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
 
   ctx.fillStyle = BRASS
   if (label.kindLabel) {
-    ctx.font = `600 26px ${FONT.ui}`
+    ctx.font = `700 28px ${FONT.ui}`
     ctx.fillText(label.kindLabel.toUpperCase(), pad, 62)
   }
-  ctx.fillRect(pad, 76, 72, 3)
+  ctx.fillRect(pad, 76, 88, 4)
 
   ctx.fillStyle = INK
   ctx.font = `600 54px ${FONT.title}`
@@ -162,7 +165,7 @@ export function Plaque({ label, position = [0, 0, 0], rotationX = 0 }: PlaquePro
     surface.map = texture
     surface.emissive.set('#ffffff')
     surface.emissiveMap = texture
-    surface.emissiveIntensity = 0.28
+    surface.emissiveIntensity = 0.16
     surface.needsUpdate = true
   }, [surface, texture])
   return (

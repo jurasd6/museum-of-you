@@ -24,6 +24,8 @@ export { PlaceholderExhibitView } from './PlaceholderExhibitView'
 export { objectWallLayout } from './wall-layout'
 export { timelineLayout } from './timeline-layout'
 export { sampleScaleReveal, SCALE_REVEAL_DURATION, SCALE_REVEAL_16x9, SCALE_REVEAL_9x16 } from './scale-reveal'
+export { sampleScaleTransform, SCALE_TRANSFORM_TOTAL_MS } from './scale-transform'
+export { scaleRoomLayout, scaleRoomCandidates } from './scale-layout'
 
 /**
  * Rejestr widoków E2-09: pełne proceduralne widoki PBR dla wszystkich typów generatora MVP

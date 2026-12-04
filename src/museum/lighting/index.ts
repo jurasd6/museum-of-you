@@ -44,6 +44,22 @@ export function lightCandidates(layout: Layout): LightCandidate[] {
     if (lit.has(exhibit.roomId)) continue
     out.push({ id: `exhibit.${exhibit.id}`, roomId: exhibit.roomId, position: exhibitSpotPosition(exhibit, heightOf(exhibit.roomId)), color: LIGHT_SPECS.spot, intensity: 1 })
   }
+  // Boczny akcent na rzeźbę atrium — czytelniejsze refleksy mosiądzu (E2-10).
+  const atrium = layout.rooms.find(r => r.kind === 'atrium')
+  if (atrium && !out.some(c => c.id === 'sculpture.atrium')) {
+    const module = layout.modules.find(m => m.roomId === atrium.id)
+    if (module) {
+      const cx = module.bounds.x + module.bounds.width / 2
+      const cz = module.bounds.z + module.bounds.depth / 2
+      out.push({
+        id: 'sculpture.atrium',
+        roomId: atrium.id,
+        position: [cx + 2.2, Math.min(3.8, (module.height ?? 8) * 0.45), cz + 1.6],
+        color: LIGHT_SPECS.spot,
+        intensity: 1.15,
+      })
+    }
+  }
   return out
 }
 

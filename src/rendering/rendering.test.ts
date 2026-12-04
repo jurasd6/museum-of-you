@@ -185,13 +185,17 @@ describe('światło Modern Gallery', () => {
       sun: '#FFF8EE', sunIntensity: 1.1, spot: '#FFE6C7',
     })
   })
-  it('kandydaci: światła point z layoutu; w salach bez nich reflektor przed eksponatem', () => {
+  it('kandydaci: światła point z layoutu; w salach bez nich reflektor przed eksponatem; + spot rzeźby', () => {
     const only = { ...layout, lights: layout.lights.filter(l => l.type === 'point' && l.roomId === 'atrium') }
     const candidates = lightCandidates(only)
     expect(candidates.filter(c => c.id.startsWith('layout.'))).toHaveLength(4)
     expect(candidates.filter(c => c.id.startsWith('exhibit.'))).toHaveLength(layout.exhibits.length)
-    expect(lightCandidates(layout).every(c => c.id.startsWith('layout.'))).toBe(true) // fixture ma światło w każdej sali
-    expect(lightCandidates({ ...layout, lights: layout.lights.filter(l => l.type === 'ambient') }).length).toBe(layout.exhibits.length)
+    expect(candidates.some(c => c.id === 'sculpture.atrium')).toBe(true)
+    const full = lightCandidates(layout)
+    expect(full.filter(c => c.id.startsWith('layout.')).length).toBe(layout.lights.filter(l => l.type === 'point').length)
+    expect(full.some(c => c.id === 'sculpture.atrium')).toBe(true)
+    expect(lightCandidates({ ...layout, lights: layout.lights.filter(l => l.type === 'ambient') }).length)
+      .toBe(layout.exhibits.length + 1) // exhibit spots + sculpture.atrium
   })
   it('reflektor na froncie eksponatu, pod sufitem', () => {
     const e = layout.exhibits[0]!

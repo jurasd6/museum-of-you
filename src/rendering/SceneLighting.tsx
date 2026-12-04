@@ -11,9 +11,10 @@ import type { QualityPreset } from './quality'
  * Three od r155 liczy światła fizycznie (bez mnożnika π), więc wartości z art direction §2 skalujemy raz,
  * a nie per światło. Tu: jedno miejsce regulacji jasności całej sceny.
  */
-export const LIGHT_SCALE = 1.6
+/** Skala fizyczna Three — lekko niższa niż 1.6, żeby atrium nie wyglądało „zabawkowo”. */
+export const LIGHT_SCALE = 1.35
 /** Jedna jednostka intensywności reflektora z layoutu (cd). */
-export const SPOT_CANDELA = 7
+export const SPOT_CANDELA = 8.5
 const SHADOW_HALF_EXTENT = 18
 
 interface SceneLightingProps {
