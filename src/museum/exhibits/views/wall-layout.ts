@@ -11,7 +11,7 @@ export const SHELF_THICKNESS = 0.012
 export const SHELF_DEPTH = 0.1
 
 /** Geometrie, które stoją na półkach (reszta wisi na tablicy jak plakietki). */
-const STANDING = new Set(['cup', 'teacup', 'glass'])
+const STANDING = new Set(['cup', 'teacup', 'glass', 'kilometre'])
 /** Do tylu sztuk reszta jest pokazana 1:1 (każda osobno); więcej → jeden model częściowy (patrz emainderMode). */
 export const REMAINDER_INDIVIDUAL_MAX = 1500
 

@@ -38,7 +38,9 @@ describe('rejestr widoków ↔ definicje', () => {
     expect(getExhibitView('toString')).toBeUndefined()
   })
   it('każda geometria z definicji object-wall ma model proceduralny', () => {
-    for (const id of ['cup', 'teacup', 'glass', 'page', 'step']) expect(objectGeometryIds).toContain(id)
+    for (const id of ['cup', 'teacup', 'glass', 'page', 'step', 'pizza', 'kilometre']) {
+      expect(objectGeometryIds).toContain(id)
+    }
     for (const id of objectGeometryIds) {
       const model = getObjectModel(id)
       expect(model.geometry.getAttribute('position').count).toBeGreaterThan(0)
@@ -46,6 +48,18 @@ describe('rejestr widoków ↔ definicje', () => {
       expect(model.geometry.getAttribute('position').count).toBeLessThan(2000)
     }
     expect(getObjectModel('nieznana')).toBe(getObjectModel('cup'))
+  })
+
+  it('E2-11-meshes: pizza i kilometre/km — merge BufferGeometry, nie cup', () => {
+    const pizzaModel = getObjectModel('pizza')
+    const kmModel = getObjectModel('kilometre')
+    expect(pizzaModel).not.toBe(getObjectModel('cup'))
+    expect(kmModel).not.toBe(getObjectModel('cup'))
+    expect(pizzaModel.material).toBe('tea')
+    expect(kmModel.material).toBe('brass')
+    expect(pizzaModel.height).toBeGreaterThan(0.05)
+    expect(kmModel.height).toBeGreaterThan(0.05)
+    expect(getObjectModel('km')).toBe(kmModel)
   })
 })
 

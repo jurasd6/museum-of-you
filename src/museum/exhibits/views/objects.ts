@@ -73,14 +73,52 @@ function step(): ObjectModel {
   return { geometry: merge([ellipse(0.019, 0.032, 0, 0.066), ellipse(0.014, 0.015, 0, 0.016)]), material: 'step', height: 0.098 }
 }
 
-const factories: Readonly<Record<string, () => ObjectModel>> = { cup, teacup, glass, page, step }
+/** Pizza / placek: płaski dysk ze skórką i trzema „toppingami” (object-wall `pizza`). */
+function pizza(): ObjectModel {
+  const circle = (r: number, cx: number, cy: number) => {
+    const shape = new Shape()
+    for (let i = 0; i <= 20; i++) {
+      const a = (i / 20) * Math.PI * 2
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r
+      if (i === 0) shape.moveTo(x, y)
+      else shape.lineTo(x, y)
+    }
+    return shape
+  }
+  const crust = new ExtrudeGeometry(circle(0.048, 0, 0.048), { depth: 0.008, bevelEnabled: false, steps: 1 })
+  const topping = (cx: number, cy: number) =>
+    new ExtrudeGeometry(circle(0.01, cx, cy), { depth: 0.01, bevelEnabled: false, steps: 1 })
+  return {
+    geometry: merge([crust, topping(0.03, 0.055), topping(0.055, 0.035), topping(0.04, 0.03)]),
+    material: 'tea',
+    height: 0.096,
+  }
+}
+
+/**
+ * Kilometr drogi: stojący znacznik (postument + słupek + mosiężna kulka) — object-wall `kilometre`.
+ * Alias `km` w `getObjectModel`.
+ */
+function kilometre(): ObjectModel {
+  const base = new BoxGeometry(0.055, 0.012, 0.055)
+  base.translate(0, 0.006, 0)
+  const shaft = lathe([[0, 0.012], [0.012, 0.012], [0.01, 0.085], [0, 0.085]])
+  const cap = lathe([[0, 0.085], [0.014, 0.085], [0.014, 0.1], [0, 0.1]])
+  return { geometry: merge([base, shaft, cap]), material: 'brass', height: 0.1 }
+}
+
+const factories: Readonly<Record<string, () => ObjectModel>> = {
+  cup, teacup, glass, page, step, pizza, kilometre,
+}
+/** Alias `km` → `kilometre` (generator / Scale Room mogą podać krótką nazwę). */
+const aliases: Readonly<Record<string, string>> = { km: 'kilometre' }
 const cache = new Map<string, ObjectModel>()
 
 export const objectGeometryIds: readonly string[] = Object.keys(factories)
 
 /** Proceduralny model przedmiotu (znany `geometry` z definicji `object-wall`); nieznany → filiżanka. Wspólny dla scen. */
 export function getObjectModel(geometry: string): ObjectModel {
-  const id = geometry in factories ? geometry : 'cup'
+  const id = aliases[geometry] ?? (geometry in factories ? geometry : 'cup')
   let model = cache.get(id)
   if (!model) {
     model = (factories[id] as () => ObjectModel)()
