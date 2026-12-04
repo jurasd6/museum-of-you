@@ -7,7 +7,7 @@ import { MVP_ROOMS, buildMvpInputs, generateLayout, makeConfig, seedFromProfile 
 import { exampleProfiles } from '../museum/generator/fixtures/profiles'
 import { calculateStatistics } from '../statistics'
 import { useAppStore } from '../app/store'
-import { MuseumMap } from './MuseumMap'
+import { mapLabelLayout, MuseumMap } from './MuseumMap'
 
 afterEach(() => {
   cleanup()
@@ -15,6 +15,16 @@ afterEach(() => {
 })
 
 describe('MuseumMap', () => {
+  it('keeps small-room labels at a readable size or moves them outside', () => {
+    const tiny = mapLabelLayout({ x: 0, z: 0, width: 4, depth: 3.5 }, 'Hall of Habits', 48)
+    expect(tiny.fontSize).toBeGreaterThanOrEqual(11 / (380 / 48))
+    expect(tiny.outside).toBe(true)
+
+    const atrium = mapLabelLayout({ x: 0, z: 0, width: 24, depth: 24 }, 'Atrium', 48)
+    expect(atrium.outside).toBe(false)
+    expect(atrium.fontSize).toBeGreaterThan(tiny.fontSize)
+  })
+
   it('renders 6 MVP rooms, passages, and player marker from generateLayout and triggers onTravel on click', () => {
     const profile = exampleProfiles[0]!.profile
     const statistics = calculateStatistics(profile)
@@ -42,12 +52,16 @@ describe('MuseumMap', () => {
 
     expect(layout.rooms).toHaveLength(6)
     expect(screen.getByTestId('museum-map-svg')).toBeTruthy()
-    expect(screen.getByTestId('map-room-atrium').textContent).toContain('Atrium')
-    expect(screen.getByTestId('map-room-time').textContent).toContain('Hall of Time')
-    expect(screen.getByTestId('map-room-habits').textContent).toContain('Hall of Habits')
-    expect(screen.getByTestId('map-room-digital').textContent).toContain('Digital Hall')
-    expect(screen.getByTestId('map-room-future').textContent).toContain('Hall of Future')
-    expect(screen.getByTestId('map-room-scale').textContent).toContain('The Scale Room')
+    expect(screen.getByTestId('map-room-label-atrium').textContent).toContain('Atrium')
+    expect(screen.getByTestId('map-room-label-time').textContent).toContain('Hall of Time')
+    expect(screen.getByTestId('map-room-label-habits').textContent).toContain('Hall of Habits')
+    expect(screen.getByTestId('map-room-label-digital').textContent).toContain('Digital Hall')
+    expect(screen.getByTestId('map-room-label-future').textContent).toContain('Hall of Future')
+    expect(screen.getByTestId('map-room-label-scale').textContent).toContain('The Scale Room')
+    for (const id of ['time', 'habits', 'digital', 'future', 'scale'] as const) {
+      const fontSize = Number(screen.getByTestId(`map-room-label-${id}`).getAttribute('font-size'))
+      expect(fontSize).toBeGreaterThan(0.8)
+    }
 
     expect(layout.map.passages.length).toBeGreaterThanOrEqual(5)
     for (const passage of layout.map.passages) {
