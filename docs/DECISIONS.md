@@ -83,5 +83,11 @@ Od tej chwili ani główny model, ani zapas żadnego agenta nie korzysta z dosta
 ## D-027 — Port e2e zależny od worktree
 `playwright.config.ts` wylicza port 4200–4899 z hasha katalogu (nadpisanie: `E2E_PORT`), tylko 127.0.0.1 — równoległe e2e agentów w różnych worktree nie kolidują.
 
+## D-028 — Tryb oszczędny od 4 grudnia 2026
+Claude nieużywany (limit użytkownika). W Cursorze: composer-2.5 / Auto. Codex: astra/sol low–medium. Max 2–6 agentów naraz; e2e/build głównie przy odbiorze. Zakaz Fable/Mythos i dodatkowo płatnych modeli.
+
+## D-029 — Prywatne origin GitHub + push po scaleniu
+`origin` = `https://github.com/jurasd6/museum-of-you` (prywatne). Po każdym przyjętym i scalonym zadaniu Orchestrator: `git push origin main` (bez `--force`). Gałęzie `agent/*` tylko gdy potrzeba. Nie zmieniać widoczności na publiczną; nie publikować Pages ani innych hostów bez zgody; nie commitować sekretów/tokenów. Zapisane też w `AGENTS.md`.
+
 ## D-009 — Język interfejsu
 EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumaczeń (§48). Dokumentacja projektu i komunikacja zespołu po polsku.
