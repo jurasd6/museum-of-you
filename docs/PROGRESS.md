@@ -74,6 +74,7 @@
 - **E2-10 przyjęte** (`7f8057b`): Scale Room WOW (wybór nawyku → przemiana 0,9 s, spot 3300K), atrium sculpture z `layout.sculpture` + pierścienie; zmerge z E2-15 reducedMotion. typecheck✓; views+rendering+a11y 126.
 - **Fala A zamknięta** (E2-10…E2-15). Zlecone: R-02 Reviewer; Frontend kończy E2-11b → potem E2-13.
 - **E2-11b przyjęte** (`bdf555e`): Quick UI pizza/km + i18n EN/PL; localization + onboarding 13/13. Zlecone E2-13 (eksport zdjęcia).
+- **E2-11-meshes przyjęte** (`6dc36ab` z `780750e`): `pizza` + `kilometre` (+alias `km`) w objects.ts; STANDING dla kilometre; views 86/86.
 
 ## Pytania do użytkownika
 - (brak)
