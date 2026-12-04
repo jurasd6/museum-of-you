@@ -2,7 +2,7 @@ import { quickAnswersToProfile, type QuickAnswers } from '../core/quick'
 import type { LifeStatistics, MuseumLayout, ProfileInput } from '../core/schema'
 import {
   GenerationError,
-  SLICE_ROOMS,
+  MVP_ROOMS,
   buildMvpInputs,
   generateLayout,
   makeConfig,
@@ -46,7 +46,7 @@ export function buildMuseumFromProfile(profile: ProfileInput, seed?: number): Bu
     // Prywatna sesja: projekcje MVP (week-168 / wall-of-days / hourglass / rzeźba) wymagają `config.mvp`.
     // Share / publiczne snapshoty bez zmian — nadal bez `mvp` (E1-08 W1 / F-04).
     const layout = generateLayout({
-      ...makeConfig(statistics, effectiveSeed, [...SLICE_ROOMS]),
+      ...makeConfig(statistics, effectiveSeed, [...MVP_ROOMS]),
       mvp: buildMvpInputs(profile, statistics, effectiveSeed),
     })
     const issues = validateLayout(layout)
