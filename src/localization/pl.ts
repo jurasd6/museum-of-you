@@ -656,11 +656,6 @@ export const pl: Dictionary = {
   'atrium.createdLabel': 'Założono',
   'atrium.mapTitle': 'Plan muzeum',
   'atrium.hereLabel': 'Jesteś tutaj · Atrium',
-  'atrium.topStatsTitle': 'Wyróżnione',
-  'atrium.arrow.N': '↑',
-  'atrium.arrow.E': '→',
-  'atrium.arrow.S': '↓',
-  'atrium.arrow.W': '←',
 
   // HUD (docs/design/hud.md §1)
   'hud.inspectPrompt': '[E] Zbadaj · {title}',

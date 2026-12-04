@@ -323,11 +323,7 @@ export function MuseumView({
       dateLabel: asOf ? formatDate(asOf, locale) : '—',
       mapTitle: t('atrium.mapTitle'),
       hereLabel: t('atrium.hereLabel'),
-      topStatsTitle: t('atrium.topStatsTitle'),
       roomLabel: (_roomId: string, kind: string) => t(`room.kind.${kind}` as 'room.kind.atrium'),
-      arrowFor: (facing: 'N' | 'E' | 'S' | 'W') =>
-        t(`atrium.arrow.${facing}` as 'atrium.arrow.N'),
-      kindLabel: (kind: 'fact' | 'calculated' | 'estimate') => t(`stat.kind.${kind}`),
     }),
     [asOf, displayTitle, locale, t],
   )
@@ -335,14 +331,12 @@ export function MuseumView({
     () => (
       <AtriumOrientation
         layout={layout}
-        locale={locale}
         copy={atriumCopy}
-        topStats={topStats}
         interests={interests}
         currentRoomId={effectiveRoomId}
       />
     ),
-    [atriumCopy, effectiveRoomId, interests, layout, locale, topStats],
+    [atriumCopy, effectiveRoomId, interests, layout],
   )
   const nearestExhibitTitle = nearestExhibit
     ? resolveMaybeTranslation(nearestExhibit.title, locale)
