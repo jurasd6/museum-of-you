@@ -63,6 +63,7 @@
 - **E2-09 przyjęte** (`d447b33`): pełne widoki PBR 16 typów (Scale Room 9,5 s, Habity, Czas, Digital, Future…); atrium-sculpture w rendererze. Zrzuty `docs/handoff/E2-09/`. Uwaga: bez F-04 (mvp w buildMuseum) część typów w prywatnej sesji nadal się nie pojawi.
 - **F-06 przyjęte** (`e78413f`): touch tylko przy `(pointer: coarse)`; laptop z panelem zostaje desktop. Vitest mobile 15/15, e2e mobile 1/1.
 - **F-04 przyjęte** (`c6fe03b`): prywatny `buildMuseum` dokłada `buildMvpInputs` → week-168 / wall-of-days / hourglass w sesji lokalnej; share bez zmian. Vitest buildMuseum 7/7.
+- **F-05 przyjęte** (`b5a0697`): katalog bez fałszywego „powrót do 3D” bez WebGL; mapa ustawia salę dopiero po udanym teleport. Poprawki E1-08 W1–W4 zamknięte.
 
 ## Pytania do użytkownika
 - (brak)

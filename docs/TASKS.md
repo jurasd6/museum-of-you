@@ -30,7 +30,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 11 Mobile (brak QA) | E1-06 | done (scalone `db68a27`; slice-flow+smoke+mobile 12/12) |
 | E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | done (scalone `36eef3f`: 0 krytycznych, 4 ważne, 2 drobne; `docs/reviews/E1-08.md`) |
 | F-04 | Poprawki E1-08: W1 `buildMvpInputs` w prywatnym buildMuseum | 5+7+9 World | E1-08 | done (scalone `c6fe03b` / `86b626f`) |
-| F-05 | Poprawki E1-08: W2 `webGlAvailable={webGl}`, W3 sala po udanym teleport | 10 Frontend | E1-08 | in-progress |
+| F-05 | Poprawki E1-08: W2 `webGlAvailable={webGl}`, W3 sala po udanym teleport | 10 Frontend | E1-08 | done (scalone `b5a0697` / `be0f4fd`) |
 | F-06 | Poprawki E1-08: W4 `inputMode` preferuj pointer:coarse (nie maxTouchPoints) | 11 Mobile | E1-08 | done (scalone `2dc776c`) |
 | E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
 | E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | done (scalone 38275a4) |
