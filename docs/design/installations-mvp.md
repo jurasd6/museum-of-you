@@ -1,9 +1,9 @@
-# Specyfikacja wizualna sal i instalacji MVP — Museum of You (E2-06)
+# Specyfikacja wizualna sal i instalacji MVP — Museum of You (E2-06 / E2-10d)
 
-Wersja: 1.0 (Etap 2 / MVP, priorytet D-022)  
-Źródła prawdy: `docs/PRODUCT.md` (§15–§19, §27–§31, §35, §46), `docs/ROADMAP.md` (Etap 2), `docs/DECISIONS.md` (D-005, D-008, D-017, D-018, D-020, D-022), `docs/design/art-direction-modern-gallery.md`, `docs/design/design-system.md`, `src/museum/architecture/templates.ts`, `src/museum/exhibits/definitions/*`, `src/statistics/*`.
+Wersja: 1.1 (Etap 2 / MVP, priorytet D-022; patch E2-10d: Scale Room + rzeźba Atrium pod World E2-10)  
+Źródła prawdy: `docs/PRODUCT.md` (§15–§19, §27–§31, §35, §46), `docs/ROADMAP.md` (#10), `docs/DECISIONS.md` (D-005, D-008, D-017, D-018, D-020, D-022, D-028), `docs/design/art-direction-modern-gallery.md`, `docs/design/design-system.md`, `src/museum/architecture/templates.ts`, `src/museum/exhibits/definitions/*`, `src/statistics/*`.
 
-Dokument przekłada wymagania produktu na konkretne parametry przestrzenne, geometryczne, świetlne, danowe i wydajnościowe dla 6 sal MVP oraz wszystkich 17 typów eksponatów, bez zewnętrznych modeli (100% geometria proceduralna Three.js).
+Dokument przekłada wymagania produktu na konkretne parametry przestrzenne, geometryczne, świetlne, danowe i wydajnościowe dla 6 sal MVP oraz wszystkich 17 typów eksponatów, bez zewnętrznych modeli (100% geometria proceduralna Three.js). **§6** to kontrakt implementacyjny E2-10d (PBR, światła, tris Low/mobile, kadry) — nadpisuje niejasności wcześniejszych akapitów dla Scale Room i Atrium.
 
 ---
 
@@ -40,10 +40,14 @@ Wszelkie materiały eksponatów i sal pochodzą z palety z `art-direction-modern
 | `satin-brass` | Pierścienie, detale, tabliczki | `#A8844A` | `0.32` | `0.85` | Oszczędny akcent premium |
 | `arch-glass` | Gabloty, przegrody, świetliki | `#E8F0F2` | `0.08` | `0.05` | `transparent`, `opacity: 0.24`, `depthWrite: false` |
 | `plinth-dark` / `plinth-light` | Postumenty | `#2A2927` / `#E2DFD7` | `0.70` | `0.05` | Dobór pod kontrast obiektu |
-| `ceramic-cream` | Filiżanki kawy, bryły obiektów | `#F2EFE9` | `0.38` | `0.00` | Spokojna ceramika |
-| `tea-amber` | Czarki/filiżanki herbaty | `#6E5A3E` | `0.42` | `0.00` | Ciemny bursztyn/glina |
-| `water-glass` | Szklanki wody | `#9AC2D6` | `0.10` | `0.05` | `opacity: 0.55`, `transparent` |
-| `screen-slate` | Panele ekranów Sali Cyfrowej | `#1C232B` | `0.30` | `0.25` | Emisyjna ramka `#4A7499` (`0.35`) |
+| `ceramic-cream` | Filiżanki kawy, bryły obiektów | `#F2EFE9` | `0.38` | `0.00` | Spokojna ceramika; `envMapIntensity: 0.45` |
+| `tea-amber` | Czarki/filiżanki herbaty | `#6E5A3E` | `0.42` | `0.00` | Ciemny bursztyn/glina; `envMapIntensity: 0.40` |
+| `water-glass` | Szklanki wody | `#9AC2D6` | `0.10` | `0.05` | `opacity: 0.55`, `transparent`, `depthWrite: false`; `envMapIntensity: 0.85` |
+| `screen-slate` | Panele ekranów Sali Cyfrowej | `#1C232B` | `0.30` | `0.25` | `emissive: #4A7499`, `emissiveIntensity: 0.35` (desktop) / `0.18` (Low) |
+| `paper-page` | Strony / bloki papieru | `#F7F6F2` | `0.92` | `0.00` | Matowy papier; bez env |
+| `step-marker` | Znacznik kroku | `#3B3F44` | `0.60` | `0.05` | Akcent krawędzi `satin-brass` tylko na Hero |
+
+**Wspólne dla całej palety (E2-10d):** brak `clearcoat` / `transmission` (zostajemy przy `MeshStandardMaterial`); `envMapIntensity` domyślnie `0.35` dla betonu/ścian, `0.55` dla `oak-wood`, `0.90` dla `satin-brass`, `0.70` dla `dark-steel`, `1.10` dla `arch-glass`. Bez map normalnych w MVP — tylko kolor + roughness/metalness + opcjonalny szum proceduralny `256²` na betonie/dębie (`High` only).
 
 Akcenty semantyczne danych w elementach 3D (wyłącznie dla znaczników pewności/kategorii, bez neonów): `fact` `#1E6B4B`, `calculated` `#1D568A`, `estimate` `#8A5314`.
 
@@ -115,8 +119,8 @@ Akcenty semantyczne danych w elementach 3D (wyłącznie dla znaczników pewnośc
   - Drogowskazy nad portalami: belka `dark-steel` (`3.20 × 0.32 × 0.06 m`) na `Y = 3.55 m` bezpośrednio nad każdym portalem `3.20 m` z napisem sali w `Newsreader` (np. `← Hall of Time` / `↑ The Scale Room`).
   - Dwie ławki galeryjne (`2.20 × 0.45 × 0.60 m`, `oak-wood` + nogi `dark-steel`, w kolizjach lub wzdłuż osi bocznej poza ciągami `doorApproachZones`).
 - **(c) Dane:** `MuseumSnapshot.name`, `profile.asOf`, `seed`, `profile.interests` (symbol i rzeźba), `MuseumLayout.map` (mapa ścienna), top 3 statystyki z `scaleCandidates(stats)` (tablice Top Statystyk).
-- **(d) Światło i animacja:** Główne dzienne światło ze świetlika (`DirectionalLight` `5200K` `#FFF8EE`, intensywność `1.1`) + 1 `SpotLight` (`3300K`) na rzeźbę centralną. Powolny obrót pierścienia rzeźby (`0.05 rad/s`), wyłączony przy `reduced-motion`.
-- **(e) Budżet:** ≤ 28 draw calls (sama architektura + rzeźba + elementy Atrium), ≤ 18 000 trójkątów.
+- **(d) Światło i animacja:** Rig szczegółowy w **§6.2**. Skrót: `HemisphereLight` + `DirectionalLight` `5200K` ze świetlika + `1 SpotLight` `3300K` na rzeźbę. Powolny obrót pierścieni (`+0.05` / `−0.03 rad/s`), wyłączony przy `reduced-motion`.
+- **(e) Budżet:** ≤ 28 draw calls (architektura + rzeźba + stałe elementy). Tris: **High ≤ 18 000**, **Medium ≤ 12 000**, **Low/mobile ≤ 6 500** (rzeźba ≤ 2 000 — §6.3).
 
 ---
 
@@ -328,6 +332,11 @@ Współrzędne podane lokalnie względem środka cokołu Hero `(0, 0, 0)` (insta
 **Adaptacja do proporcji `9:16` (pion):** Dla pionowego kadru pionowy kąt widzenia jest szerszy w pionie, ale węższy w poziomie — dlatego w kroku 3 `FOV` rośnie do `72°` (zamiast `64°`), a kamera zatrzymuje się na `Z = 7.80 m` (o `0.60 m` dalej), tak aby boczne krawędzie `12 m` instalacji mieściły się z `8%` marginesem po bokach, a u góry widać było świetlik `8.0 m`.  
 **Wariant `prefers-reduced-motion`:** Kamera nie odtwarza jazdy — kliknięcie przełącza płynnie kryciem (`150 ms` fade lub natychmiastowe cięcie) między ujęciem nr 1 (`Detal 1:1`) a ujęciem nr 4 (`Panorama całej hali`).
 
+#### Światło, LOD i budżet tris (E2-10d — szczegóły w §6)
+- Rig: `HemisphereLight` + `DirectionalLight` ze świetlika `8.0 m` + `1 SpotLight` na cokół Hero + `2 SpotLight` na matrycę (desktop Medium/High); Low: tylko hemisphere + directional bez cieni + `1 PointLight` na Hero (§6.2).
+- Cap instancji matrycy: High/Medium `≤ 2 000`, Low/mobile `≤ 1 000` (wcześniejsza agregacja `unitsPerModel ×10`, liczba na tabliczce bez zmian).
+- Budżet instalacji `scale-room` + Hero + pas skali + kiosk w kadrze sali: High `≤ 220 000` tris / `≤ 6` DC; Medium `≤ 120 000` / `≤ 6` DC; Low `≤ 45 000` / `≤ 5` DC.
+
 ---
 
 ## 3. Katalog wszystkich 17 typów eksponatów MVP
@@ -390,16 +399,24 @@ Współrzędne podane lokalnie względem środka cokołu Hero `(0, 0, 0)` (insta
 
 #### 4. Rzeźba proceduralna atrium (`atrium-sculpture`)
 - **(a) Widok:** Z pozycji `spawn` (`6 m` przed rzeźbą) wita zwiedzającego jako ikoniczny totem muzeum na tle `8 m` hali i dziennego świetlika. Z bliska (`1.5–2.5 m`) widać kompozycję bloków i pierścieni z dębu, betonu i satynowego mosiądzu — każdy segment odpowiada innej sferze życia użytkownika.
-- **(b) Geometria i PBR:**
-  - Okrągły postument o średnicy `3.60 m` i wysokości `0.35 m` (`CylinderGeometry(1.80, 1.85, 0.35, 32)` z `concrete-accent` + górny pierścień `TorusGeometry(1.78, 0.03, 8, 48)` z `satin-brass`). W kolizjach zgodnie z `docs/handoff/E1-03.md` kwadrat `3.60 × 3.60 m`.
-  - Trzon centralny: `4` do `8` nałożonych na siebie modułów (`BoxGeometry` o ściętych proporcjach / `CylinderGeometry(rTop, rBot, hSeg, 6)`), naprzemiennie z `oak-wood` i `concrete-floor`, rozdzielonych `2–3` obracającymi się pierścieniami `satin-brass` (`TorusGeometry(r, 0.035, 10, 48)`).
-  - Zwieńczenie na szczycie (`Y = 2.2–4.8 m`): geometryczny symbol muzeum (ośmiościan / przeplecione ramki z `satin-brass`).
+- **(b) Geometria i PBR (kontrakt E2-10d):**
+  - Okrągły postument ø `3.60 m`, `h = 0.35 m`: High `CylinderGeometry(1.80, 1.85, 0.35, 32)` (~192 tris) + pierścień `TorusGeometry(1.78, 0.03, 8, 48)` (~768 tris); Low `radialSegments: 16` / `tubularSegments: 24` (~ pół tris). Materiał postumentu: `concrete-accent` `#B8B3AA`, `roughness: 0.82`, `metalness: 0.02`, `envMapIntensity: 0.35`. Pierścień: `satin-brass` `#A8844A`, `roughness: 0.32`, `metalness: 0.85`, `envMapIntensity: 0.90`. Kolizja: kwadrat `3.60 × 3.60 m` (`docs/handoff/E1-03.md`).
+  - Trzon: `4–8` warstw naprzemiennie `oak-wood` (`#B08B5E`, `r: 0.62`, `m: 0.00`, `env: 0.55`) i `concrete-floor` (`#CFCBC4`, `r: 0.82`, `m: 0.02`, `env: 0.35`). Preferowany prymityw: `CylinderGeometry(rTop, rBot, hSeg, radial)` — High `radial = 8`, Low `radial = 6`. Wysokość warstwy `hSeg = totalHeight / layerCount` (po odjęciu `0.35 m` postumentu).
+  - `2–3` pierścienie `satin-brass`: High `TorusGeometry(r, 0.035, 10, 48)`; Low `TorusGeometry(r, 0.035, 6, 24)`.
+  - Zwieńczenie (`Y = 2.2–4.8 m`): `OctahedronGeometry(0.28, 0)` High lub `BoxGeometry(0.36, 0.36, 0.36)` Low — `satin-brass`.
+  - Merge: postument+beton w 1 mesh, dąb w 1 mesh, mosiądz (pierścienie+zwieńczenie) w 1 mesh → **3–4 draw calls** (4. DC gdy osobny pierścień postumentu).
 - **(c) Dane:**
   - Wysokość całkowita (`2.20–4.80 m`) i liczba warstw (`4–8`): z `life.days / 365.25` (brak wieku → `2.60 m`, `4` warstwy).
   - Promienie/szerokości poszczególnych warstw (`0.45–1.15 m`): proporcjonalne do udziału głównych kategorii z `typicalWeek(profile, stats)` (`sleep`, `work-study`, `screen`, `movement`, `music`).
   - Kąt skrętu warstw (`±12°`..`±45°`) i układ pierścieni mosiężnych: deterministycznie z `seed` oraz liczby/zestawu `profile.interests`.
-- **(d) Światło i animacja:** Główny `DirectionalLight` ze świetlika (`5200K`) + `1 SpotLight` (`3300K`) z boku dla refleksów na mosiądzu. Powolny, ciągły obrót 2 pierścieni mosiężnych (`+0.05 rad/s` i `-0.03 rad/s`), wyłączony przy `reduced-motion`.
-- **(e) Budżet:** 4 draw calls (postument + bloki dąb + bloki beton + mosiądz), `≤ 4 500` trójkątów (desktop) / `≤ 2 000` (mobile).
+- **(d) Światło i animacja:** Rig §6.2 (Atrium). Obrót pierścieni `+0.05 rad/s` i `−0.03 rad/s`; `reduced-motion` → `0`.
+- **(e) Budżet tris / DC:**
+
+| Preset | Draw calls | Tris rzeźby (cel) | Uwagi LOD |
+|---|---|---|---|
+| High | `≤ 4` | `≤ 4 500` | radial 8/32, torus 10×48 |
+| Medium | `≤ 4` | `≤ 3 200` | radial 8/24, torus 8×32 |
+| Low / mobile | `≤ 3` | `≤ 2 000` | radial 6/16, torus 6×24, zwieńczenie box |
 
 #### 5. Oś życia (`life-timeline`)
 - **(a) Widok:** Pozioma, dębowa kładka/galeria o długości `4.0–9.0 m` (`lifeTimelineDefinition`), wzdłuż której zwiedzający idzie rok po roku swojego życia. Z wejścia wygląda jak architektoniczny stół chronologiczny z pionowymi znacznikami lat i mosiężnymi szpilkami aktywności. Z bliska na każdym przedziale `[od, do)` widać kolorowe pasy nawyków (np. kiedy rozpoczęto picie kawy, kiedy okres pracy/nauki, przerwy).
@@ -492,13 +509,37 @@ Współrzędne podane lokalnie względem środka cokołu Hero `(0, 0, 0)` (insta
 
 #### 15. Instalacja Scale Room (`scale-room`)
 - **(a) Widok:** Monumentalna ściana-matryca lub zespół wież blokowych (`12.00 × 6.80 × 4.00 m`) wypełniający całą północną strefę hali `16 × 24 m` (`h = 8.0 m`), zestawiony z jednym małym obiektem `1:1` na cokołu Hero `9.5 m` przed nim. W zależności od wybranej aktywności zmienia zarówno pojedynczy obiekt na cokołu, jak i geometrię ogromnej instalacji w tle.
-- **(b) Geometria i PBR:**
-  - Dla nawyków dyskretnych (`coffee`, `tea`, `water`, `reading-pages`, `steps`): `InstancedMesh` do `2 000` jednostek lub bloków agregatów w siatce przestrzennej `3D` (`cols × rows × depthLayers`, np. `40 × 25 × 2`), w odpowiednim materiale (`ceramic-cream`, `tea-amber`, `water-glass`, `#F7F6F2`, `satin-brass`). Gdy wartość wymaga agregacji `1 = 1000` lub `1 = 10 000`, pojedynczy blok w matrycy ma postać zwartego modułu sześciennego z wyżłobioną etykietą `×1000`.
-  - Dla godzin (`screen`, `music`, `sleep`): monumentalne stosy kolumn świetlno-dębowych (`InstancedMesh` do `1 000` modułów), gdzie każdy moduł = `100 h` lub `500 h`.
-  - Cokół Hero (`0.80 × 1.00 × 0.80 m`, `plinth-dark`) + 1 dokładniejszy wariant proceduralnego obiektu (filiżanka z dnem i uchem, otwarta/zamknięta księga, szklanka) w skali `1:1`.
+- **(b) Geometria i PBR (kontrakt E2-10d):**
+  - **Matryca dyskretna** (`coffee` / `tea` / `water` / `reading-pages` / `steps`): `InstancedMesh` w siatce `cols × rows × depthLayers` mieszczącej się w `12.00 × 6.80 × 4.00 m`. Cap: High/Medium `≤ 2 000`, Low `≤ 1 000`. Agregaty `1 = 1 000` / `1 = 10 000` → `BoxGeometry(0.18, 0.18, 0.18)` z etykietą skali na tabliczce (nie na każdej instancji).
+  - **Materiał × nawyk (kolor / roughness / metalness / envMapIntensity / opacity):**
+    - `coffee` → `ceramic-cream` `#F2EFE9` / `0.38` / `0.00` / `0.45` / `1`
+    - `tea` → `tea-amber` `#6E5A3E` / `0.42` / `0.00` / `0.40` / `1`
+    - `water` → `water-glass` `#9AC2D6` / `0.10` / `0.05` / `0.85` / `0.55` (`transparent`, `depthWrite: false`; na Low zamienić na nieprzezroczysty `#9AC2D6` `roughness: 0.35`, `opacity: 1` — tańsze sortowanie)
+    - `reading-pages` → `paper-page` `#F7F6F2` / `0.92` / `0.00` / `0.20` / `1`
+    - `steps` → `step-marker` `#3B3F44` / `0.60` / `0.05` / `0.30` / `1`
+  - **Godziny** (`screen` / `music` / `sleep`): `InstancedMesh` ≤ `1 000` (Low ≤ `500`) kostek `BoxGeometry(0.22, 0.22, 0.22)`, materiał `oak-wood` + 10% tint `screen-slate` dla `screen`; każdy moduł = `100 h` lub `500 h` wg `scaleStory`.
+  - **Prymityw LOD (tris / 1 instancja, bez Hero):**
+
+| Obiekt | High | Medium | Low |
+|---|---|---|---|
+| `cup` (cylinder 10 + torus ucha) | `~96` | `~64` (cyl 8 + torus 6×6) | `~24` (cyl 6, bez ucha) |
+| `teacup` + spodek | `~84` | `~56` | `~28` |
+| `glass` | `~60` | `~40` | `~24` |
+| `page` / `step` / hour-block | `12` | `12` | `12` |
+| agregat `×1000` box | `12` | `12` | `12` |
+
+  - **Cokół Hero:** `0.80 × 1.00 × 0.80 m`, `plinth-dark` `#2A2927` / `0.70` / `0.05` / `env 0.40`. Obiekt 1:1 zawsze w wariancie High (nawet na Low) — max `~120` tris; pozycja lokalna `[0, 1.05, heroZ]` przy `heroZ` z layoutu (`9.5 m` przed środkiem instalacji).
+  - **Pas skali:** `BoxGeometry` listwa `concrete-accent` + linia `satin-brass` (merge → 1 DC).
+  - **Rama instalacji:** 3 boxy `dark-steel` merge → 1 DC.
 - **(c) Dane:** `scaleCandidates(stats)` + wybrana aktywność + `objectWallScale` / `defaultUnitsPerModel` + `scaleStory(statistic, objectSize)`.
-- **(d) Światło i animacja:** Dramatyczne, ale spokojne światło dzienne ze świetlika `8.0 m` + 1 `SpotLight` (`3300K`) na cokół Hero + 2 reflektory na instalację tylną. Animacja wejścia/przemiany falami (`650 ms`), wyłączana przy `reduced-motion`. Choreografia kamery opisana w §2.6.
-- **(e) Budżet:** Desktop: ≤ 6 draw calls, `≤ 220 000` trójkątów (przy `2 000` instancjach). Mobile: próg `1 000` instancji i uproszczone prymitywy (`≤ 45 000` trójkątów).
+- **(d) Światło i animacja:** Rig §6.2 (Scale Room). Przemiana falami `650 ms` (`easeOutCubic`), wyłączana przy `reduced-motion`. Choreografia kamery §2.6.
+- **(e) Budżet tris / DC (instalacja + Hero + pas + rama; bez architektury hali):**
+
+| Preset | Max instancji | Max tris | Draw calls | Cienie |
+|---|---|---|---|---|
+| High | `2 000` (godziny `1 000`) | `≤ 220 000` | `≤ 6` | tak (1× directional `2048²`) |
+| Medium | `2 000` (godziny `1 000`) | `≤ 120 000` | `≤ 6` | tak (`1024²`) |
+| Low / mobile | `1 000` (godziny `500`) | `≤ 45 000` | `≤ 5` | wyłączone |
 
 #### 16. Porównanie skali fizycznej (`physical-scale-comparison`)
 - **(a) Widok:** Pozioma instalacja podłogowa w kształcie architektonicznego toru pomiarowego (`4.50–8.00 × 1.40 × 1.60 m`) ze skalą metryczną/kilometrową na posadzce oraz dwiema proporcjonalnymi bryłami porównawczymi (np. sylwetka/obrys długości boiska piłkarskiego `100 m`, basenu olimpijskiego `50 × 25 × 2.5 m = 3 125 000 L`, albo linia obwodu Ziemi `40 075,017 km`). Z bliska czyta się dokładny iloraz, jednostkę i źródło referencji (NASA, World Athletics, IFAB, NIST, World Aquatics, NPS).
@@ -518,32 +559,48 @@ Współrzędne podane lokalnie względem środka cokołu Hero `(0, 0, 0)` (insta
 
 ## 4. Kadry marketingowe (tryb fotograficzny `F` i wideo)
 
-Wszystkie kadry wykorzystują wyłącznie opisane wyżej moduły, światła i tryb fotograficzny (`F`, `docs/design/hud.md` §6) — bez post-processingu z zewnątrz.
+Wszystkie kadry wykorzystują wyłącznie opisane wyżej moduły, światła i tryb fotograficzny (`F`, `docs/design/hud.md` §6) — bez post-processingu z zewnątrz. Współrzędne Atrium względem środka sali; Scale Room względem środka cokołu Hero `(0,0,0)` jak w §2.6. Preset świateł = **High** (desktop WOW), chyba że zaznaczono inaczej.
 
 ### Kadr 1 — „Atrium Hero” (`16:9`, Desktop & Landing Preview)
-- **Sala i punkt kamery:** Atrium (`24 × 24 m`), pozycja `[0.00, 1.65, 8.20]` (lekko przed spawnem), `lookAt: [0.00, 2.75, 0.00]`.
-- **FOV:** `52°`.
-- **Oświetlenie i kompozycja:** Światło dzienne `5200K` ze świetlika `8.0 m` rysuje czyste cienie na posadzce z betonu `#CFCBC4`; centralna rzeźba z dębu i mosiądzu przecina środek kadru, a w tle przez otwarty portal `3.2 × 3.2 m` na północy majaczy monumentalna instalacja kolejnej sali. Idealny kadr otwierający na landing page i do zrzutu ekranu `16:9`.
+- **Sala / kamera:** Atrium `24 × 24 m`; pos `[0.00, 1.65, 8.20]`; `lookAt: [0.00, 2.75, 0.00]`; FOV `52°`.
+- **Światło:** Rig Atrium §6.2 High (directional `5200K` + spot rzeźby `3300K`).
+- **Kompozycja:** Rzeźba dąb/mosiądz w osi; posadzka `#CFCBC4`; przez portal N `3.2 × 3.2 m` majaczy Scale Room. Kadr landingu / OG `1920×1080`.
 
-### Kadr 2 — „The Scale Room: 1 vs 5 114” (`9:16`, TikTok / Reels / Shorts)
-- **Sala i punkt kamery:** The Scale Room (`16 × 24 m`), końcowa klatka choreografii (§2.6, krok 4): `[0.35, 3.40, 7.80]` względem cokołu Hero, `lookAt: [0.00, 3.20, -9.50]`.
-- **FOV:** `72°` (pionowy kadr `9:16`).
-- **Oświetlenie i kompozycja:** Na samym dole kadru mały ciemny cokół z pojedynczą kremową filiżanką oświetloną punktowo `3300K`; nad nią rozpościera się cała `12 × 6.8 m` ściana tysięcy filiżanek, a w górnej ćwiartce widać świetlik `8.0 m`. Ujęcie podsumowujące całą ideę „od jednej filiżanki do skali życia”.
+### Kadr 1b — „Atrium Sculpture Portrait” (`9:16`, Stories / Shorts) — E2-10d
+- **Sala / kamera:** Atrium; pos `[0.55, 1.55, 4.80]`; `lookAt: [0.00, 2.40, 0.00]`; FOV `58°`.
+- **Światło:** Jak Kadr 1; spot na rzeźbie podbity do intensity `1.35` tylko na czas ujęcia (nie zmienia rig-u sali na stałe).
+- **Kompozycja:** Pionowy totem warstw + pierścienie mosiężne wypełniają środkowe 70% kadru; u góry fragment świetlika `8.0 m`; u dołu pierścień postumentu. Bez UI HUD (tryb Foto).
+
+### Kadr 1c — „Atrium Sculpture Detail” (`16:9`, close-up) — E2-10d
+- **Sala / kamera:** Atrium; pos `[1.40, 1.90, 2.10]`; `lookAt: [0.15, 2.10, 0.00]`; FOV `40°`.
+- **Kompozycja:** Detal styku warstwy `oak-wood` / `concrete-floor` z pierścieniem `satin-brass`; czytelna szorstkość PBR; tło lekko rozmyte dystansem (bez DOF post-process — tylko perspektywa).
+
+### Kadr 2 — „Scale Room Reveal Finale” (`9:16`, TikTok / Reels / Shorts)
+- **Sala / kamera:** Scale Room; końcówka choreografii 9:16 §2.6 krok 4: pos `[0.35, 3.40, 7.80]`; `lookAt: [0.00, 3.20, -9.50]`; FOV `72°`.
+- **Światło:** Rig Scale §6.2 High; Hero spot `3300K` widoczny jako ciepła plama na cokole.
+- **Kompozycja:** Dół = cokół 1:1; środek/góra = matryca `12 × 6.8 m` + świetlik. Overlay tekstu (HUD Foto): `{N} coffee cups · 1 model = {U}` — przykład liczbowy tylko z live `scaleStory`, nie hardkodować.
+
+### Kadr 2b — „Scale Room Reveal Finale” (`16:9`, Desktop / YouTube) — E2-10d
+- **Sala / kamera:** Scale Room; finał 16:9 §2.6 krok 4: pos `[0.35, 3.40, 7.40]`; `lookAt: [0.00, 3.20, -9.50]`; FOV `64°`.
+- **Kompozycja:** Szerszy horyzont hali `16 × 24 m`; pas skali czytelny na podłodze; Hero w dolnej trzeciej; matryca zajmuje środkowo-górną połowę. Export `1920×1080` / `2560×1440`.
+
+### Kadr 2c — „Scale Room Macro Cup” (`9:16` i `16:9`) — E2-10d
+- **Sala / kamera:** Scale Room; start choreografii krok 1: pos `[0.12, 1.16, 0.48]`; `lookAt: [0.00, 1.05, 0.00]`.
+- **FOV:** `36°` (`16:9`) / `42°` (`9:16` — lekko szerszy, by ucho filiżanki nie ucięło krawędzi).
+- **Kompozycja:** Makro obiektu Hero (`ceramic-cream`); matryca w tle celowo „ściana” bez czytelnych detali. Idealny thumbnail przed odtworzeniem reveal.
 
 ### Kadr 3 — „Sala Nawyków: Zakręt przed ścianą” (`4:5`, Instagram / Karuzela)
-- **Sala i punkt kamery:** Sala Nawyków (`16 × 18 m`), pozycja `[−3.20, 1.55, 2.80]` względem środka głównej ściany `object-wall`, `lookAt: [0.40, 1.45, −1.80]`.
-- **FOV:** `48°`.
-- **Oświetlenie i kompozycja:** Ujęcie ukośne pod kątem ~`35°`: na pierwszym planie z boku wyraźna sylwetka pojedynczej filiżanki na cokole (lekko z prawej w trójpodziale), za nią perspektywiczny skrót półek ciągnących się przez pół ściany i skośne światło reflektorów podkreślające głębię półek.
+- **Sala / kamera:** Sala Nawyków `16 × 18 m`; pos `[−3.20, 1.55, 2.80]` względem środka `object-wall`; `lookAt: [0.40, 1.45, −1.80]`; FOV `48°`.
+- **Kompozycja:** Ukośnie ~`35°` — filiżanka na cokole w prawej trzeciej, półki w skrócie perspektywicznym.
 
 ### Kadr 4 — „Sala Czasu: Wiersze życia i 168 godzin” (`16:9`, Desktop)
-- **Sala i punkt kamery:** Sala Czasu (`12 × 14 m`), pozycja `[−3.80, 1.90, 4.40]` z narożnika południowo-zachodniego, `lookAt: [0.60, 1.50, −3.20]`.
-- **FOV:** `56°`.
-- **Oświetlenie i kompozycja:** Przekątna kompozycja obejmująca z bliska dębową Oś Życia z mosiężnymi znacznikami lat, w głębi mozaikową Ścianę Dni (`wall-of-days`), a po prawej matrycę Tygodnia `168 h` z nakładającymi się pasmami aktywności.
+- **Sala / kamera:** Sala Czasu `12 × 14 m`; pos `[−3.80, 1.90, 4.40]`; `lookAt: [0.60, 1.50, −3.20]`; FOV `56°`.
+- **Kompozycja:** Oś życia + ściana dni + tydzień `168 h` w jednej przekątnej.
 
 ### Kadr 5 — „Sala Przyszłości: 1 → 50 lat” (`9:16` lub `16:9`)
-- **Sala i punkt kamery:** Sala Przyszłości (`12 × 14 m`), pozycja `[−2.40, 1.65, 3.60]`, `lookAt: [0.50, 1.85, −2.50]`.
+- **Sala / kamera:** Sala Przyszłości `12 × 14 m`; pos `[−2.40, 1.65, 3.60]`; `lookAt: [0.50, 1.85, −2.50]`.
 - **FOV:** `54°` (`16:9`) / `66°` (`9:16`).
-- **Oświetlenie i kompozycja:** Pięć stopniowanych kolumn `1Y / 5Y / 10Y / 20Y / 50Y` rosnących po przekątnej w głąb kadru, z wyraźnym kontrastem dębowego rdzenia obecnego tempa i półprzezroczystej mosiężno-szklanej nadbudowy scenariusza oraz czytelnym napisem `MATHEMATICAL SCENARIO — NOT A FORECAST` nad instalacją.
+- **Kompozycja:** Kolumny `1Y…50Y` + napis `MATHEMATICAL SCENARIO — NOT A FORECAST`.
 
 ---
 
@@ -559,3 +616,100 @@ Wszystkie kadry wykorzystują wyłącznie opisane wyżej moduły, światła i tr
    - W `MuseumLayout.collision.solids` przechodni `hour-corridor` oraz `life-timeline` muszą mieć poprawne strefy przejścia: `life-timeline` leży jako pełny obrys `length × 1.2 m` do obejścia wokół (`clearance = 2.2 m`), natomiast `hour-corridor` (`2.6 × 5.5 m`) — jeśli ma być przechodni środkiem — wymaga zapisu dwóch osobnych pasów kolizji po bokach (`0.25 × 5.5 m` każdy), o czym informujemy Architekta (`E2-04`) i Generatora (`E2-05`).
 5. **Progi degradacji na mobile (`Low`):**
    - Brak cieni dynamicznych, maksymalnie `2` światła punktowe w sali, zamiana kafelków Ściany Dni z `BoxGeometry` (12 trójkątów) na `PlaneGeometry` (2 trójkąty) oraz redukcja maksymalnej liczby instancji w `object-wall` / `scale-room` do `1 000` (przez wcześniejsze podbicie `unitsPerModel ×10` z zachowaniem dokładnej liczby na tabliczce).
+
+---
+
+## 6. Kontrakt E2-10d — Scale Room + Atrium (dla World E2-10)
+
+Jedno źródło liczb do wdrożenia WOW (#10 / D-022). Gdy konflikt z wcześniejszym akapitem tego pliku dla Scale Room lub rzeźby Atrium — **wygrywa §6**.
+
+### 6.1 Materiały PBR używane w obu salach (`MeshStandardMaterial`)
+
+| ID | Hex | Roughness | Metalness | envMapIntensity | transparent / opacity / emissive |
+|---|---|---|---|---|---|
+| `gallery-wall` | `#EDEBE6` | `0.90` | `0.00` | `0.35` | — |
+| `concrete-floor` | `#CFCBC4` | `0.82` | `0.02` | `0.35` | — |
+| `concrete-accent` | `#B8B3AA` | `0.82` | `0.02` | `0.35` | — |
+| `ceiling-plaster` | `#E3E0D9` | `0.95` | `0.00` | `0.30` | — |
+| `oak-wood` | `#B08B5E` | `0.62` | `0.00` | `0.55` | — |
+| `dark-steel` | `#242422` | `0.45` | `0.65` | `0.70` | — |
+| `satin-brass` | `#A8844A` | `0.32` | `0.85` | `0.90` | — |
+| `arch-glass` | `#E8F0F2` | `0.08` | `0.05` | `1.10` | `transparent`, `opacity: 0.24`, `depthWrite: false` |
+| `plinth-dark` | `#2A2927` | `0.70` | `0.05` | `0.40` | — |
+| `ceramic-cream` | `#F2EFE9` | `0.38` | `0.00` | `0.45` | — |
+| `tea-amber` | `#6E5A3E` | `0.42` | `0.00` | `0.40` | — |
+| `water-glass` | `#9AC2D6` | `0.10` | `0.05` | `0.85` | `transparent`, `opacity: 0.55`, `depthWrite: false` (Low: opaque `roughness: 0.35`) |
+| `paper-page` | `#F7F6F2` | `0.92` | `0.00` | `0.20` | — |
+| `step-marker` | `#3B3F44` | `0.60` | `0.05` | `0.30` | — |
+| `skylight-panel` | `#FFFDF7` | `0.90` | `0.00` | `0.00` | `emissive: #FFFDF7`, `emissiveIntensity: 0.85` (Low: `0.55`) |
+
+Mapowanie na klucze w `src/museum/materials/palette.ts` (orientacyjne): `wall←gallery-wall`, `floor←concrete-floor`, `concrete←concrete-accent`, `oak←oak-wood`, `steel←dark-steel`, `brass←satin-brass`, `glass←arch-glass`, `plinthDark←plinth-dark`, `ceramic←ceramic-cream`, `tea←tea-amber`, `water←water-glass`, `paper←paper-page`, `step←step-marker`, `skylight←skylight-panel`. Przy rozjazdzie hex/roughness — **ta tabela jest prawdą dla E2-10**.
+
+### 6.2 Rig świateł (pozycje lokalne sali, Y-up)
+
+Temperatury: dzienne `5200K` → `#FFF8EE`; galeryjne `3300K` → `#FFE6C7`. `decay: 2` wszędzie (fizycznie poprawne w Three r152+).
+
+#### Atrium (`atrium-grand`, środek sali = `(0,0,0)`, spawn ≈ `(0,0,+6)`)
+
+| ID | Typ | Preset | color | intensity | position `[x,y,z]` | target / parametry |
+|---|---|---|---|---|---|---|
+| `atr.hemi` | `HemisphereLight` | all | sky `#FFFDF8` / ground `#C8C2B8` | `0.65` / `0.35` | `(0, 8, 0)` | — |
+| `atr.sun` | `DirectionalLight` | Med/High | `#FFF8EE` | `1.10` | `(2.5, 10.0, 4.0)` | target `(0, 0, 0)`; shadow `2048²` High / `1024²` Med; `castShadow: true`; bias `-0.00015` |
+| `atr.sun` | `DirectionalLight` | Low | `#FFF8EE` | `0.95` | `(2.5, 10.0, 4.0)` | **bez cieni** |
+| `atr.sculptSpot` | `SpotLight` | Med/High | `#FFE6C7` | `1.20` | `(3.2, 6.5, 2.8)` | target `(0, 2.4, 0)`; `distance: 14`; `angle: 0.42 rad` (~24°); `penumbra: 0.45`; **bez** `castShadow` |
+| `atr.sculptFill` | `PointLight` | Low only | `#FFE6C7` | `0.55` | `(2.0, 3.5, 2.0)` | `distance: 8`; zastępuje spot |
+| `atr.skylightMesh` | emissive panel | all | — | — | kratownica sufitowa | `skylight-panel` jak wyżej |
+
+Animacja pierścieni: `+0.05 rad/s` i `−0.03 rad/s` tylko gdy sala aktywna i `!reduced-motion`.
+
+#### Scale Room (`hall-monumental`, lokalnie względem cokołu Hero `(0,0,0)`; instalacja środek ≈ `(0, 3.4, -9.5)`)
+
+| ID | Typ | Preset | color | intensity | position | target / parametry |
+|---|---|---|---|---|---|---|
+| `sc.hemi` | `HemisphereLight` | all | jak Atrium | `0.60` / `0.32` | `(0, 8, 0)` w przestrzeni sali | lekko ciemniej niż Atrium = dramat |
+| `sc.sun` | `DirectionalLight` | Med/High | `#FFF8EE` | `1.05` | `(−1.5, 9.5, 6.0)` względem środka sali | target środek matrycy; cienie jak Atrium |
+| `sc.sun` | `DirectionalLight` | Low | `#FFF8EE` | `0.90` | j.w. | bez cieni |
+| `sc.heroSpot` | `SpotLight` | Med/High | `#FFE6C7` | `1.40` | `(0.6, 3.2, 1.8)` względem Hero | target `(0, 1.05, 0)`; `distance: 6`; `angle: 0.35 rad`; `penumbra: 0.55`; bez shadow |
+| `sc.heroFill` | `PointLight` | Low | `#FFE6C7` | `0.70` | `(0.4, 2.4, 1.2)` | `distance: 5` |
+| `sc.matrixSpotA` | `SpotLight` | High only | `#FFE6C7` | `0.85` | `(−4.0, 6.8, −7.0)` względem Hero | target `(−2.0, 3.2, −9.5)`; `distance: 12`; `angle: 0.55`; `penumbra: 0.5` |
+| `sc.matrixSpotB` | `SpotLight` | High only | `#FFF8EE` | `0.65` | `(4.0, 6.8, −7.0)` | target `(2.0, 3.2, −9.5)`; jak wyżej, chłodniejszy mix |
+| `sc.matrixFill` | `PointLight` | Med | `#FFE6C7` | `0.45` | `(0, 5.5, −8.0)` | `distance: 10`; zastępuje 2 spoty matrycy |
+| `sc.skylightMesh` | emissive | all | — | — | sufit hali | `emissiveIntensity` High `0.85` / Low `0.55` |
+
+**Limit aktywnych świateł w kadrze Scale Room:** High ≤ `1 hemi + 1 dir + 3 spot`; Medium ≤ `1 hemi + 1 dir + 1 spot + 1 point`; Low ≤ `1 hemi + 1 dir + 1 point`.
+
+### 6.3 Budżet tris Low/mobile — twarde capy
+
+| Zakres | High tris | Medium tris | Low / mobile tris | Low DC |
+|---|---|---|---|---|
+| Rzeźba Atrium (`atrium-sculpture`) | `4 500` | `3 200` | **`2 000`** | `≤ 3` |
+| Całe Atrium (arch + rzeźba + stałe UI 3D) | `18 000` | `12 000` | **`6 500`** | `≤ 22` |
+| Instalacja `scale-room` (matryca+Hero+pas+rama) | `220 000` | `120 000` | **`45 000`** | `≤ 5` |
+| Architektura hali Scale (ściany/podłoga/świetlik, bez instalacji) | `8 000` | `6 000` | **`3 500`** | `≤ 12` |
+| **Kadr Scale Room łącznie (arch + instalacja + kiosk)** | `≤ 250 000` | `≤ 140 000` | **`≤ 55 000`** | `≤ 25` |
+
+Wzór kontrolny Low dla matrycy filiżanek: `instances ≤ 1000` × `≤ 24 tris` = `≤ 24 000` + Hero `120` + rama/pas `≤ 400` + margines LOD ≪ `45 000`.
+
+### 6.4 Kadry marketingowe — checklista World (Foto `F`)
+
+Preset kamery do zapisania jako stałe w trybie Foto / share:
+
+| ID | Proporcje | Cel | FOV | Pos → lookAt |
+|---|---|---|---|---|
+| `shot.atr.hero.16x9` | `16:9` | landing / OG | `52°` | `[0, 1.65, 8.20] → [0, 2.75, 0]` |
+| `shot.atr.sculpt.9x16` | `9:16` | Stories | `58°` | `[0.55, 1.55, 4.80] → [0, 2.40, 0]` |
+| `shot.atr.sculpt.detail.16x9` | `16:9` | detal PBR | `40°` | `[1.40, 1.90, 2.10] → [0.15, 2.10, 0]` |
+| `shot.scale.finale.9x16` | `9:16` | Shorts (finał reveal) | `72°` | `[0.35, 3.40, 7.80] → [0, 3.20, -9.50]` |
+| `shot.scale.finale.16x9` | `16:9` | YT / desktop | `64°` | `[0.35, 3.40, 7.40] → [0, 3.20, -9.50]` |
+| `shot.scale.macro.16x9` | `16:9` | thumbnail | `36°` | `[0.12, 1.16, 0.48] → [0, 1.05, 0]` |
+| `shot.scale.macro.9x16` | `9:16` | thumbnail pion | `42°` | `[0.12, 1.16, 0.48] → [0, 1.05, 0]` |
+
+Choreografia `9.50 s` bez zmian względem §2.6 / `scale-reveal.ts` (`SCALE_REVEAL_16x9` / `SCALE_REVEAL_9x16`).
+
+### 6.5 Kryteria akceptacji wizualnej (World E2-10)
+
+1. Hex i roughness z §6.1 widoczne gołym okiem: mosiądz ≠ złoty plastik (metalness `0.85` + roughness `0.32`); ceramika Hero czytelna z `0.8 m`.
+2. Low: Scale Room trzyma cap `45k` tris instalacji i `55k` kadru; brak `SpotLight` matrycy; water bez transparent sort thrash.
+3. Atrium: pierścienie kręcą się tylko bez `reduced-motion`; Low ≤ `2k` tris rzeźby.
+4. Foto `F` potrafi ustawić wszystkie 7 shotów z §6.4 (HUD schowany).
+5. Żadnych zewnętrznych modeli / tekstur PBR z CDN — tylko procedural + CanvasTexture tabliczek.
