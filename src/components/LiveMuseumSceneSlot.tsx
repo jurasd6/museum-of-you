@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import type { MuseumLayout } from '../core/schema'
 import { EYE_HEIGHT, type PlayerState } from '../camera'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
+import type { MovementInputRef } from '../controls/mobile'
+import type { InputMode } from '../controls/mobile'
 import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats } from '../rendering/MuseumScene'
 
 declare global {
@@ -29,6 +31,8 @@ export interface LiveSceneBindings {
   readonly onNearestExhibitChange: (exhibitId: string | undefined) => void
   readonly onPlayerChange: (state: PlayerState) => void
   readonly onReady: (api: MuseumSceneApi) => void
+  readonly controlMode?: InputMode
+  readonly movementInputRef?: MovementInputRef
 }
 
 /** Produkcyjna MuseumScene; w dev udostępnia `window.__museumAppDebug` (e2e, bez obchodzenia logiki gry). */
@@ -42,6 +46,8 @@ export function LiveMuseumSceneSlot({
   onNearestExhibitChange,
   onPlayerChange,
   onReady,
+  controlMode = 'desktop',
+  movementInputRef,
 }: LiveSceneBindings) {
   const api = useRef<MuseumSceneApi | undefined>(undefined)
   const onInspectRef = useRef(onInspect)
@@ -86,6 +92,8 @@ export function LiveMuseumSceneSlot({
         api.current = value
         onReady(value)
       }}
+      controlMode={controlMode}
+      {...(movementInputRef ? { movementInputRef } : {})}
     />
   )
 }

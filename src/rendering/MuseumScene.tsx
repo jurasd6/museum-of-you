@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { spawnState, type PlayerState } from '../camera'
 import { DesktopControls } from '../controls/desktop/DesktopControls'
+import { MobileSceneControls, type MovementInputRef } from '../controls/mobile'
 import type { MuseumLayout } from '../core/schema'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
@@ -56,6 +57,10 @@ export interface MuseumSceneProps {
   readonly onPlayerChange?: (state: PlayerState) => void
   readonly onPointerLockChange?: (locked: boolean) => void
   readonly onReady?: (api: MuseumSceneApi) => void
+  /** `touch` włącza `MobileSceneControls` zamiast desktop Pointer Lock. */
+  readonly controlMode?: 'desktop' | 'touch'
+  /** Wymagane przy `controlMode: 'touch'` — bufor wejścia z `MobileControls`. */
+  readonly movementInputRef?: MovementInputRef
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -83,7 +88,8 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
  */
 export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
-  onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady, className, style,
+  onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady,
+  controlMode = 'desktop', movementInputRef, className, style,
 }: MuseumSceneProps) {
   const preset = QUALITY_PRESETS[quality]
   const player = useRef<PlayerState>(spawnState(layout))
@@ -111,15 +117,26 @@ export function MuseumScene({
           <Exhibits exhibits={layout.exhibits} labels={labels} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
           <SceneLighting layout={layout} preset={preset} />
-          <DesktopControls
-            layout={layout}
-            onInspect={onInspect}
-            onExit={onExit}
-            onNearestExhibitChange={onNearestExhibitChange}
-            onPlayerChange={onPlayerChange}
-            onPointerLockChange={onPointerLockChange}
-            paused={paused}
-          />
+          {controlMode === 'touch' && movementInputRef ? (
+            <MobileSceneControls
+              layout={layout}
+              movement={movementInputRef}
+              onInspect={onInspect}
+              onNearestExhibitChange={onNearestExhibitChange}
+              onPlayerChange={onPlayerChange}
+              paused={paused}
+            />
+          ) : (
+            <DesktopControls
+              layout={layout}
+              onInspect={onInspect}
+              onExit={onExit}
+              onNearestExhibitChange={onNearestExhibitChange}
+              onPlayerChange={onPlayerChange}
+              onPointerLockChange={onPointerLockChange}
+              paused={paused}
+            />
+          )}
           <SceneBridge api={api} onReady={onReady} />
         </PlayerContext.Provider>
       </Canvas>

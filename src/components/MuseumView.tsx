@@ -17,6 +17,13 @@ import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
 import { TextCatalog } from './TextCatalog'
+import { useAccessibleTour } from '../accessibility'
+import {
+  MobileControls,
+  createMovementInputRef,
+  resetMovementInputRef,
+  useInputMode,
+} from '../controls/mobile'
 import { buildPreviewLayout } from './previewLayout'
 
 /**
@@ -198,6 +205,9 @@ export function MuseumView({
   const [sceneNearestId, setSceneNearestId] = useState<string | null>(null)
   const [livePlayer, setLivePlayer] = useState<PlayerState | null>(null)
   const sceneApi = useRef<MuseumSceneApi | undefined>(undefined)
+  const movementInputRef = useRef(createMovementInputRef())
+  const inputMode = useInputMode()
+  const touchControls = inputMode === 'touch'
   const sessionActive = Boolean(liveScene && providedLayout)
   const webGl = useMemo(() => hasWebGlSupport(), [])
 
@@ -235,7 +245,21 @@ export function MuseumView({
     : (playerPosition ?? currentRoom?.entrance ?? layout.spawn)
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
   const scenePaused = overlay !== 'none' || Boolean(activeExhibit)
+  const movementPaused = scenePaused || settings.reducedMotion
   const sceneQuality: Quality = settings.graphicsQuality
+
+  const handleAccessibleNavigate = useCallback(
+    (target: { readonly position: readonly [number, number, number]; readonly yaw: number; readonly roomId: string }) => {
+      sceneApi.current?.teleport(target.position[0], target.position[2], target.yaw)
+      setLocalRoomId(target.roomId)
+    },
+    [],
+  )
+
+  const accessibleTour = useAccessibleTour(layout, {
+    reducedMotion: settings.reducedMotion,
+    onNavigate: handleAccessibleNavigate,
+  })
 
   const openOverlay = useCallback((mode: OverlayMode) => {
     if (mode !== 'none') releasePointerLock()
@@ -292,10 +316,30 @@ export function MuseumView({
     [layout],
   )
 
-  // Global keyboard shortcuts: E (inspect), M (map), Esc (menu when idle)
+  useEffect(() => {
+    if (movementPaused) resetMovementInputRef(movementInputRef.current)
+  }, [movementPaused])
+
+  // Global keyboard shortcuts: E (inspect), M (map), Esc (menu when idle), tour (reduced motion)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditableTarget(event.target)) return
+
+      if (
+        settings.reducedMotion &&
+        overlay === 'none' &&
+        !activeExhibit &&
+        (event.key === 'Tab' ||
+          event.key === 'ArrowRight' ||
+          event.key === 'ArrowLeft' ||
+          event.key === 'ArrowUp' ||
+          event.key === 'ArrowDown' ||
+          event.key === 'Home' ||
+          event.key === 'End')
+      ) {
+        accessibleTour.handleKeyDown(event)
+        return
+      }
 
       if (event.key === 'Escape') {
         if (activeExhibit) return
@@ -328,7 +372,15 @@ export function MuseumView({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeExhibit, effectiveNearestId, handleInspectNearest, openOverlay, overlay])
+  }, [
+    accessibleTour,
+    activeExhibit,
+    effectiveNearestId,
+    handleInspectNearest,
+    openOverlay,
+    overlay,
+    settings.reducedMotion,
+  ])
 
   const hudVisible = overlay === 'none' && !activeExhibit
 
@@ -346,7 +398,9 @@ export function MuseumView({
               exhibitLabels={liveScene!.exhibitLabels}
               emptyRoomLabel={liveScene!.emptyRoomLabel}
               quality={sceneQuality}
-              paused={scenePaused}
+              paused={movementPaused}
+              controlMode={inputMode}
+              movementInputRef={movementInputRef.current}
               onInspect={handleSceneInspect}
               onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
               onPlayerChange={handleLivePlayerChange}
@@ -363,7 +417,22 @@ export function MuseumView({
       </div>
 
       {/* Discreet HUD while exploring */}
-      {hudVisible && (
+      {hudVisible && touchControls && sessionActive && (
+        <MobileControls
+          onInput={input => {
+            movementInputRef.current.current = input
+          }}
+          sensitivity={settings.mouseSensitivity}
+          interactAvailable={Boolean(effectiveNearestId)}
+          {...(nearestExhibitTitle ? { interactLabel: nearestExhibitTitle } : {})}
+          {...(currentRoomName ? { roomLabel: currentRoomName } : {})}
+          onInteract={handleInspectNearest}
+          onMap={() => openOverlay('map')}
+          onMenu={() => openOverlay('menu')}
+        />
+      )}
+
+      {hudVisible && !touchControls && (
         <MuseumHud
           {...(currentRoomName ? { currentRoomName } : {})}
           nearestExhibitId={effectiveNearestId}
