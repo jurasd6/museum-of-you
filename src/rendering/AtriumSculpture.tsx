@@ -5,7 +5,8 @@ import type { MuseumLayout } from '../core/schema'
 import { getMaterials } from '../museum/materials'
 import { PLINTH_DIAMETER, PLINTH_HEIGHT, RING_SPIN, sculpturePlan } from './sculpture'
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const systemReducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Środek modułu atrium (po `roomId` sali rodzaju atrium); brak atrium → null. */
 export function atriumCenter(layout: Pick<MuseumLayout, 'rooms' | 'modules'>): { x: number; z: number } | null {
@@ -18,12 +19,18 @@ export function atriumCenter(layout: Pick<MuseumLayout, 'rooms' | 'modules'>): {
  * Rzeźba centralna Atrium: okrągły betonowy postument z mosiężnym pierścieniem i skręcona kolumna z dębu, betonu
  * i mosiądzu. Wysokość z liczby lat życia (eksponat `life.days`), skręt z `layout.seed`; halo obraca się 0,05 rad/s.
  */
-export function AtriumSculpture({ layout }: { readonly layout: MuseumLayout }) {
+export function AtriumSculpture({
+  layout,
+  reducedMotion = false,
+}: {
+  readonly layout: MuseumLayout
+  readonly reducedMotion?: boolean
+}) {
   const center = atriumCenter(layout)
   const days = layout.exhibits.find(e => e.statistic.id === 'life.days')?.statistic.value
   const plan = useMemo(() => sculpturePlan(layout.seed, days === undefined ? undefined : days / 365.25), [layout.seed, days])
   const halo = useRef<Group>(null)
-  const still = useMemo(reducedMotion, [])
+  const still = reducedMotion || systemReducedMotion()
   useFrame((_, delta) => { if (halo.current && !still) halo.current.rotation.y += RING_SPIN * Math.min(delta, 0.1) })
   if (!center) return null
   const m = getMaterials()

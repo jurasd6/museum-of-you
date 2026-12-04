@@ -1,15 +1,20 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import type { Group } from 'three'
+import { futureRevealProgress } from '../../../accessibility/exhibitMotion'
 import { FUTURE_HORIZONS } from '../../../statistics'
 import { MergedBoxes } from '../../../rendering/MergedBoxes'
 import { PlaqueStand } from './Plaque'
 import { box } from './shared'
 import type { ExhibitViewProps } from './types'
 
-/** Pięć filarów horyzontów 1–50 lat (installations-mvp §3.14). */
-export function FutureScenarioView({ exhibit, label }: ExhibitViewProps) {
+/** Pięć filarów horyzontów 1–50 lat (installations-mvp §3.14). Przy reducedMotion — pełna wysokość od razu. */
+export function FutureScenarioView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
   const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
   const [w, , d] = exhibit.size
   const base = useMemo(() => [box(-w / 2, 0, -d / 2, w / 2, 0.25, d / 2)], [w, d])
+  const pillarsRef = useRef<Group>(null)
+  const elapsed = useRef(0)
 
   const pillars = useMemo(() => {
     const rate = params?.rate.value ?? exhibit.statistic.value
@@ -35,16 +40,29 @@ export function FutureScenarioView({ exhibit, label }: ExhibitViewProps) {
     [w, d],
   )
 
+  useFrame((_, dt) => {
+    if (!pillarsRef.current) return
+    if (reducedMotion) {
+      pillarsRef.current.scale.set(1, 1, 1)
+      return
+    }
+    elapsed.current += dt
+    const p = futureRevealProgress(elapsed.current, 1.2, { reducedMotion: false })
+    pillarsRef.current.scale.set(1, Math.max(0.02, p), 1)
+  })
+
   return (
-    <group>
+    <group userData={{ reducedMotion }}>
       <MergedBoxes boxes={base} material="plinthDark" castShadow />
       <MergedBoxes boxes={ticks} material="brass" />
-      {pillars.map(p => (
-        <group key={p.years}>
-          <MergedBoxes boxes={p.base} material="oak" castShadow />
-          <MergedBoxes boxes={p.glass} material="glass" />
-        </group>
-      ))}
+      <group ref={pillarsRef} scale={reducedMotion ? [1, 1, 1] : [1, 0.02, 1]}>
+        {pillars.map(p => (
+          <group key={p.years}>
+            <MergedBoxes boxes={p.base} material="oak" castShadow />
+            <MergedBoxes boxes={p.glass} material="glass" />
+          </group>
+        ))}
+      </group>
       {label && <PlaqueStand label={label} position={[w / 2 + 0.4, 0, d / 2]} />}
     </group>
   )

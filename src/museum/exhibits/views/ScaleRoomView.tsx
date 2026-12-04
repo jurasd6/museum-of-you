@@ -13,9 +13,10 @@ const hourGeo = new BoxGeometry(0.22, 0.22, 0.22)
 
 /**
  * Instalacja Scale Room: matryca + cokół Hero 9,5 m przed środkiem (installations-mvp §3.15).
- * Choreografia kamery: `sampleScaleReveal` w `scale-reveal.ts` (pod Play Scale Reveal / tryb Foto).
+ * Choreografia kamery: `scaleRevealAt` / `sampleScaleReveal` (Play Scale Reveal / tryb Foto).
+ * Przy `reducedMotion` widok jest statyczny — bez dekoracyjnego skalowania wejścia.
  */
-export function ScaleRoomView({ exhibit, label }: ExhibitViewProps) {
+export function ScaleRoomView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
   const layout = useMemo(() => scaleRoomLayout(exhibit, true), [exhibit])
   const [w, h, d] = exhibit.size
   const frame = useMemo(() => [
@@ -38,7 +39,7 @@ export function ScaleRoomView({ exhibit, label }: ExhibitViewProps) {
   const materials = getMaterials()
 
   return (
-    <group>
+    <group userData={{ reducedMotion, scaleReveal: 'use scaleRevealAt / sampleScaleReveal' }}>
       <MergedBoxes boxes={frame} material="steel" castShadow />
       <MergedBoxes boxes={scaleStrip} material="concrete" />
       {layout.materialHint === 'hour-block' ? (

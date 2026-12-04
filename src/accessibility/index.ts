@@ -21,6 +21,11 @@ export {
 } from './navigation'
 export { prefersReducedMotion, useReducedMotion, type ReducedMotionEnvironment } from './reducedMotion'
 export {
+  futureRevealProgress,
+  scaleRevealAt,
+  type ExhibitMotionOptions,
+} from './exhibitMotion'
+export {
   useAccessibleTour,
   type UseAccessibleTourOptions,
   type UseAccessibleTourResult,

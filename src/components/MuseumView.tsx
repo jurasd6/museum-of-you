@@ -439,6 +439,8 @@ export function MuseumView({
               paused={movementPaused}
               controlMode={inputMode}
               movementInputRef={movementInputRef.current}
+              reducedMotion={settings.reducedMotion}
+              mouseSensitivity={settings.mouseSensitivity}
               onInspect={handleSceneInspect}
               onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
               onPlayerChange={handleLivePlayerChange}

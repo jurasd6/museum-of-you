@@ -4,7 +4,7 @@ import { EYE_HEIGHT, spawnState, stepPlayer, type PlayerState } from '../../came
 import type { MuseumLayout } from '../../core/schema'
 import { nearestExhibit } from '../../museum/navigation'
 import { usePlayerRef } from '../../rendering/player-context'
-import { InputAccumulator } from './input'
+import { InputAccumulator, MOUSE_SENSITIVITY } from './input'
 
 export interface DesktopControlsProps {
   readonly layout: MuseumLayout
@@ -15,6 +15,8 @@ export interface DesktopControlsProps {
   readonly onPointerLockChange?: ((locked: boolean) => void) | undefined
   /** Gdy aplikacja pokazuje nakładkę (menu, mapa, panel): wejście zerowane, ruch i E wstrzymane, kamera stoi. */
   readonly paused?: boolean | undefined
+  /** Mnożnik czułości myszy z menu Esc (1 = domyślna). */
+  readonly mouseSensitivity?: number | undefined
 }
 
 const isTyping = (target: EventTarget | null) =>
@@ -29,11 +31,12 @@ const PLAYER_CHANGE_INTERVAL = 0.1
  * z siatki `layout.collision`. Utrata fokusu zeruje wejście. Klawiatura działa też bez Pointer Lock.
  */
 export function DesktopControls(props: DesktopControlsProps) {
-  const { layout } = props
+  const { layout, mouseSensitivity = 1 } = props
   const { camera, gl } = useThree()
   const player = usePlayerRef()
   const spawn = useMemo(() => spawnState(layout), [layout])
-  const input = useMemo(() => new InputAccumulator(), [])
+  const sens = Number.isFinite(mouseSensitivity) && mouseSensitivity > 0 ? mouseSensitivity : 1
+  const input = useMemo(() => new InputAccumulator(MOUSE_SENSITIVITY * sens), [sens])
   const latest = useRef(props)
   latest.current = props
   const locked = useRef(false)

@@ -33,6 +33,8 @@ export interface LiveSceneBindings {
   readonly onReady: (api: MuseumSceneApi) => void
   readonly controlMode?: InputMode
   readonly movementInputRef?: MovementInputRef
+  readonly reducedMotion?: boolean
+  readonly mouseSensitivity?: number
 }
 
 /** Produkcyjna MuseumScene; w dev udostępnia `window.__museumAppDebug` (e2e, bez obchodzenia logiki gry). */
@@ -48,6 +50,8 @@ export function LiveMuseumSceneSlot({
   onReady,
   controlMode = 'desktop',
   movementInputRef,
+  reducedMotion = false,
+  mouseSensitivity = 1,
 }: LiveSceneBindings) {
   const api = useRef<MuseumSceneApi | undefined>(undefined)
   const onInspectRef = useRef(onInspect)
@@ -93,6 +97,8 @@ export function LiveMuseumSceneSlot({
         onReady(value)
       }}
       controlMode={controlMode}
+      reducedMotion={reducedMotion}
+      mouseSensitivity={mouseSensitivity}
       {...(movementInputRef ? { movementInputRef } : {})}
     />
   )

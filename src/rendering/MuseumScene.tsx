@@ -61,6 +61,10 @@ export interface MuseumSceneProps {
   readonly controlMode?: 'desktop' | 'touch'
   /** Wymagane przy `controlMode: 'touch'` — bufor wejścia z `MobileControls`. */
   readonly movementInputRef?: MovementInputRef
+  /** Wyłącza dekoracyjne animacje (Scale Reveal, Future, rzeźba atrium). */
+  readonly reducedMotion?: boolean
+  /** Mnożnik czułości myszy z ustawień (1 = domyślna). */
+  readonly mouseSensitivity?: number
   readonly className?: string
   readonly style?: CSSProperties
 }
@@ -89,7 +93,8 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
 export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady,
-  controlMode = 'desktop', movementInputRef, className, style,
+  controlMode = 'desktop', movementInputRef, reducedMotion = false, mouseSensitivity = 1,
+  className, style,
 }: MuseumSceneProps) {
   const preset = QUALITY_PRESETS[quality]
   const player = useRef<PlayerState>(spawnState(layout))
@@ -113,8 +118,8 @@ export function MuseumScene({
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
         <PlayerContext.Provider value={player}>
           <Architecture layout={layout} />
-          <AtriumSculpture layout={layout} />
-          <Exhibits exhibits={layout.exhibits} labels={labels} />
+          <AtriumSculpture layout={layout} reducedMotion={reducedMotion} />
+          <Exhibits exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
           <SceneLighting layout={layout} preset={preset} />
           {controlMode === 'touch' && movementInputRef ? (
@@ -135,6 +140,7 @@ export function MuseumScene({
               onPlayerChange={onPlayerChange}
               onPointerLockChange={onPointerLockChange}
               paused={paused}
+              mouseSensitivity={mouseSensitivity}
             />
           )}
           <SceneBridge api={api} onReady={onReady} />

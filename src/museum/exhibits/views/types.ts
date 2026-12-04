@@ -37,5 +37,7 @@ export interface ExhibitViewProps {
   readonly exhibit: Exhibit
   /** Teksty tabliczki; bez nich widok pomija tabliczkę. */
   readonly label?: ExhibitLabel | undefined
+  /** Ustawienie aplikacji / `prefers-reduced-motion` — wyłącza dekoracyjne animacje (Scale, Future). */
+  readonly reducedMotion?: boolean | undefined
 }
 export type ExhibitView = ComponentType<ExhibitViewProps>
