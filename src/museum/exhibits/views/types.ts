@@ -38,6 +38,8 @@ export interface ExhibitViewProps {
   readonly exhibit: Exhibit
   /** Teksty tabliczki; bez nich widok pomija tabliczkę. */
   readonly label?: ExhibitLabel | undefined
+  /** Fabryka tabliczek dla pochodnego eksponatu (np. aktywny kandydat Scale Room); brak = tylko `label`. */
+  readonly labelFor?: ExhibitLabels | undefined
   /** Ustawienie aplikacji / `prefers-reduced-motion` — wyłącza dekoracyjne animacje (Scale, Future). */
   readonly reducedMotion?: boolean | undefined
   /** Preset jakości sceny (LOD matrycy / rig świateł §6). */

@@ -146,7 +146,10 @@ test('demo museum → inspect coffee exhibit panel (EN) shows value and method',
   await page.evaluate(id => window.__museumAppDebug!.inspect(id!), coffeeId)
 
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10_000 })
-  await expect(page.getByText(/calculation method/i)).toBeVisible()
+  await expect(page.getByTestId('exhibit-origin')).toBeVisible()
+  await expect(page.getByText(/where this number comes from/i)).toBeVisible()
+  await expect(page.getByText(/calculation details/i)).toBeVisible()
+  await expect(page.getByTestId('exhibit-origin')).not.toContainText(/[×÷=]/)
   await expect(page.locator('.font-mono-data').first()).toBeVisible()
 
   expect(errors).toEqual([])
@@ -214,6 +217,7 @@ test('Foto (F) opens photo mode overlay and exits', async ({ page }) => {
 })
 
 test('Esc menu toggles reducedMotion; tour Tab still teleports', async ({ page }) => {
+  test.setTimeout(120_000) // pod obciążeniem (WebGL) przekraczał 30 s także na bazie
   const errors = await collectErrors(page)
   await page.goto('/')
   await page.getByRole('button', { name: 'Explore a Demo Museum' }).click()

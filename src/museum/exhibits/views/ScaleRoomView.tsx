@@ -42,6 +42,7 @@ declare global {
 export function ScaleRoomView({
   exhibit,
   label,
+  labelFor,
   reducedMotion = false,
   quality = DEFAULT_QUALITY,
 }: ExhibitViewProps) {
@@ -184,17 +185,26 @@ export function ScaleRoomView({
     }
   })
 
-  const plaqueLabel = label
-    ? {
-        ...label,
-        title: label.title || layout.activity,
-        ...(label.scaleLegend
-          ? { scaleLegend: label.scaleLegend }
-          : layout.unitsPerModel > 1
-            ? { scaleLegend: `1 model = ${layout.unitsPerModel}` }
-            : {}),
-      }
-    : undefined
+  // Tabliczka zawsze dotyczy AKTYWNEGO kandydata (jego statystyka, jednostka, grupa) — nie pierwszego z generatora.
+  const plaqueLabel = useMemo(() => {
+    if (!label) return undefined
+    const candidate = layout.candidates[layout.candidateIndex]
+    let base = label
+    if (candidate && labelFor) {
+      const represented = Math.round(candidate.statistic.value)
+      base = labelFor({
+        ...exhibit,
+        statistic: candidate.statistic,
+        scale: {
+          mode: 'groups',
+          unitsPerModel: layout.unitsPerModel,
+          fullModels: layout.count,
+          remainder: Math.max(0, represented - layout.count * layout.unitsPerModel),
+        },
+      })
+    }
+    return { ...base, title: base.title || layout.activity }
+  }, [label, labelFor, exhibit, layout])
 
   const heroZ = layout.heroZ
   const heroY = layout.heroPlinthHeight + 0.05

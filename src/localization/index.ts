@@ -5,16 +5,20 @@ import type { Locale, PluralForms } from './types'
 
 export type { Locale, PluralForms, TranslationKey, Dictionary }
 export { formatDate, formatNumber, formatPlural, interpolate, resolveLocale }
+export { describeExhibitComparison, formatYears } from './exhibitCompare'
 export {
   formatStatisticHeadline,
   formatStatisticInputValue,
   formatStatisticMethod,
   formatStatisticSource,
+  formatStatisticUnit,
+  habitOfStatistic,
   formatUnitLabel,
   formatValueWithUnit,
   resolveMaybeTranslation,
   resolveStatisticInputLabel,
   resolveStatisticMethodLabel,
+  resolveStatisticOrigin,
   roundStatisticValue,
   type FormattedInputItem,
   type FormattedStatisticMethod,

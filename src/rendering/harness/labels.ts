@@ -1,9 +1,9 @@
 import type { Exhibit } from '../../core/schema'
 import {
   formatStatisticHeadline,
-  formatUnitLabel,
+  formatStatisticUnit,
   resolveMaybeTranslation,
-  resolveStatisticMethodLabel,
+  resolveStatisticOrigin,
 } from '../../localization'
 import type { EmptyRoomLabel, ExhibitLabel } from '../../museum/exhibits/views'
 
@@ -35,8 +35,8 @@ export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
     noun: named?.noun ?? statistic.unit,
   }
   const headline = formatStatisticHeadline(statistic, 'en')
-  const unitLabel = formatUnitLabel(headline.rounded, statistic.unit, 'en')
-  const method = resolveStatisticMethodLabel(statistic.method, 'en')
+  const unitLabel = formatStatisticUnit(statistic, headline.rounded, 'en', 'short')
+  const method = resolveStatisticOrigin(statistic.method, 'en')
   const legend = scale && scale.unitsPerModel > 1
     ? `1 model = ${number.format(scale.unitsPerModel)} ${known.noun}` + (scale.remainder > 0 ? ` · +${number.format(scale.remainder)} shown apart` : '')
     : undefined

@@ -184,8 +184,8 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
 
   if (lod === 'mid') return
 
-  // near: metoda + hint
-  if (label.method) {
+  // near: "skąd liczba" tylko przy teksturze > 256 px (Low: 2 linie dałyby < 10 px — treść w panelu, exhibit-copy §8.1) + hint
+  if (label.method && W > 256) {
     const methodPx = Math.max(10, Math.round(13 * s))
     ctx.fillStyle = MUTED
     ctx.font = `400 ${methodPx}px ${FONT.ui}`

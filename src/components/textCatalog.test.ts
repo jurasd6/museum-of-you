@@ -37,10 +37,10 @@ describe('TextCatalog', () => {
     expect(screen.getByRole('heading', { name: 'Digital Hall' })).toBeTruthy()
     expect(screen.getByTestId('catalog-atrium-overview').textContent).toContain('Alex Museum')
 
-    expect(screen.getByText('Coffee Cups Wall')).toBeTruthy()
+    expect(screen.getByText('Wall: coffee')).toBeTruthy()
     expect(screen.getByText('Sleep Monument')).toBeTruthy()
     expect(screen.getByText('Life Timeline')).toBeTruthy()
-    expect(screen.getByText('Screen Time / Year Monument')).toBeTruthy()
+    expect(screen.getByText('Screen Monument')).toBeTruthy()
 
     const editButtons = screen.getAllByRole('button', { name: 'Edit this data' })
     expect(editButtons.length).toBe(layout.exhibits.length)
