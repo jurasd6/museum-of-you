@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import {
   AlertTriangle,
   BookOpen,
+  Camera,
   Compass,
   Download,
   Home,
@@ -34,6 +35,7 @@ export interface MuseumMenuProps {
   onReturnToAtrium: () => void
   onOpenMap: () => void
   onOpenCatalog: () => void
+  onOpenPhoto?: () => void
   onOpenShare?: () => void
   onExportPrivate?: () => void
   onSaveLocal?: () => void
@@ -57,6 +59,7 @@ export function MuseumMenu({
   onReturnToAtrium,
   onOpenMap,
   onOpenCatalog,
+  onOpenPhoto,
   onOpenShare,
   onExportPrivate,
   onSaveLocal,
@@ -215,6 +218,18 @@ export function MuseumMenu({
               <BookOpen size={15} strokeWidth={1.5} aria-hidden="true" />
               <span>{t('menu.openCatalog')}</span>
             </button>
+
+            {onOpenPhoto && (
+              <button
+                type="button"
+                data-testid="menu-photo-btn"
+                onClick={onOpenPhoto}
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-start gap-2 rounded-[var(--radius-sm)] border border-[var(--color-hud-border)] px-3.5 py-2 text-sm font-medium text-[var(--color-hud-text-primary)] hover:bg-white/10"
+              >
+                <Camera size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>{t('menu.openPhoto')}</span>
+              </button>
+            )}
           </nav>
 
           {/* Save, Export & Share (private museum only) */}

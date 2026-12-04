@@ -653,6 +653,17 @@ export const pl: Dictionary = {
   'hud.mapButton': 'Mapa',
   'hud.menuButton': 'Menu',
 
+  // Tryb Foto (docs/design/hud.md §6 / E2-13)
+  'photo.title': 'Tryb Foto',
+  'photo.aspectLabel': 'Proporcje',
+  'photo.fovLabel': 'FOV',
+  'photo.formatLabel': 'Format pliku',
+  'photo.formatPng': 'PNG',
+  'photo.formatJpeg': 'JPEG',
+  'photo.capture': 'Zrób zdjęcie',
+  'photo.capturing': 'Zapisywanie…',
+  'photo.exit': 'Wyjdź (F)',
+
   // Esc Menu & Settings (docs/design/hud.md §4)
   'menu.title': 'Menu muzeum',
   'menu.close': 'Zamknij menu',
@@ -660,6 +671,7 @@ export const pl: Dictionary = {
   'menu.returnAtrium': 'Wróć do Atrium',
   'menu.openMap': 'Mapa 2D',
   'menu.openCatalog': 'Katalog tekstowy (Dostępność)',
+  'menu.openPhoto': 'Tryb Foto (F)',
   'menu.editAnswers': 'Edytuj dane muzeum',
   'menu.exitHome': 'Wyjdź na stronę główną',
   'menu.settingsTitle': 'Ustawienia',

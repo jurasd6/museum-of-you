@@ -7,6 +7,14 @@ import {
   type FutureScenarioOverride,
 } from '../app/futureScenarioSession'
 import {
+  PHOTO_FOV_DEFAULT,
+  captureAspectBlob,
+  photoFilename,
+  triggerBlobDownload,
+  type PhotoAspectId,
+  type PhotoFileFormat,
+} from '../app/photoCapture'
+import {
   buildPrivateDownloadBlob,
   toStorageSettings,
   triggerTextDownload,
@@ -27,6 +35,7 @@ import { LiveMuseumSceneSlot, playerMapPosition } from './LiveMuseumSceneSlot'
 import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
+import { PhotoModeOverlay } from './PhotoModeOverlay'
 import { ShareDialog } from './ShareDialog'
 import { TextCatalog } from './TextCatalog'
 import { applyNavigationTarget, useAccessibleTour, type NavigationTarget } from '../accessibility'
@@ -241,6 +250,12 @@ export function MuseumView({
   const [futureOverrides, setFutureOverrides] = useState<
     Record<string, FutureScenarioOverride>
   >({})
+  const [photoMode, setPhotoMode] = useState(false)
+  const [photoAspect, setPhotoAspect] = useState<PhotoAspectId>('16:9')
+  const [photoFov, setPhotoFov] = useState(PHOTO_FOV_DEFAULT)
+  const [photoFormat, setPhotoFormat] = useState<PhotoFileFormat>('png')
+  const [photoCapturing, setPhotoCapturing] = useState(false)
+  const [viewportSize, setViewportSize] = useState({ width: 1280, height: 800 })
 
   const layout = useMemo(
     () => layoutWithFutureOverrides(baseLayout, futureOverrides) as MuseumLayout,
@@ -286,9 +301,46 @@ export function MuseumView({
     ? playerMapPosition(livePlayer)
     : (playerPosition ?? currentRoom?.entrance ?? layout.spawn)
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
-  const scenePaused = overlay !== 'none' || Boolean(activeExhibit)
+  const scenePaused = overlay !== 'none' || Boolean(activeExhibit) || photoMode
   const movementPaused = scenePaused || settings.reducedMotion
   const sceneQuality = resolveQuality(settings.graphicsQuality, { touch: touchControls })
+
+  useEffect(() => {
+    const updateSize = () => {
+      setViewportSize({
+        width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+        height: typeof window !== 'undefined' ? window.innerHeight : 800,
+      })
+    }
+    updateSize()
+    window.addEventListener('resize', updateSize)
+    return () => window.removeEventListener('resize', updateSize)
+  }, [])
+
+  const enterPhotoMode = useCallback(() => {
+    releasePointerLock()
+    sceneApi.current?.releasePointer()
+    setOverlay('none')
+    setPhotoMode(true)
+    sceneApi.current?.setFov(photoFov)
+  }, [photoFov])
+
+  const exitPhotoMode = useCallback(() => {
+    setPhotoMode(false)
+    sceneApi.current?.setFov(70)
+  }, [])
+
+  const handlePhotoCapture = useCallback(async () => {
+    const canvas = sceneApi.current?.captureCanvas()
+    if (!canvas) return
+    setPhotoCapturing(true)
+    try {
+      const blob = await captureAspectBlob(canvas, photoAspect, photoFormat)
+      triggerBlobDownload(blob, photoFilename(photoAspect, photoFormat))
+    } finally {
+      setPhotoCapturing(false)
+    }
+  }, [photoAspect, photoFormat])
 
   const handleAccessibleNavigate = useCallback((target: NavigationTarget) => {
     cancelGlideRef.current?.()
@@ -407,6 +459,11 @@ export function MuseumView({
       }
 
       if (event.key === 'Escape') {
+        if (photoMode) {
+          event.preventDefault()
+          exitPhotoMode()
+          return
+        }
         if (activeExhibit) return
         if (overlay === 'none') {
           event.preventDefault()
@@ -417,6 +474,15 @@ export function MuseumView({
         }
         return
       }
+
+      if ((event.key === 'f' || event.key === 'F') && !activeExhibit && overlay !== 'share') {
+        event.preventDefault()
+        if (photoMode) exitPhotoMode()
+        else if (overlay === 'none' || overlay === 'menu') enterPhotoMode()
+        return
+      }
+
+      if (photoMode) return
 
       if ((event.key === 'm' || event.key === 'M') && !activeExhibit && overlay !== 'share') {
         event.preventDefault()
@@ -441,13 +507,16 @@ export function MuseumView({
     accessibleTour,
     activeExhibit,
     effectiveNearestId,
+    enterPhotoMode,
+    exitPhotoMode,
     handleInspectNearest,
     openOverlay,
     overlay,
+    photoMode,
     settings.reducedMotion,
   ])
 
-  const hudVisible = overlay === 'none' && !activeExhibit
+  const hudVisible = overlay === 'none' && !activeExhibit && !photoMode
 
   return (
     <div
@@ -468,6 +537,7 @@ export function MuseumView({
               movementInputRef={movementInputRef.current}
               reducedMotion={settings.reducedMotion}
               mouseSensitivity={settings.mouseSensitivity}
+              {...(photoMode ? { photoFov } : {})}
               onInspect={handleSceneInspect}
               onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
               onPlayerChange={handleLivePlayerChange}
@@ -523,14 +593,35 @@ export function MuseumView({
         </div>
       )}
 
+      {photoMode && (
+        <PhotoModeOverlay
+          aspectId={photoAspect}
+          fov={photoFov}
+          format={photoFormat}
+          viewportWidth={viewportSize.width}
+          viewportHeight={viewportSize.height}
+          capturing={photoCapturing}
+          onAspectChange={setPhotoAspect}
+          onFovChange={next => {
+            setPhotoFov(next)
+            sceneApi.current?.setFov(next)
+          }}
+          onFormatChange={setPhotoFormat}
+          onCapture={() => void handlePhotoCapture()}
+          onExit={exitPhotoMode}
+        />
+      )}
+
       {/* Contextual Exhibit Inspection Panel */}
-      <ExhibitPanel
-        exhibit={activeExhibit}
-        onClose={handleClosePanel}
-        onEditData={() => (guestMode ? onBuildOwn?.() : onEditAnswers())}
-        futureControls={activeFutureControls}
-        onFutureControlsChange={handleFutureControlsChange}
-      />
+      {!photoMode && (
+        <ExhibitPanel
+          exhibit={activeExhibit}
+          onClose={handleClosePanel}
+          onEditData={() => (guestMode ? onBuildOwn?.() : onEditAnswers())}
+          futureControls={activeFutureControls}
+          onFutureControlsChange={handleFutureControlsChange}
+        />
+      )}
 
       {/* 2D Map (M) */}
       <MuseumMap
@@ -557,6 +648,7 @@ export function MuseumView({
         onReturnToAtrium={handleReturnToAtrium}
         onOpenMap={() => openOverlay('map')}
         onOpenCatalog={() => openOverlay('catalog')}
+        onOpenPhoto={enterPhotoMode}
         onOpenShare={() => openOverlay('share')}
         onExportPrivate={handleExportPrivate}
         {...(onSaveLocal ? { onSaveLocal } : {})}

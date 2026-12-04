@@ -35,6 +35,7 @@ export interface LiveSceneBindings {
   readonly movementInputRef?: MovementInputRef
   readonly reducedMotion?: boolean
   readonly mouseSensitivity?: number
+  readonly photoFov?: number
 }
 
 /** Produkcyjna MuseumScene; w dev udostępnia `window.__museumAppDebug` (e2e, bez obchodzenia logiki gry). */
@@ -52,6 +53,7 @@ export function LiveMuseumSceneSlot({
   movementInputRef,
   reducedMotion = false,
   mouseSensitivity = 1,
+  photoFov,
 }: LiveSceneBindings) {
   const api = useRef<MuseumSceneApi | undefined>(undefined)
   const onInspectRef = useRef(onInspect)
@@ -99,6 +101,7 @@ export function LiveMuseumSceneSlot({
       controlMode={controlMode}
       reducedMotion={reducedMotion}
       mouseSensitivity={mouseSensitivity}
+      {...(photoFov !== undefined ? { photoFov } : {})}
       {...(movementInputRef ? { movementInputRef } : {})}
     />
   )

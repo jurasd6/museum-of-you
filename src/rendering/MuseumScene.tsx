@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
+import type { PerspectiveCamera } from 'three'
 import { spawnState, type PlayerState } from '../camera'
 import { DesktopControls } from '../controls/desktop/DesktopControls'
 import { MobileSceneControls, type MovementInputRef } from '../controls/mobile'
@@ -35,6 +36,10 @@ export interface MuseumSceneApi {
   getRenderStats: () => RenderStats
   /** Zwalnia kursor (Pointer Lock), np. gdy aplikacja otwiera panel. */
   releasePointer: () => void
+  /** FOV kamery perspektywy (tryb Foto, 45–90). */
+  setFov: (fov: number) => void
+  /** Canvas WebGL po ostatniej klatce (wymaga `preserveDrawingBuffer`). */
+  captureCanvas: () => HTMLCanvasElement | null
 }
 
 export interface MuseumSceneProps {
@@ -65,12 +70,34 @@ export interface MuseumSceneProps {
   readonly reducedMotion?: boolean
   /** Mnożnik czułości myszy z ustawień (1 = domyślna). */
   readonly mouseSensitivity?: number
+  /** FOV kamery w trybie Foto; gdy brak — domyślne 70°. */
+  readonly photoFov?: number
   readonly className?: string
   readonly style?: CSSProperties
 }
 
-function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderStats' | 'releasePointer'>; onReady: ((api: MuseumSceneApi) => void) | undefined }) {
+function SceneBridge({
+  api,
+  onReady,
+  photoFov,
+}: {
+  api: Omit<MuseumSceneApi, 'getRenderStats' | 'releasePointer' | 'setFov' | 'captureCanvas'>
+  onReady: ((api: MuseumSceneApi) => void) | undefined
+  photoFov: number | undefined
+}) {
   const gl = useThree(state => state.gl)
+  const camera = useThree(state => state.camera)
+  const invalidate = useThree(state => state.invalidate)
+
+  useEffect(() => {
+    if (photoFov === undefined) return
+    const cam = camera as PerspectiveCamera
+    if (!('isPerspectiveCamera' in cam) || !cam.isPerspectiveCamera) return
+    cam.fov = photoFov
+    cam.updateProjectionMatrix()
+    invalidate()
+  }, [camera, invalidate, photoFov])
+
   useEffect(() => {
     onReady?.({
       ...api,
@@ -80,9 +107,19 @@ function SceneBridge({ api, onReady }: { api: Omit<MuseumSceneApi, 'getRenderSta
         geometries: gl.info.memory.geometries,
         textures: gl.info.memory.textures,
       }),
-      releasePointer: () => { if (document.pointerLockElement === gl.domElement) document.exitPointerLock() },
+      releasePointer: () => {
+        if (document.pointerLockElement === gl.domElement) document.exitPointerLock()
+      },
+      setFov: fov => {
+        const cam = camera as PerspectiveCamera
+        if (!('isPerspectiveCamera' in cam) || !cam.isPerspectiveCamera) return
+        cam.fov = fov
+        cam.updateProjectionMatrix()
+        invalidate()
+      },
+      captureCanvas: () => gl.domElement,
     })
-  }, [api, gl, onReady])
+  }, [api, camera, gl, invalidate, onReady])
   return null
 }
 
@@ -95,7 +132,7 @@ export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady,
   controlMode = 'desktop', movementInputRef, reducedMotion = false, mouseSensitivity = 1,
-  className, style,
+  photoFov, className, style,
 }: MuseumSceneProps) {
   // Preset wyłącznie z QUALITY_PRESETS — World (E2-10) czyta te same pola cieni / spotLights.
   const preset = QUALITY_PRESETS[quality]
@@ -113,8 +150,9 @@ export function MuseumScene({
         key={quality}
         shadows={preset.shadows ? 'percentage' : false}
         dpr={[...preset.dpr]}
-        gl={{ antialias: preset.antialias, powerPreference: 'high-performance' }}
-        camera={{ fov: 70, near: 0.05, far: 200 }}
+        // preserveDrawingBuffer: capture Foto (E2-13) czyta ostatnią klatkę z canvas.
+        gl={{ antialias: preset.antialias, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
+        camera={{ fov: photoFov ?? 70, near: 0.05, far: 200 }}
         style={{ touchAction: 'none' }}
       >
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
@@ -145,7 +183,7 @@ export function MuseumScene({
               mouseSensitivity={mouseSensitivity}
             />
           )}
-          <SceneBridge api={api} onReady={onReady} />
+          <SceneBridge api={api} onReady={onReady} photoFov={photoFov} />
         </PlayerContext.Provider>
       </Canvas>
     </div>

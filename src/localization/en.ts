@@ -648,6 +648,17 @@ export const en = {
   'hud.mapButton': 'Map',
   'hud.menuButton': 'Menu',
 
+  // Photo mode (docs/design/hud.md §6 / E2-13)
+  'photo.title': 'Photo mode',
+  'photo.aspectLabel': 'Aspect ratio',
+  'photo.fovLabel': 'FOV',
+  'photo.formatLabel': 'File format',
+  'photo.formatPng': 'PNG',
+  'photo.formatJpeg': 'JPEG',
+  'photo.capture': 'Capture',
+  'photo.capturing': 'Saving…',
+  'photo.exit': 'Exit (F)',
+
   // Esc Menu & Settings (docs/design/hud.md §4)
   'menu.title': 'Museum Menu',
   'menu.close': 'Close menu',
@@ -655,6 +666,7 @@ export const en = {
   'menu.returnAtrium': 'Return to Atrium',
   'menu.openMap': '2D Map',
   'menu.openCatalog': 'Text Catalog (Accessibility)',
+  'menu.openPhoto': 'Photo mode (F)',
   'menu.editAnswers': 'Edit Museum Data',
   'menu.exitHome': 'Exit to Home',
   'menu.settingsTitle': 'Settings',
