@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { MuseumLayout } from '../core/schema'
 import { EYE_HEIGHT, type PlayerState } from '../camera'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
@@ -36,6 +36,8 @@ export interface LiveSceneBindings {
   readonly reducedMotion?: boolean
   readonly mouseSensitivity?: number
   readonly photoFov?: number
+  /** R3F extras (Atrium §15) — outside WebGL capture of Foto. */
+  readonly sceneExtras?: ReactNode
 }
 
 /** Produkcyjna MuseumScene; w dev udostępnia `window.__museumAppDebug` (e2e, bez obchodzenia logiki gry). */
@@ -54,6 +56,7 @@ export function LiveMuseumSceneSlot({
   reducedMotion = false,
   mouseSensitivity = 1,
   photoFov,
+  sceneExtras,
 }: LiveSceneBindings) {
   const api = useRef<MuseumSceneApi | undefined>(undefined)
   const onInspectRef = useRef(onInspect)
@@ -103,6 +106,7 @@ export function LiveMuseumSceneSlot({
       mouseSensitivity={mouseSensitivity}
       {...(photoFov !== undefined ? { photoFov } : {})}
       {...(movementInputRef ? { movementInputRef } : {})}
+      {...(sceneExtras !== undefined ? { sceneExtras } : {})}
     />
   )
 }

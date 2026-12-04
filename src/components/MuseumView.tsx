@@ -23,13 +23,15 @@ import type { MuseumSettings } from '../app/settingsStore'
 import { useSettingsStore } from '../app/settingsStore'
 import { useAppStore } from '../app/store'
 import type { Exhibit, MuseumLayout, MuseumSnapshot } from '../core/schema'
-import { resolveMaybeTranslation } from '../localization'
+import { formatDate, resolveMaybeTranslation } from '../localization'
 import { useTranslation } from '../localization/useTranslation'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import { roomAt, travelDestination } from '../museum/navigation'
 import type { MuseumSceneApi } from '../rendering/MuseumScene'
 import { resolveQuality } from '../rendering/quality'
 import type { DataCode } from '../profiles'
+import { AtriumOrientation } from './atrium/AtriumOrientation'
+import { pickAtriumTopStats } from './atrium/atriumTopStats'
 import { ExhibitPanel } from './ExhibitPanel'
 import { LiveMuseumSceneSlot, playerMapPosition } from './LiveMuseumSceneSlot'
 import { MuseumHud } from './MuseumHud'
@@ -293,6 +295,55 @@ export function MuseumView({
 
   const currentRoomName = currentRoom ? t(`room.kind.${currentRoom.kind}`) : undefined
 
+  const displayTitle = museumTitle?.trim() || t('app.untitledMuseum')
+  const asOf =
+    effectiveSnapshot?.config.statistics.asOf ??
+    effectiveSnapshot?.profile.answers?.asOf ??
+    profile?.asOf
+  const interests =
+    effectiveSnapshot?.profile.answers?.interests ?? profile?.interests ?? []
+  const topStats = useMemo(
+    () =>
+      pickAtriumTopStats(
+        effectiveSnapshot?.config.statistics ??
+          (layout.exhibits.length
+            ? {
+                schemaVersion: 1 as const,
+                asOf: asOf ?? '2026-01-01',
+                values: layout.exhibits.map(e => e.statistic),
+              }
+            : undefined),
+      ),
+    [effectiveSnapshot?.config.statistics, layout.exhibits, asOf],
+  )
+  const atriumCopy = useMemo(
+    () => ({
+      title: displayTitle,
+      createdLabel: t('atrium.createdLabel'),
+      dateLabel: asOf ? formatDate(asOf, locale) : '—',
+      mapTitle: t('atrium.mapTitle'),
+      hereLabel: t('atrium.hereLabel'),
+      topStatsTitle: t('atrium.topStatsTitle'),
+      roomLabel: (_roomId: string, kind: string) => t(`room.kind.${kind}` as 'room.kind.atrium'),
+      arrowFor: (facing: 'N' | 'E' | 'S' | 'W') =>
+        t(`atrium.arrow.${facing}` as 'atrium.arrow.N'),
+      kindLabel: (kind: 'fact' | 'calculated' | 'estimate') => t(`stat.kind.${kind}`),
+    }),
+    [asOf, displayTitle, locale, t],
+  )
+  const atriumExtras = useMemo(
+    () => (
+      <AtriumOrientation
+        layout={layout}
+        locale={locale}
+        copy={atriumCopy}
+        topStats={topStats}
+        interests={interests}
+        currentRoomId={effectiveRoomId}
+      />
+    ),
+    [atriumCopy, effectiveRoomId, interests, layout, locale, topStats],
+  )
   const nearestExhibitTitle = nearestExhibit
     ? resolveMaybeTranslation(nearestExhibit.title, locale)
     : null
@@ -538,6 +589,7 @@ export function MuseumView({
               movementInputRef={movementInputRef.current}
               reducedMotion={settings.reducedMotion}
               mouseSensitivity={settings.mouseSensitivity}
+              sceneExtras={atriumExtras}
               {...(photoMode ? { photoFov } : {})}
               onInspect={handleSceneInspect}
               onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
@@ -677,6 +729,8 @@ export function MuseumView({
           <TextCatalog
             layout={layout}
             {...(museumTitle ? { museumTitle } : {})}
+            {...(asOf ? { foundedOn: asOf } : {})}
+            topStats={topStats}
             {...(!guestMode ? { onEditExhibit: () => onEditAnswers() } : {})}
             onBack={() => setOverlay('none')}
             onOpen3D={() => setOverlay('none')}

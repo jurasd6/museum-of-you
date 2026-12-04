@@ -646,6 +646,21 @@ export const pl: Dictionary = {
   'catalog.back': 'Wstecz',
   'catalog.emptyRoom': 'Brak eksponatów w tej sali dla obecnych odpowiedzi.',
   'catalog.exhibitCount': 'Liczba eksponatów: {count}',
+  'catalog.atrium.created': 'Muzeum założone',
+  'catalog.atrium.symbol': 'Osobisty symbol muzeum (z seeda i zainteresowań)',
+  'catalog.atrium.topStats': 'Najważniejsze statystyki',
+  'catalog.atrium.signposts': 'Sale wychodzące z atrium',
+  'catalog.atrium.map': 'Mapa ścienna budynku',
+
+  // Orientacja atrium (§15 / E3-02)
+  'atrium.createdLabel': 'Założono',
+  'atrium.mapTitle': 'Plan muzeum',
+  'atrium.hereLabel': 'Jesteś tutaj · Atrium',
+  'atrium.topStatsTitle': 'Wyróżnione',
+  'atrium.arrow.N': '↑',
+  'atrium.arrow.E': '→',
+  'atrium.arrow.S': '↓',
+  'atrium.arrow.W': '←',
 
   // HUD (docs/design/hud.md §1)
   'hud.inspectPrompt': '[E] Zbadaj · {title}',
