@@ -1,7 +1,8 @@
 import { quickAnswersToProfile } from '../core/quick'
 import type { MuseumLayout, ProfileInput } from '../core/schema'
 import {
-  SLICE_ROOMS,
+  MVP_ROOMS,
+  buildMvpInputs,
   generateLayout,
   makeConfig,
   seedFromProfile,
@@ -11,6 +12,7 @@ import { calculateStatistics } from '../statistics'
 /**
  * Generuje rzeczywisty układ muzeum (`generateLayout`) używany w `MuseumView`,
  * gdy kontener nadrzędny (E1-06) nie przekaże gotowego `MuseumLayout`.
+ * E3-01: ta sama ścieżka co sesja prywatna — `MVP_ROOMS` + `mvp` (6 sal).
  */
 export function buildPreviewLayout(profile?: ProfileInput | null): MuseumLayout {
   const effectiveProfile =
@@ -22,6 +24,8 @@ export function buildPreviewLayout(profile?: ProfileInput | null): MuseumLayout 
 
   const stats = calculateStatistics(effectiveProfile)
   const seed = seedFromProfile(effectiveProfile)
-  const config = makeConfig(stats, seed, [...SLICE_ROOMS])
-  return generateLayout(config)
+  return generateLayout({
+    ...makeConfig(stats, seed, [...MVP_ROOMS]),
+    mvp: buildMvpInputs(effectiveProfile, stats, seed),
+  })
 }

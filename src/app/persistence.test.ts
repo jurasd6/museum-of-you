@@ -56,7 +56,15 @@ describe('app persistence, edit seed preservation, and share hash', () => {
     const reopened = useAppStore.getState()
     expect(reopened.view).toBe('museum')
     expect(reopened.activeSeed).toBe(originalSeed)
-    expect(reopened.activeLayout?.rooms.length).toBeGreaterThanOrEqual(4)
+    expect(reopened.activeLayout?.rooms.length).toBe(6)
+    expect(reopened.activeLayout?.rooms.map(r => r.kind).sort()).toEqual([
+      'atrium',
+      'digital',
+      'future',
+      'habits',
+      'scale',
+      'time',
+    ])
 
     // Delete all local data clears IndexedDB
     await useAppStore.getState().deleteAllMuseums()
