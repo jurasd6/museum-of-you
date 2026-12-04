@@ -23,12 +23,25 @@ export interface Lattice {
 
 interface Box { minX: number; maxX: number; minZ: number; maxZ: number }
 
+/** Maksymalnie 9 bajtów na węzeł dla trzech tablic BFS. */
+const MAX_LATTICE_NODES = 512 * 512
+
+export function latticeDimensions(c: Collision, budget = MAX_LATTICE_NODES) {
+  const spanX = c.width * c.cellSize, spanZ = c.depth * c.cellSize
+  const nx = Math.max(1, Math.floor(spanX / LATTICE_STEP)), nz = Math.max(1, Math.floor(spanZ / LATTICE_STEP))
+  const count = nx * nz
+  if (!Number.isFinite(c.origin[0] + spanX) || !Number.isFinite(c.origin[1] + spanZ) ||
+      !Number.isSafeInteger(count) || count > Math.min(budget, MAX_LATTICE_NODES)) return null
+  return { nx, nz, spanX, spanZ }
+}
+
 /** Rasteryzuje dostępność środka gracza o promieniu `radius` (solids, zablokowane komórki, brzeg siatki). */
-export function buildLattice(collision: Collision, radius: number = PLAYER_RADIUS): Lattice {
+export function buildLattice(collision: Collision, radius: number = PLAYER_RADIUS): Lattice | null {
+  const dimensions = latticeDimensions(collision)
+  if (!dimensions) return null
   const [ox, oz] = collision.origin
   const step = LATTICE_STEP
-  const spanX = collision.width * collision.cellSize, spanZ = collision.depth * collision.cellSize
-  const nx = Math.max(1, Math.floor(spanX / step)), nz = Math.max(1, Math.floor(spanZ / step))
+  const { spanX, spanZ, nx, nz } = dimensions
   const free = new Uint8Array(nx * nz).fill(1)
   const block = (b: Box) => {
     const i0 = Math.max(0, Math.floor((b.minX - ox) / step - 0.5)), i1 = Math.min(nx - 1, Math.ceil((b.maxX - ox) / step - 0.5))
@@ -96,7 +109,7 @@ export interface Reach {
 
 /** BFS (4-sąsiedztwo) po wolnych węzłach od punktu `from`; null, gdy punkt nie jest wolny lub nie ma wolnego węzła obok. */
 export function explore(collision: Collision, from: XZPoint, radius: number = PLAYER_RADIUS, lattice = buildLattice(collision, radius)): Reach | null {
-  if (!isPositionFree(collision, from, radius)) return null
+  if (!lattice || !isPositionFree(collision, from, radius)) return null
   const start = surroundingNodes(lattice, from).find(n => lattice.free[n] === 1 && segmentFree(collision, from, nodePoint(lattice, n), radius))
   if (start === undefined) return null
   const parent = new Int32Array(lattice.free.length).fill(-2)

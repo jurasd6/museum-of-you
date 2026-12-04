@@ -13,7 +13,9 @@ export interface ExampleProfile {
   readonly profile: ProfileInput
 }
 
-export const EXAMPLE_AS_OF = '2026-12-01'
+/** Stały dzień odniesienia przykładów i profilu demo — wynik demo nie zależy od daty uruchomienia. */
+export const DEMO_AS_OF = '2026-12-01'
+export const EXAMPLE_AS_OF = DEMO_AS_OF
 
 const example = (id: string, note: string, answers: QuickAnswers): ExampleProfile =>
   ({ id, note, answers, profile: quickAnswersToProfile(answers, EXAMPLE_AS_OF) })
@@ -35,3 +37,9 @@ export const exampleProfiles: readonly ExampleProfile[] = [
     tea: { value: 3, fromAge: 10 }, 'reading-pages': { value: 60, fromAge: 8 }, interests: ['gaming', 'film'],
   }),
 ]
+
+/**
+ * Profil demo (D-022): PRZYKŁAD — fikcyjna osoba (`example-full`), dzień odniesienia `DEMO_AS_OF`.
+ * UI musi go oznaczać jako przykład; nie łączyć z danymi użytkownika.
+ */
+export const DEMO_PROFILE: ExampleProfile = exampleProfiles[0] as ExampleProfile

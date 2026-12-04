@@ -5,7 +5,7 @@ import {
 import { expandRect, interiorOf, rectsOverlap } from '../layout'
 import { templatesForRoom, type RoomKind } from '../rooms'
 import type { PlannedExhibit } from './exhibits'
-import { doorApproachZones, furnishRoom, type PlacedExhibit } from './furnish'
+import { bodiesOf, cachedFurnisher, doorApproachZones, type Furnisher, type PlacedExhibit } from './furnish'
 
 /** Minimalny odstęp (m) między modułami, które nie są połączone drzwiami — brak wspólnych ścian i przypadkowych styków. */
 export const MODULE_GAP = 1
@@ -65,9 +65,45 @@ export function randomChoices(next: () => number): Choices {
   }
 }
 
-/** Układ awaryjny „krzyż”: wejście od południa, sale na N/E/W(/S), prosty łącznik, bez losowania. */
+/**
+ * Układ awaryjny „krzyż”: wejście od południa, sale na N/E/W(/S), prosty łącznik, bez losowania.
+ * Sale ponad cztery strony atrium dochodzą do wolnych gniazd sal — wtedy także pozostałe warianty ramion, w stałej kolejności.
+ */
 export const fallbackChoices: Choices = {
-  entranceIndex: () => 2, swapLaterals: () => false, sideFirst: () => true, armOrder: () => [FALLBACK_ARM], rotationOffset: () => 0,
+  entranceIndex: () => 2, swapLaterals: () => false, sideFirst: () => true,
+  armOrder: () => [FALLBACK_ARM, ...ARM_OPTIONS.map((_, i) => i).filter(i => i !== FALLBACK_ARM)], rotationOffset: () => 0,
+}
+
+/**
+ * Kolejność sal (priorytet z danych): Scale Room naprzeciw wejścia (D-022), dalej sale z większą powierzchnią
+ * instalacji, puste na końcu; remisy w kolejności kanonicznej konfiguracji.
+ */
+export function roomPriority(rooms: readonly RoomKind[], plansByRoom: (kind: RoomKind) => readonly PlannedExhibit[]): RoomKind[] {
+  const area = (k: RoomKind) => plansByRoom(k).reduce((s, p) => s + p.area, 0)
+  const weight = (k: RoomKind) => k === 'scale' && plansByRoom(k).length > 0 ? Infinity : area(k)
+  return rooms.filter(k => k !== 'atrium').map((k, i) => ({ k, i, w: weight(k) }))
+    .sort((a, b) => b.w - a.w || a.i - b.i).map(x => x.k)
+}
+
+/**
+ * Budżet sali: instalacje muszą się zmieścić w największym szablonie przy każdym gnieździe wejścia i obu kolejnościach ścian
+ * (tak samo jak w próbach i w układzie awaryjnym). Gdy się nie mieszczą, pomijamy kolejno najmniej ważną (najwyższy rank,
+ * potem najmniejsza powierzchnia, potem ID). Zwraca zachowane plany i liczbę pominiętych.
+ */
+export function fitRoomPlans(kind: RoomKind, plans: readonly PlannedExhibit[], furnish: Furnisher = cachedFurnisher()): { plans: PlannedExhibit[]; omitted: number } {
+  const templates = templatesForRoom(kind)
+  const largest = [...templates].sort((a, b) => areaOf(b) - areaOf(a) || (a.id < b.id ? -1 : 1))[0]
+  let kept = [...plans]
+  if (!largest || kept.length === 0) return { plans: kept, omitted: 0 }
+  const fitsEverywhere = (list: readonly PlannedExhibit[]) => ([0, 90] as const).every(rotation => {
+    const placed = placeTemplate(largest, rotation, [0, 0])
+    return placed.sockets.every(s => [true, false].every(sideFirst => furnish(placed.bounds, s, sideFirst, list, false) !== null))
+  })
+  while (kept.length > 0 && !fitsEverywhere(kept)) {
+    const worst = [...kept].sort((a, b) => b.rank - a.rank || a.area - b.area || (a.id < b.id ? 1 : -1))[0] as PlannedExhibit
+    kept = kept.filter(p => p !== worst)
+  }
+  return { plans: kept, omitted: plans.length - kept.length }
 }
 
 interface Candidate { readonly placed: PlacedModule; readonly socketId: string }
@@ -111,6 +147,7 @@ interface ArmContext {
   readonly rotationOrder: readonly Rotation[]
   readonly sideFirst: boolean
   readonly strictView: boolean
+  readonly furnish: Furnisher
 }
 
 function extendArm(ctx: ArmContext, modules: readonly ModuleNode[], anchor: ModuleNode, anchorSocket: Socket, index: number): ArmResult | null {
@@ -124,7 +161,7 @@ function extendArm(ctx: ArmContext, modules: readonly ModuleNode[], anchor: Modu
     const link: Link = { from: { moduleId: anchor.id, socketId: anchorSocket.id }, to: { moduleId: id, socketId: cand.socketId }, socket: anchorSocket }
     const entry = cand.placed.sockets.find(s => s.id === cand.socketId) as Socket
     if (isRoom) {
-      const exhibits = furnishRoom(cand.placed.bounds, [entry], entry.facing, ctx.sideFirst, ctx.plans, ctx.strictView)
+      const exhibits = ctx.furnish(cand.placed.bounds, entry, ctx.sideFirst, ctx.plans, ctx.strictView)
       if (exhibits) return { added: [node], links: [link], room: { kind: ctx.kind, mainId: id, doorSocket: entry, exhibits } }
       continue
     }
@@ -144,7 +181,7 @@ const usedKey = (r: SocketRef) => `${r.moduleId}/${r.socketId}`
  * łączenie gniazd, wyposażenie sal. Sala o najwyższym priorytecie trafia naprzeciw wejścia, kolejne na boki,
  * czwarta na stronę wejścia, dalsze do wolnych gniazd już postawionych sal. Null = próba nieudana.
  */
-export function planMuseum(rooms: readonly RoomKind[], plansByRoom: (kind: RoomKind) => readonly PlannedExhibit[], choices: Choices): Draft | null {
+export function planMuseum(rooms: readonly RoomKind[], plansByRoom: (kind: RoomKind) => readonly PlannedExhibit[], choices: Choices, furnish: Furnisher = cachedFurnisher()): Draft | null {
   const atriumTemplate = getModuleTemplate(ATRIUM_TEMPLATE)
   if (!atriumTemplate) return null
   const atrium: ModuleNode = { id: 'atrium.main', roomId: 'atrium', placed: placeTemplate(atriumTemplate, 0, [0, 0]) }
@@ -181,7 +218,7 @@ export function planMuseum(rooms: readonly RoomKind[], plansByRoom: (kind: RoomK
         if (used.has(usedKey({ moduleId: node.id, socketId: socket.id }))) continue
         // Nowe drzwi nie mogą wejść w strefę eksponatów już wyposażonej sali.
         const zone = doorApproachZones(node.placed.bounds, [socket])[0]
-        if (zone && d.exhibits.some(e => rectsOverlap(e.footprint, zone))) continue
+        if (zone && d.exhibits.some(e => bodiesOf(e).some(b => rectsOverlap(b, zone)))) continue
         anchors.push({ node, socket })
       }
     }
@@ -194,7 +231,7 @@ export function planMuseum(rooms: readonly RoomKind[], plansByRoom: (kind: RoomK
           for (const arm of armOrder) {
             const chain = ARM_OPTIONS[arm]
             if (!chain) continue
-            result = extendArm({ kind, plans, template, chain, rotationOrder, sideFirst, strictView }, modules, anchor.node, anchor.socket, 0)
+            result = extendArm({ kind, plans, template, chain, rotationOrder, sideFirst, strictView, furnish }, modules, anchor.node, anchor.socket, 0)
             if (result) break search
           }
         }
