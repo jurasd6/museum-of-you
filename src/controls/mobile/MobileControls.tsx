@@ -289,7 +289,10 @@ export function MobileControls({
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
         <div>
           {roomLabel && (
-            <div className="rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-2.5 py-1.5 text-xs font-medium tracking-wide text-[var(--color-hud-text-primary)] backdrop-blur-md">
+            <div
+              data-testid="hud-room-label"
+              className="rounded-[var(--radius-xs)] border border-[var(--color-hud-border)] bg-[var(--color-hud-bg-glass)] px-2.5 py-1.5 text-xs font-medium tracking-wide text-[var(--color-hud-text-primary)] backdrop-blur-md"
+            >
               {roomLabel}
             </div>
           )}
