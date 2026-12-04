@@ -77,7 +77,8 @@ Prace przygotowawcze (już zrobione):
 | E2-13w | Capture API sceny + 7 presetów kamery §6.4 (gl.read / toBlob PNG|JPEG) dla trybu Foto | 5+7+9 World | E2-10, E2-10d | done (scalone `4bb8c7a` z `02ba692`; +E2-13 setFov/captureCanvas) |
 | F-09 | R-02 D1: FutureScenarioView — `reducedMotion \|\| prefersReducedMotion()` jak Scale/Atrium | 5+7+9 World | R-02 | done (scalone `1e79e7b` z `75ba5f6`) |
 | E2-18 | Jakość grafiki §6: materiały PBR, rig świateł, rzeźba atrium, capy tris Low — bez przepisywania choreografii Scale | 5+7+9 World | E2-10, E2-10d | done (scalone `d03a67e` z `e039a57`; section6+views+rendering 155/155) |
-| E2-18c | Handoff wizualny po E2-18: PNG Scale Room + atrium (CAPTURE) pod Designer/QA | 5+7+9 World | E2-18 | in-progress (wznowione 2026-12-04; gałąź agent/world/E2-18c) |
+| E2-18c | Handoff wizualny po E2-18: PNG Scale Room + atrium (CAPTURE) pod Designer/QA | 5+7+9 World | E2-18 | done (scalone `f7699f5`; PNG w `docs/handoff/E2-18c/`) |
+
 | E2-19 | QA regresja e2e po E2-18 (slice-flow + mobile + Foto F) | 11 Mobile | E2-18, E2-17 | done (10/10 slice-flow+mobile; bez zmian kodu @ c18a457) |
 | E2-16 | #15 Edycja danych: regeneracja z zachowanym seedem, nazwa i ustawienia bez utraty (audyt + e2e) | 10 Frontend | E2-08 | done (scalone `673bd83` z `46fedde`) |
 | E2-11b | #3 UI onboardingu dla nowych pól Quick (pizza/km) + kroki + i18n | 10 Frontend | E2-11 | done (scalone `bdf555e` z `d4ad0a8`) |
@@ -87,7 +88,8 @@ Prace przygotowawcze (już zrobione):
 | E2-22 | #1 Landing: żywy mini-podgląd 3D (demo atrium) zamiast samego diagramu SVG — lekki, bez pełnej sesji muzeum | 10 Frontend (+ World API jeśli trzeba) | E2-21, E2-18 | done (scalone `ca53edd` / `4d2b999`; Low R3F atrium + SVG fallback) |
 | R-03 | Review końcowy MVP po E2-18/E2-21/F-10 (share/guest notice, build Pages, grafika §6) → `docs/reviews/R-03.md` | 17 Reviewer | E2-18, E2-21, F-10 | done (scalone `ed5ee73`; 0 krytycznych, 2 ważne, 2 drobne; `docs/reviews/R-03.md`) |
 | F-11 | R-03 W1: `#m=` nie kasuje prywatnej sesji bez potwierdzenia (confirm albo stash; Dexie OK) | 10 Frontend | R-03 | in-progress (gałąź agent/frontend/F-11) |
-| F-12 | R-03 W2: per-sala sun/hemi §6.2 w SceneLighting (nie tylko lokalny rig) | 5+7+9 World | R-03, E2-18 | todo (po E2-18c) |
+| F-12 | R-03 W2: per-sala sun/hemi §6.2 w SceneLighting (nie tylko lokalny rig) | 5+7+9 World | R-03, E2-18 | in-progress (gałąź agent/world/F-12) |
+
 | F-13 | R-03 D2: guest.refreshNotice widoczny także w trybie Foto | 10 Frontend | R-03, F-10 | todo (po F-11) |
 | F-14 | R-03 D1: JSDoc QualityHints — tylko `(pointer: coarse)` (F-08) | 3 Architect | R-03, F-08 | in-progress (gałąź agent/architect/F-14) |
 | R-02 | Review bezpieczeństwa + jakości MVP (import/link/share + scena) | 17 Reviewer | E2-10…E2-15 | done (scalone `52c7cb0` z `82e6424`; 0 krytycznych, 3 ważne, 2 drobne) |

@@ -91,6 +91,7 @@
 - **E2-19 przyjęte** (bez commita — `@ c18a457` = main): e2e slice-flow+mobile **10/10** po E2-18; Foto F, reducedMotion, touch HUD OK.
 - **E2-22 przyjęte** (`ca53edd` / `4d2b999`): żywy mini-podgląd atrium Low na landingu (orbit, pause offscreen/RM, SVG bez WebGL); testy landing/i18n OK.
 - **R-03 przyjęte** (`ed5ee73`): 0 krytycznych, 2 ważne (W1 `#m=` vs prywatna sesja; W2 global sun/hemi ≠ §6.2), 2 drobne. Zlecone: F-11 Frontend, F-12 World (po E2-18c), F-13 Frontend, F-14 Architect. In-progress: World E2-18c.
+- **E2-18c przyjęte** (`f7699f5`): handoff PNG Scale Room (hero + transformed) + atrium-sculpture w `docs/handoff/E2-18c/`; e2e capture `e2-18c-handoff.spec.ts`; drobna poprawka ScaleRoomView. typecheck✓ lint✓ vitest exhibits+rendering **128/128**. Zlecone: World F-12 (R-03 W2 SceneLighting §6.2). In-progress: Frontend F-11, Architect F-14. F-13 po F-11.
 
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
