@@ -247,14 +247,22 @@ export function TextCatalog({
                             <div className="space-y-3 lg:col-span-5">
                               <div className="space-y-1">
                                 <h4 className="text-xs font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase">
-                                  {t('panel.methodTitle')}
+                                  {t('panel.originTitle')}
                                 </h4>
                                 <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
                                   {method.description}
                                 </p>
-                                <p className="font-mono-data rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)]">
-                                  {method.formula}
-                                </p>
+                                <details className="text-xs">
+                                  <summary className="min-h-[32px] cursor-pointer py-1 text-[var(--color-text-muted)] hover:underline">
+                                    {t('panel.showCalculation')}
+                                  </summary>
+                                  <p className="py-1 leading-relaxed text-[var(--color-text-secondary)]">
+                                    {method.calculation}
+                                  </p>
+                                  <p className="font-mono-data rounded-[var(--radius-xs)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3 py-2 text-xs text-[var(--color-text-primary)]">
+                                    {method.formula}
+                                  </p>
+                                </details>
                               </div>
                               <p className="text-xs text-[var(--color-text-muted)]">
                                 {t('panel.sourceTitle')}: {source}

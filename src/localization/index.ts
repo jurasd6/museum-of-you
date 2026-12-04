@@ -15,6 +15,7 @@ export {
   resolveMaybeTranslation,
   resolveStatisticInputLabel,
   resolveStatisticMethodLabel,
+  resolveStatisticOrigin,
   roundStatisticValue,
   type FormattedInputItem,
   type FormattedStatisticMethod,
