@@ -132,7 +132,11 @@ export function ScaleRoomView({
     const sample = sampleScaleTransform(performance.now() - start, reduced)
     if (matrixRef.current) matrixRef.current.scale.setScalar(Math.max(0.001, sample.matrixScale))
     if (heroRef.current) heroRef.current.scale.setScalar(Math.max(0.001, sample.heroOpacity))
-    if (sample.phase === 'out' && sample.matrixScale < 0.02 && pendingIndex.current !== null) {
+    // Swap przy końcu fade-out; też na wejściu w `in`/`done`, gdy klatka pominie próg <0.02.
+    if (
+      pendingIndex.current !== null
+      && (sample.phase === 'in' || sample.done || (sample.phase === 'out' && sample.matrixScale < 0.05))
+    ) {
       setAppliedIndex(pendingIndex.current)
       pendingIndex.current = null
     }
