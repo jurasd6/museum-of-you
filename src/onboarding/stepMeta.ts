@@ -34,7 +34,7 @@ export const STEP_ANSWER_KEYS: Record<number, readonly (keyof QuickAnswers)[]> =
   3: ['sleep'],
   4: ['work-study'],
   5: ['screen'],
-  6: ['coffee', 'tea', 'water', 'reading-pages', 'steps'],
+  6: ['coffee', 'tea', 'water', 'pizza', 'reading-pages', 'steps', 'km'],
   7: ['music', 'movement'],
   8: ['interests', 'travel'],
   9: ['style'],

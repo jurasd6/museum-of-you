@@ -28,4 +28,18 @@ describe('quick onboarding flow', () => {
     expect(validateStep(4, { 'work-study': { value: 8, daysPerWeek: 9 } }, '')).toBe(false)
     expect(validateStep(2, { age: { birthYear: 1910 } }, '')).toBe(false)
   })
+
+  it('validates pizza and km like other step-6 habits (optional, ranged)', () => {
+    expect(validateStep(6, {}, '')).toBe(true)
+    expect(validateStep(6, { pizza: { value: 2, fromAge: 16 } }, '')).toBe(true)
+    expect(validateStep(6, { pizza: { value: 6 } }, '')).toBe(false)
+    expect(validateStep(6, { pizza: { value: 1, fromAge: 5 } }, '')).toBe(false)
+    expect(validateStep(6, { km: { value: 5, fromAge: 12 } }, '')).toBe(true)
+    expect(validateStep(6, { km: { value: 120 } }, '')).toBe(false)
+    expect(validateStep(6, { km: { value: 3, fromAge: 3 } }, '')).toBe(false)
+    expect(QuickAnswersSchema.parse({ pizza: { value: 1.5, fromAge: 16 }, km: { value: 4 } })).toEqual({
+      pizza: { value: 1.5, fromAge: 16 },
+      km: { value: 4 },
+    })
+  })
 })

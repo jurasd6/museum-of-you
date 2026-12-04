@@ -116,10 +116,14 @@ export const en = {
   'onboarding.step6.tea.unit': 'cups/day',
   'onboarding.step6.water.label': 'Water',
   'onboarding.step6.water.unit': 'glasses/day',
+  'onboarding.step6.pizza.label': 'Pizza',
+  'onboarding.step6.pizza.unit': 'slices/day',
   'onboarding.step6.reading.label': 'Reading',
   'onboarding.step6.reading.unit': 'pages/day',
   'onboarding.step6.steps.label': 'Steps',
   'onboarding.step6.steps.unit': 'steps/day',
+  'onboarding.step6.km.label': 'Distance walked',
+  'onboarding.step6.km.unit': 'km/day',
 
   // Step 7
   'onboarding.step7.title': 'Music & physical movement',
@@ -201,10 +205,14 @@ export const en = {
   'quick.tea.unit': 'cups/day',
   'quick.water.label': 'Water',
   'quick.water.unit': 'glasses/day',
+  'quick.pizza.label': 'Pizza',
+  'quick.pizza.unit': 'slices/day',
   'quick.reading-pages.label': 'Reading',
   'quick.reading-pages.unit': 'pages/day',
   'quick.steps.label': 'Steps',
   'quick.steps.unit': 'steps/day',
+  'quick.km.label': 'Distance walked',
+  'quick.km.unit': 'km/day',
   'quick.music.label': 'Listening to music',
   'quick.music.unit': 'h / day',
   'quick.music.background': 'In the background while doing other activities',
@@ -403,6 +411,12 @@ export const en = {
   'exhibit.object-wall.water.year-total.title': 'Water Glasses / Year Wall',
   'exhibit.object-wall.water.year-total.description':
     'A full year of hydration translated into physical glass models.',
+  'exhibit.object-wall.pizza.total.title': 'Pizza Slices Wall',
+  'exhibit.object-wall.pizza.total.description':
+    'Pizza slices turned into physical models scaled across the gallery wall.',
+  'exhibit.object-wall.pizza.year-total.title': 'Pizza Slices / Year Wall',
+  'exhibit.object-wall.pizza.year-total.description':
+    'One year of pizza slices arranged as physical gallery instances.',
   'exhibit.object-wall.reading-pages.total.title': 'Pages Read Wall',
   'exhibit.object-wall.reading-pages.total.description':
     'Accumulated pages read translated into physical gallery volumes.',
@@ -415,6 +429,12 @@ export const en = {
   'exhibit.object-wall.steps.year-total.title': 'Steps Taken / Year Wall',
   'exhibit.object-wall.steps.year-total.description':
     'An annual count of daily steps represented at architectural scale.',
+  'exhibit.object-wall.km.total.title': 'Distance Walked Wall',
+  'exhibit.object-wall.km.total.description':
+    'Kilometers walked represented as physical markers along the gallery wall.',
+  'exhibit.object-wall.km.year-total.title': 'Distance Walked / Year Wall',
+  'exhibit.object-wall.km.year-total.description':
+    'One year of walking distance translated into architectural scale.',
   'exhibit.life-timeline.life.days.title': 'Life Timeline',
   'exhibit.life-timeline.life.days.description':
     'A walkable floor axis proportional to the days lived so far.',

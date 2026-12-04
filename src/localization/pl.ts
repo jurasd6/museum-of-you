@@ -118,10 +118,14 @@ export const pl: Dictionary = {
   'onboarding.step6.tea.unit': 'kubki/dzień',
   'onboarding.step6.water.label': 'Woda',
   'onboarding.step6.water.unit': 'szklanki/dzień',
+  'onboarding.step6.pizza.label': 'Pizza',
+  'onboarding.step6.pizza.unit': 'kawałki/dzień',
   'onboarding.step6.reading.label': 'Czytanie',
   'onboarding.step6.reading.unit': 'strony/dzień',
   'onboarding.step6.steps.label': 'Kroki',
   'onboarding.step6.steps.unit': 'kroki/dzień',
+  'onboarding.step6.km.label': 'Dystans pieszo',
+  'onboarding.step6.km.unit': 'km/dzień',
 
   // Step 7
   'onboarding.step7.title': 'Muzyka i aktywność fizyczna',
@@ -203,10 +207,14 @@ export const pl: Dictionary = {
   'quick.tea.unit': 'kubki/dzień',
   'quick.water.label': 'Woda',
   'quick.water.unit': 'szklanki/dzień',
+  'quick.pizza.label': 'Pizza',
+  'quick.pizza.unit': 'kawałki/dzień',
   'quick.reading-pages.label': 'Czytanie',
   'quick.reading-pages.unit': 'strony/dzień',
   'quick.steps.label': 'Kroki',
   'quick.steps.unit': 'kroki/dzień',
+  'quick.km.label': 'Dystans pieszo',
+  'quick.km.unit': 'km/dzień',
   'quick.music.label': 'Słuchanie muzyki',
   'quick.music.unit': 'h / dzień',
   'quick.music.background': 'W tle podczas innych zajęć',
@@ -408,6 +416,12 @@ export const pl: Dictionary = {
   'exhibit.object-wall.water.year-total.title': 'Ściana szklanek wody / rok',
   'exhibit.object-wall.water.year-total.description':
     'Pełny rok nawodnienia przełożony na fizyczne modele szklanek.',
+  'exhibit.object-wall.pizza.total.title': 'Ściana kawałków pizzy',
+  'exhibit.object-wall.pizza.total.description':
+    'Kawałki pizzy zamienione w fizyczne modele na ścianie galerii.',
+  'exhibit.object-wall.pizza.year-total.title': 'Ściana kawałków pizzy / rok',
+  'exhibit.object-wall.pizza.year-total.description':
+    'Jeden rok pizzy ułożony jako fizyczne modele w galerii.',
   'exhibit.object-wall.reading-pages.total.title': 'Ściana przeczytanych stron',
   'exhibit.object-wall.reading-pages.total.description':
     'Zgromadzone strony książek przedstawione w skali architektonicznej.',
@@ -420,6 +434,12 @@ export const pl: Dictionary = {
   'exhibit.object-wall.steps.year-total.title': 'Ściana kroków / rok',
   'exhibit.object-wall.steps.year-total.description':
     'Roczna liczba codziennych kroków przedstawiona w skali architektonicznej.',
+  'exhibit.object-wall.km.total.title': 'Ściana dystansu',
+  'exhibit.object-wall.km.total.description':
+    'Przebyte kilometry pokazane jako znaczniki na ścianie galerii.',
+  'exhibit.object-wall.km.year-total.title': 'Ściana dystansu / rok',
+  'exhibit.object-wall.km.year-total.description':
+    'Roczny dystans pieszy przełożony na skalę architektoniczną.',
   'exhibit.life-timeline.life.days.title': 'Oś życia',
   'exhibit.life-timeline.life.days.description':
     'Piesza oś na podłodze proporcjonalna do dni przeżytych do tej pory.',

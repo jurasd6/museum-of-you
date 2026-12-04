@@ -47,7 +47,7 @@ export function validateStep(
   }
 
   if (step === 6) {
-    for (const id of ['coffee', 'tea', 'water', 'reading-pages', 'steps'] as const) {
+    for (const id of ['coffee', 'tea', 'water', 'pizza', 'reading-pages', 'steps', 'km'] as const) {
       const row = answers[id]
       const spec = QUICK_ACTIVITIES[id]
       if (row?.value !== undefined && !isInRange(row.value, spec.value.min, spec.value.max, spec.value.step)) {

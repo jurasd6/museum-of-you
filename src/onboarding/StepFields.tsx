@@ -16,22 +16,26 @@ interface StepFieldsProps {
   onAnswers: (patch: Partial<Record<keyof QuickAnswers, QuickAnswers[keyof QuickAnswers] | undefined>>) => void
 }
 
-const HABIT_IDS = ['coffee', 'tea', 'water', 'reading-pages', 'steps'] as const
+const HABIT_IDS = ['coffee', 'tea', 'water', 'pizza', 'reading-pages', 'steps', 'km'] as const
 
 const HABIT_LABEL_KEYS: Record<(typeof HABIT_IDS)[number], TranslationKey> = {
   coffee: 'onboarding.step6.coffee.label',
   tea: 'onboarding.step6.tea.label',
   water: 'onboarding.step6.water.label',
+  pizza: 'onboarding.step6.pizza.label',
   'reading-pages': 'onboarding.step6.reading.label',
   steps: 'onboarding.step6.steps.label',
+  km: 'onboarding.step6.km.label',
 }
 
 const HABIT_UNIT_KEYS: Record<(typeof HABIT_IDS)[number], TranslationKey> = {
   coffee: 'onboarding.step6.coffee.unit',
   tea: 'onboarding.step6.tea.unit',
   water: 'onboarding.step6.water.unit',
+  pizza: 'onboarding.step6.pizza.unit',
   'reading-pages': 'onboarding.step6.reading.unit',
   steps: 'onboarding.step6.steps.unit',
+  km: 'onboarding.step6.km.unit',
 }
 
 const TRAVEL_KEYS: Record<Travel, TranslationKey> = {
