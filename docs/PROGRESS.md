@@ -60,6 +60,7 @@
 - **E1-07 przyjęte** (`db68a27`): rozszerzony `e2e/slice-flow` — Quick skip/filled, demo, inspect, mapa+Home, Esc, mobile HUD; Orchestrator: 12/12 (slice-flow+smoke+mobile). SwiftShader only.
 - **E2-08 przyjęte** (merge `968af9f` z `agent/frontend/E2-08-rebase`): zapis IDX, lista muzeów, `.museum`, share `#m=0.2.`, gość, most `liveScene`+`sessionLayout` z E1-06/E2-07b. Orchestrator: typecheck/lint, vitest **447/447**, e2e slice/smoke/share 16/16 + handoff. Handoff: `docs/handoff/E2-08/`.
 - **E1-08 przyjęte** (`36eef3f`): 0 krytycznych, 4 ważne, 2 drobne. Najważniejsze W1: prywatny `buildMuseum` bez `buildMvpInputs` → brak week-168/wall-of-days/hourglass. Poprawki: World F-04 (W1), Frontend F-05 (W2–W3), Mobile F-06 (W4). D1–D2 później.
+- **E2-09 przyjęte** (`d447b33`): pełne widoki PBR 16 typów (Scale Room 9,5 s, Habity, Czas, Digital, Future…); atrium-sculpture w rendererze. Zrzuty `docs/handoff/E2-09/`. Uwaga: bez F-04 (mvp w buildMuseum) część typów w prywatnej sesji nadal się nie pojawi.
 
 ## Pytania do użytkownika
 - (brak)
