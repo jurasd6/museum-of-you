@@ -13,7 +13,7 @@ export type Quality = 'low' | 'medium' | 'high'
 export type GraphicsQuality = Quality | 'auto'
 
 export interface QualityHints {
-  /** Główne wejście / urządzenie touch (coarse pointer lub maxTouchPoints). */
+  /** Główne wejście / urządzenie touch — wyłącznie `(pointer: coarse)` (F-08). */
   readonly touch: boolean
 }
 
