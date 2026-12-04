@@ -6,7 +6,7 @@ import { DesktopControls } from '../controls/desktop/DesktopControls'
 import { MobileSceneControls, type MovementInputRef } from '../controls/mobile'
 import type { MuseumLayout } from '../core/schema'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
-import { disposeMaterials, LIGHT_SPECS } from '../museum/materials'
+import { disposeMaterials, LIGHT_SPECS, setTextureQuality } from '../museum/materials'
 import { Architecture } from './Architecture'
 import { AtriumSculpture } from './AtriumSculpture'
 import { EmptyRoomNotices } from './EmptyRoomNotices'
@@ -198,7 +198,8 @@ export function MuseumScene({
 }: MuseumSceneProps) {
   // Preset wyłącznie z QUALITY_PRESETS — World (E2-10) czyta te same pola cieni / spotLights.
   const preset = QUALITY_PRESETS[quality]
-  const player = useRef<PlayerState>(spawnState(layout))
+  setTextureQuality(quality) // audyt §2: Low = mapy 256², przed pierwszym getMaterials()
+  const player =useRef<PlayerState>(spawnState(layout))
   const api = useMemo(() => ({
     returnToAtrium: () => { player.current = spawnState(layout) },
     teleport: (x: number, z: number, yaw?: number) => { player.current = { x, z, yaw: yaw ?? player.current.yaw, pitch: 0 } },
@@ -220,7 +221,7 @@ export function MuseumScene({
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
         <PlayerContext.Provider value={player}>
           <GalleryEnvironment />
-          <Architecture layout={layout} />
+          <Architecture layout={layout} quality={quality} reducedMotion={reducedMotion} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
           <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
