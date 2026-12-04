@@ -1,5 +1,6 @@
 import type { Exhibit, MuseumLayout } from '../../core/schema'
-import { forwardVector } from '../../camera'
+import { forwardVector, spawnState } from '../../camera'
+import { PLAYER_RADIUS, isPositionFree } from '../physics'
 
 type Rect = Exhibit['space']['footprint']
 
@@ -56,4 +57,44 @@ export function roomAt(layout: Pick<MuseumLayout, 'modules'>, x: number, z: numb
 export function findEmptyRooms(layout: MuseumLayout): MuseumLayout['rooms'] {
   const occupied = new Set(layout.exhibits.map(e => e.roomId))
   return layout.rooms.filter(room => room.kind !== 'atrium' && !occupied.has(room.id))
+}
+
+export interface TravelDestination { readonly x: number; readonly z: number; readonly yaw: number }
+
+const TRAVEL_SEARCH_RADIUS = 6
+const TRAVEL_SEARCH_STEP = 0.25
+
+/**
+ * Miejsce teleportu do sali (mapa 2D): wejście sali `room.entrance`, a gdy zajęte — najbliższa wolna pozycja
+ * (siatka co 0,25 m, rosnące promienie, bez wychodzenia poza obrys sali). Kierunek: do środka sali.
+ * Atrium → spawn. Nieznana sala lub brak wolnego miejsca → undefined.
+ */
+export function travelDestination(layout: MuseumLayout, roomId: string): TravelDestination | undefined {
+  const room = layout.rooms.find(r => r.id === roomId)
+  if (!room) return undefined
+  if (room.kind === 'atrium') {
+    const s = spawnState(layout)
+    return { x: s.x, z: s.z, yaw: s.yaw }
+  }
+  const b = room.bounds
+  const centre = { x: b.x + b.width / 2, z: b.z + b.depth / 2 }
+  const inside = (x: number, z: number) => x > b.x && x < b.x + b.width && z > b.z && z < b.z + b.depth
+  const [ex, , ez] = room.entrance
+  const yawToward = (x: number, z: number) => {
+    const dx = centre.x - x, dz = centre.z - z
+    return Math.hypot(dx, dz) < 1e-6 ? 0 : Math.atan2(-dx, -dz) // yaw 0 = północ (−Z), dodatni = w lewo
+  }
+  const free = (x: number, z: number) => inside(x, z) && isPositionFree(layout.collision, [x, z], PLAYER_RADIUS)
+  if (free(ex, ez)) return { x: ex, z: ez, yaw: yawToward(ex, ez) }
+  let best: { x: number; z: number; d: number } | undefined
+  const n = Math.ceil(TRAVEL_SEARCH_RADIUS / TRAVEL_SEARCH_STEP)
+  for (let i = -n; i <= n; i++) {
+    for (let j = -n; j <= n; j++) {
+      const x = ex + i * TRAVEL_SEARCH_STEP, z = ez + j * TRAVEL_SEARCH_STEP
+      const d = Math.hypot(x - ex, z - ez)
+      if (d > TRAVEL_SEARCH_RADIUS || (best && d >= best.d) || !free(x, z)) continue
+      best = { x, z, d }
+    }
+  }
+  return best && { x: best.x, z: best.z, yaw: yawToward(best.x, best.z) }
 }

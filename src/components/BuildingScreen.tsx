@@ -5,13 +5,15 @@ import { BrandMark } from './BrandMark'
 import { LanguageSwitch } from './LanguageSwitch'
 
 interface BuildingScreenProps {
+  /** Generator zakończył — przycisk „Wejdź” i wszystkie etapy mogą być gotowe. */
+  ready?: boolean
   onEnterMuseum: () => void
   onEditAnswers: () => void
 }
 
 const STAGE_DELAY_MS = 140
 
-export function BuildingScreen({ onEnterMuseum, onEditAnswers }: BuildingScreenProps) {
+export function BuildingScreen({ ready = true, onEnterMuseum, onEditAnswers }: BuildingScreenProps) {
   const { t } = useTranslation()
   const [completedStages, setCompletedStages] = useState<number>(() => {
     if (
@@ -32,6 +34,10 @@ export function BuildingScreen({ onEnterMuseum, onEditAnswers }: BuildingScreenP
     return () => window.clearTimeout(timer)
   }, [completedStages])
 
+  useEffect(() => {
+    if (ready) setCompletedStages(4)
+  }, [ready])
+
   const stages = [
     t('building.stage.1'),
     t('building.stage.2'),
@@ -39,7 +45,7 @@ export function BuildingScreen({ onEnterMuseum, onEditAnswers }: BuildingScreenP
     t('building.stage.4'),
   ]
 
-  const isReady = completedStages >= 4
+  const isReady = ready && completedStages >= 4
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--color-bg-canvas)] text-[var(--color-text-primary)]">

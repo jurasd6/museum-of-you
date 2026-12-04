@@ -1,0 +1,97 @@
+import { useEffect, useRef } from 'react'
+import type { MuseumLayout } from '../core/schema'
+import { EYE_HEIGHT, type PlayerState } from '../camera'
+import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
+import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats } from '../rendering/MuseumScene'
+
+declare global {
+  interface Window {
+    __museumAppDebug?: {
+      ready: boolean
+      player: PlayerState
+      layoutSeed: number
+      exhibitIds: readonly string[]
+      stats: () => RenderStats
+      teleport: (x: number, z: number, yaw?: number) => void
+      returnToAtrium: () => void
+      inspect: (exhibitId: string) => void
+    }
+  }
+}
+
+export interface LiveSceneBindings {
+  readonly layout: MuseumLayout
+  readonly exhibitLabels: ExhibitLabels
+  readonly emptyRoomLabel: EmptyRoomLabels
+  readonly quality: Quality
+  readonly paused: boolean
+  readonly onInspect: (exhibitId: string) => void
+  readonly onNearestExhibitChange: (exhibitId: string | undefined) => void
+  readonly onPlayerChange: (state: PlayerState) => void
+  readonly onReady: (api: MuseumSceneApi) => void
+}
+
+/** Produkcyjna MuseumScene; w dev udostępnia `window.__museumAppDebug` (e2e, bez obchodzenia logiki gry). */
+export function LiveMuseumSceneSlot({
+  layout,
+  exhibitLabels,
+  emptyRoomLabel,
+  quality,
+  paused,
+  onInspect,
+  onNearestExhibitChange,
+  onPlayerChange,
+  onReady,
+}: LiveSceneBindings) {
+  const api = useRef<MuseumSceneApi | undefined>(undefined)
+  const onInspectRef = useRef(onInspect)
+  onInspectRef.current = onInspect
+
+  useEffect(() => {
+    if (import.meta.env.PROD) return
+    const debug = {
+      get ready() {
+        return api.current !== undefined
+      },
+      get player() {
+        return api.current?.getPlayer() ?? { x: NaN, z: NaN, yaw: 0, pitch: 0 }
+      },
+      layoutSeed: layout.seed,
+      exhibitIds: layout.exhibits.map(e => e.id),
+      stats: () => api.current?.getRenderStats() ?? { drawCalls: 0, triangles: 0, geometries: 0, textures: 0 },
+      teleport: (x: number, z: number, yaw?: number) => api.current?.teleport(x, z, yaw),
+      returnToAtrium: () => api.current?.returnToAtrium(),
+      inspect: (exhibitId: string) => onInspectRef.current(exhibitId),
+    }
+    window.__museumAppDebug = debug
+    return () => {
+      delete window.__museumAppDebug
+    }
+  }, [layout.seed])
+
+  return (
+    <MuseumScene
+      layout={layout}
+      labels={exhibitLabels}
+      emptyRoomLabel={emptyRoomLabel}
+      quality={quality}
+      paused={paused}
+      onInspect={id => {
+        api.current?.releasePointer()
+        onInspectRef.current(id)
+      }}
+      onNearestExhibitChange={onNearestExhibitChange}
+      onPlayerChange={onPlayerChange}
+      onReady={value => {
+        api.current = value
+        onReady(value)
+      }}
+    />
+  )
+}
+
+export const playerMapPosition = (state: PlayerState): [number, number, number] => [
+  state.x,
+  EYE_HEIGHT,
+  state.z,
+]

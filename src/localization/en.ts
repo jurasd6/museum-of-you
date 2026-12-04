@@ -23,6 +23,7 @@ export const en = {
   'landing.cta.primary': 'Build My Museum',
   'landing.cta.secondary': 'Explore a Demo Museum',
   'landing.cta.demoDisabledHint': 'Demo museum will be enabled once the 3D generator is connected.',
+  'landing.cta.demoExampleNote': 'Fictional example profile — not personal data.',
   'landing.hero.trust': 'Runs locally in your browser. No account, no sign-up, zero runtime AI.',
   'landing.preview.caption': 'Modern Gallery · Atrium architectural elevation',
   'landing.preview.ariaLabel': 'Architectural diagram of the Museum of You Atrium',
@@ -169,6 +170,19 @@ export const en = {
   'building.enter': 'Enter Museum',
   'building.catalog': 'View Text Catalog',
   'building.editAnswers': 'Edit answers',
+  'build.error.title': 'We could not build your museum',
+  'build.error.generation':
+    'The museum generator could not place all rooms for these answers. Your answers are safe on this device — try editing them slightly or building again.',
+  'build.error.validation':
+    'The museum we generated did not pass our consistency checks, so we did not open it. Your answers are safe on this device — try building again or edit them.',
+  'build.error.unexpected':
+    'Something unexpected happened while building your museum. Your answers are safe on this device — try building again.',
+  'build.error.retry': 'Build again',
+  'build.error.editAnswers': 'Edit answers',
+  'museum.noWebGl.title': 'The 3D view is not available here',
+  'museum.noWebGl.body':
+    'This browser or device cannot show the 3D museum (WebGL is unavailable). Everything is still here as text — open the text catalog to read every room and exhibit.',
+  'museum.noWebGl.openCatalog': 'Open text catalog',
 
   // Quick contract keys (src/core/quick.ts)
   'quick.name.label': 'Museum title',

@@ -10,6 +10,8 @@ import { LanguageSwitch } from './LanguageSwitch'
 
 interface LandingPageProps {
   onStartOnboarding: () => void
+  /** Fikcyjny profil example-full → budowanie → muzeum 3D (D-022). */
+  onExploreDemo?: () => void
   onResumeMuseum?: () => void
   hasSavedMuseum?: boolean
 }
@@ -31,6 +33,7 @@ const KIND_BADGE_CLASS = {
 
 export function LandingPage({
   onStartOnboarding,
+  onExploreDemo,
   onResumeMuseum,
   hasSavedMuseum = false,
 }: LandingPageProps) {
@@ -148,10 +151,15 @@ export function LandingPage({
 
               <button
                 type="button"
-                disabled
-                aria-disabled="true"
-                title={t('landing.cta.demoDisabledHint')}
-                className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-transparent px-5 py-2.5 text-sm font-medium text-[var(--color-text-muted)] opacity-65"
+                disabled={!onExploreDemo}
+                aria-disabled={!onExploreDemo}
+                title={onExploreDemo ? t('landing.cta.demoExampleNote') : t('landing.cta.demoDisabledHint')}
+                onClick={onExploreDemo}
+                className={
+                  onExploreDemo
+                    ? 'inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] px-5 py-2.5 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]'
+                    : 'inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border-subtle)] bg-transparent px-5 py-2.5 text-sm font-medium text-[var(--color-text-muted)] opacity-65'
+                }
               >
                 {t('landing.cta.secondary')}
               </button>

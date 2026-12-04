@@ -25,6 +25,7 @@ export const pl: Dictionary = {
   'landing.cta.primary': 'Zbuduj moje muzeum',
   'landing.cta.secondary': 'Zwiedź muzeum demo',
   'landing.cta.demoDisabledHint': 'Muzeum demo zostanie włączone po podpięciu generatora 3D.',
+  'landing.cta.demoExampleNote': 'Fikcyjny profil przykładowy — to nie są dane osobowe.',
   'landing.hero.trust': 'Działa lokalnie w przeglądarce. Bez konta, bez rejestracji, zero AI w tle.',
   'landing.preview.caption': 'Modern Gallery · Przekrój architektoniczny Atrium',
   'landing.preview.ariaLabel': 'Rysunek architektoniczny Atrium w Museum of You',
@@ -171,6 +172,19 @@ export const pl: Dictionary = {
   'building.enter': 'Wejdź do muzeum',
   'building.catalog': 'Otwórz katalog tekstowy',
   'building.editAnswers': 'Edytuj odpowiedzi',
+  'build.error.title': 'Nie udało się zbudować Twojego muzeum',
+  'build.error.generation':
+    'Generator muzeum nie zdołał rozmieścić wszystkich sal dla tych odpowiedzi. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj je lekko zmienić albo zbudować muzeum ponownie.',
+  'build.error.validation':
+    'Wygenerowane muzeum nie przeszło naszych kontroli spójności, więc go nie otworzyliśmy. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj zbudować je ponownie albo edytuj odpowiedzi.',
+  'build.error.unexpected':
+    'Podczas budowania muzeum wydarzyło się coś nieoczekiwanego. Twoje odpowiedzi są bezpieczne na tym urządzeniu — spróbuj zbudować muzeum ponownie.',
+  'build.error.retry': 'Zbuduj ponownie',
+  'build.error.editAnswers': 'Edytuj odpowiedzi',
+  'museum.noWebGl.title': 'Widok 3D jest tu niedostępny',
+  'museum.noWebGl.body':
+    'Ta przeglądarka lub to urządzenie nie potrafi pokazać muzeum 3D (brak WebGL). Wszystko jest nadal dostępne jako tekst — otwórz katalog tekstowy, aby przeczytać każdą salę i eksponat.',
+  'museum.noWebGl.openCatalog': 'Otwórz katalog tekstowy',
 
   // Quick contract keys (src/core/quick.ts)
   'quick.name.label': 'Tytuł muzeum',

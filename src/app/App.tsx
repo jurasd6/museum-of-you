@@ -1,7 +1,11 @@
+import { useEffect, useMemo } from 'react'
 import { useAppStore } from './store'
 import { useSettingsStore } from './settingsStore'
+import { useMuseumStore } from './museumStore'
+import { createMuseumSceneLabels } from './museumLabels'
 import { LandingPage } from '../components/LandingPage'
 import { BuildingScreen } from '../components/BuildingScreen'
+import { BuildErrorScreen } from '../components/BuildErrorScreen'
 import { MuseumView } from '../components/MuseumView'
 import { QuickOnboardingShell } from '../onboarding/QuickOnboardingShell'
 import { StepFields } from '../onboarding/StepFields'
@@ -14,6 +18,7 @@ import {
 import { validateStep } from '../onboarding/validateStep'
 import { useTranslation } from '../localization/useTranslation'
 import { QuickAnswersSchema } from '../core/quick'
+import { exampleProfiles } from '../museum/generator/fixtures/profiles'
 
 export function App() {
   const view = useAppStore(state => state.view)
@@ -28,15 +33,41 @@ export function App() {
   const finalizeOnboarding = useAppStore(state => state.finalizeOnboarding)
   const beginEditAnswers = useAppStore(state => state.beginEditAnswers)
   const resetOnboarding = useAppStore(state => state.resetOnboarding)
+  const profile = useAppStore(state => state.profile)
   const settings = useSettingsStore()
-  const { t } = useTranslation()
+  const museum = useMuseumStore(state => state.museum)
+  const buildError = useMuseumStore(state => state.error)
+  const buildMuseum = useMuseumStore(state => state.build)
+  const clearMuseumSession = useMuseumStore(state => state.clearSession)
+  const clearMuseumAll = useMuseumStore(state => state.clearAll)
+  const { t, num, locale } = useTranslation()
+
+  const sceneLabels = useMemo(() => createMuseumSceneLabels(locale, num), [locale, num])
+
+  useEffect(() => {
+    if (view !== 'building' || !profile || museum || buildError) return
+    buildMuseum(profile)
+  }, [view, profile, museum, buildError, buildMuseum])
 
   if (view === 'landing') {
     return (
       <LandingPage
         onStartOnboarding={() => {
           resetOnboarding()
+          clearMuseumAll()
           setView('onboarding')
+        }}
+        onExploreDemo={() => {
+          const demo = exampleProfiles.find(p => p.id === 'example-full')
+          if (!demo) return
+          clearMuseumAll()
+          resetOnboarding()
+          useAppStore.setState({
+            answers: demo.answers,
+            museumName: '',
+            profile: demo.profile,
+            view: 'building',
+          })
         }}
       />
     )
@@ -50,6 +81,7 @@ export function App() {
     const finishOrAdvance = () => {
       if (step >= TOTAL_QUICK_STEPS) {
         QuickAnswersSchema.parse(useAppStore.getState().answers)
+        clearMuseumSession()
         finalizeOnboarding()
         setView('building')
         return
@@ -98,9 +130,37 @@ export function App() {
   }
 
   if (view === 'building') {
+    if (buildError) {
+      return (
+        <BuildErrorScreen
+          code={buildError.code}
+          onRetry={() => {
+            if (profile) buildMuseum(profile)
+          }}
+          onEditAnswers={() => {
+            clearMuseumSession()
+            beginEditAnswers()
+          }}
+        />
+      )
+    }
     return (
       <BuildingScreen
+        ready={museum !== null}
         onEnterMuseum={() => setView('museum')}
+        onEditAnswers={() => {
+          clearMuseumSession()
+          beginEditAnswers()
+        }}
+      />
+    )
+  }
+
+  if (!museum) {
+    return (
+      <BuildingScreen
+        ready={false}
+        onEnterMuseum={() => setView('building')}
         onEditAnswers={beginEditAnswers}
       />
     )
@@ -111,13 +171,21 @@ export function App() {
   return (
     <MuseumView
       {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
+      layout={museum.layout}
+      liveScene={sceneLabels}
       settings={{
         mouseSensitivity: settings.mouseSensitivity,
         graphicsQuality: settings.graphicsQuality,
         reducedMotion: settings.reducedMotion,
       }}
-      onEditAnswers={beginEditAnswers}
-      onExitHome={() => setView('landing')}
+      onEditAnswers={() => {
+        clearMuseumSession()
+        beginEditAnswers()
+      }}
+      onExitHome={() => {
+        clearMuseumAll()
+        setView('landing')
+      }}
     />
   )
 }
