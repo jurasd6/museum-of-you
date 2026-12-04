@@ -47,7 +47,8 @@ describe('rejestr widoków ↔ definicje', () => {
       expect(model.height).toBeGreaterThan(0)
       expect(model.geometry.getAttribute('position').count).toBeLessThan(2000)
     }
-    expect(getObjectModel('nieznana')).toBe(getObjectModel('cup'))
+    expect(getObjectModel('nieznana')).toBe(getObjectModel('token'))
+    expect(getObjectModel('token').material).toBe('concrete')
   })
 
   it('E2-11-meshes: pizza i kilometre/km — merge BufferGeometry, nie cup', () => {
@@ -237,7 +238,12 @@ describe('E2-09 layouty i Scale Reveal', () => {
     expect(scale.count).toBeLessThanOrEqual(1000)
     expect(scale.heroZ).toBe(9.5)
     expect(scale.activity).toBe('coffee')
-    expect(scaleRoomLayout(exhibit, true, 1).activity).toBe('steps')
+    expect(scale.geometry).toBe('cup')
+    // F-15: steps nie dziedziczy geometry='cup' z eksponatu.
+    const stepsLayout = scaleRoomLayout(exhibit, true, 1)
+    expect(stepsLayout.activity).toBe('steps')
+    expect(stepsLayout.geometry).toBe('step')
+    expect(stepsLayout.geometry).not.toBe('cup')
     const mid = sampleScaleTransform(100)
     expect(mid.phase).toBe('out')
     expect(sampleScaleTransform(SCALE_TRANSFORM_TOTAL_MS).done).toBe(true)

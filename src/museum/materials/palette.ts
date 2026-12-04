@@ -21,7 +21,15 @@ export const MATERIAL_SPECS = {
   floor: { color: '#CFCBC4', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 },
   /** Beton: ściany akcentowe i portale (`concrete-accent`). */
   concrete: { color: '#B8B3AA', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 },
-  ceiling: { color: '#E3E0D9', roughness: 0.95, metalness: 0, envMapIntensity: 0.3 },
+  /** F-15: emissive na spodzie — hemiGround nie gasi tynku do oliwki. */
+  ceiling: {
+    color: '#E3E0D9',
+    roughness: 0.95,
+    metalness: 0,
+    envMapIntensity: 0.5,
+    emissive: '#E8E5DE',
+    emissiveIntensity: 0.22,
+  },
   oak: { color: '#B08B5E', roughness: 0.62, metalness: 0, envMapIntensity: 0.55 },
   steel: { color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 },
   brass: { color: '#A8844A', roughness: 0.32, metalness: 0.85, envMapIntensity: 0.9 },
@@ -47,12 +55,14 @@ export type MaterialId = keyof typeof MATERIAL_SPECS
 /** Światło (art direction §2 / E2-10d §6.2). */
 export const LIGHT_SPECS = {
   hemisphereSky: '#FFFDF8',
-  hemisphereGround: '#C8C2B8',
+  /** F-15: jaśniejszy bounce na spody (sufit), bez oliwkowego zgaszenia. */
+  hemisphereGround: '#D9D4CB',
   hemisphereSkyIntensity: 0.65,
   hemisphereGroundIntensity: 0.35,
   sun: '#FFF8EE',
   sunIntensity: 1.1,
-  spot: '#FFE6C7',
+  /** Ciepły, ale mniej pomarańczowy niż wcześniej — mniej „kartonu” na dębie. */
+  spot: '#FFF0DC',
   /** Bias cienia Directional (§6.2). */
   shadowBias: -0.00015,
   /** Skylight emissive High / Low. */

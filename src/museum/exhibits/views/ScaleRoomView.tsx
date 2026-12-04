@@ -67,12 +67,34 @@ export function ScaleRoomView({
   )
   const [w, h, d] = exhibit.size
 
-  const frame = useMemo(() => [
-    box(-w / 2 - 0.06, 0, -d / 2 - 0.06, w / 2 + 0.06, 0.1, d / 2 + 0.06),
-    box(-w / 2 - 0.05, 0.1, -d / 2 - 0.05, -w / 2, h, d / 2 + 0.05),
-    box(w / 2, 0.1, -d / 2 - 0.05, w / 2 + 0.05, h, d / 2 + 0.05),
-    box(-w / 2, h - 0.06, -d / 2 - 0.05, w / 2, h, d / 2 + 0.05),
-  ], [w, h, d])
+  /**
+   * F-15: wnęka galerii (tył/boki/strop) w tynku — bez stalowych płyt na bokach
+   * (wcześniej `steel` czytał się jak czarna pustka).
+   */
+  const backdrop = useMemo(() => {
+    const bh = Math.max(h + 0.5, 4.2)
+    const z0 = -d / 2
+    const z1 = d / 2 + 0.15
+    return [
+      box(-w / 2 - 0.12, 0, z0 - 0.1, w / 2 + 0.12, bh, z0),
+      box(-w / 2 - 0.12, 0, z0, -w / 2, bh, z1),
+      box(w / 2, 0, z0, w / 2 + 0.12, bh, z1),
+      box(-w / 2 - 0.12, bh - 0.1, z0 - 0.1, w / 2 + 0.12, bh, z1),
+      box(-w / 2 - 0.12, 0, z0 - 0.1, w / 2 + 0.12, 0.08, z1),
+    ]
+  }, [w, h, d])
+
+  /** Cienka stalowa listwa na krawędzi wnęki (nie pełne ściany). */
+  const frame = useMemo(() => {
+    const bh = Math.max(h + 0.5, 4.2)
+    const z0 = -d / 2
+    const z1 = d / 2 + 0.15
+    return [
+      box(-w / 2 - 0.14, 0, z0 - 0.02, -w / 2 - 0.1, bh, z1),
+      box(w / 2 + 0.1, 0, z0 - 0.02, w / 2 + 0.14, bh, z1),
+      box(-w / 2 - 0.14, bh - 0.04, z0 - 0.02, w / 2 + 0.14, bh, z1),
+    ]
+  }, [w, h, d])
 
   const hero = useMemo(() => {
     const s = layout.heroSize
@@ -165,6 +187,7 @@ export function ScaleRoomView({
 
   return (
     <group userData={{ reducedMotion: reduced, scaleReveal: 'use scaleRevealAt / sampleScaleReveal', quality }}>
+      <MergedBoxes boxes={backdrop} material="wall" />
       <MergedBoxes boxes={frame} material="steel" castShadow />
       <MergedBoxes boxes={scaleStrip.rail} material="concrete" />
       <MergedBoxes boxes={scaleStrip.brass} material="brass" />

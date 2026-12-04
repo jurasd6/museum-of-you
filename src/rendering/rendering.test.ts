@@ -181,8 +181,8 @@ describe('mergeBoxes', () => {
 describe('światło Modern Gallery', () => {
   it('wartości z art direction §2', () => {
     expect(LIGHT_SPECS).toMatchObject({
-      hemisphereSky: '#FFFDF8', hemisphereGround: '#C8C2B8', hemisphereSkyIntensity: 0.65, hemisphereGroundIntensity: 0.35,
-      sun: '#FFF8EE', sunIntensity: 1.1, spot: '#FFE6C7',
+      hemisphereSky: '#FFFDF8', hemisphereGround: '#D9D4CB', hemisphereSkyIntensity: 0.65, hemisphereGroundIntensity: 0.35,
+      sun: '#FFF8EE', sunIntensity: 1.1, spot: '#FFF0DC',
     })
   })
   it('kandydaci: światła point z layoutu; w salach bez nich reflektor przed eksponatem (rzeźba ma własny rig §6.2)', () => {
@@ -196,11 +196,22 @@ describe('światło Modern Gallery', () => {
     expect(lightCandidates({ ...layout, lights: layout.lights.filter(l => l.type === 'ambient') }).length)
       .toBe(layout.exhibits.length)
   })
-  it('reflektor na froncie eksponatu, pod sufitem', () => {
+  it('reflektor na froncie eksponatu, pod sufitem (F-15: prześwit od tynku)', () => {
     const e = layout.exhibits[0]!
     const p = exhibitSpotPosition(e, 4.2)
-    expect(p[1]).toBe(Math.min(SPOT_HEIGHT, 3.8))
+    expect(p[1]).toBeCloseTo(Math.min(SPOT_HEIGHT, 4.2 - 1.35))
+    expect(p[1]).toBeLessThanOrEqual(4.2 - 1.35)
     expect(Math.hypot(p[0] - e.position[0], p[2] - e.position[2])).toBeCloseTo(e.size[2] / 2 + 1.4)
+  })
+
+  it('F-15: światła layoutu blisko sufitu są opuszczane', () => {
+    const tall = {
+      ...layout,
+      lights: [{ roomId: 'atrium', type: 'point' as const, position: [12, 7.6, 12] as [number, number, number], color: '#fff', intensity: 1 }],
+    }
+    const [c] = lightCandidates(tall)
+    expect(c!.position[1]).toBeLessThan(7.6)
+    expect(c!.position[1]).toBeLessThanOrEqual(SPOT_HEIGHT)
   })
   it('pula: najbliższe w zasięgu, deterministycznie, ograniczona liczebnością', () => {
     const c = lightCandidates(layout)
@@ -240,7 +251,9 @@ describe('materiały', () => {
     expect(MATERIAL_SPECS.wall).toMatchObject({ color: '#EDEBE6', roughness: 0.9, metalness: 0, envMapIntensity: 0.35 })
     expect(MATERIAL_SPECS.floor).toMatchObject({ color: '#CFCBC4', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 })
     expect(MATERIAL_SPECS.concrete.color).toBe('#B8B3AA')
-    expect(MATERIAL_SPECS.ceiling).toMatchObject({ color: '#E3E0D9', roughness: 0.95, envMapIntensity: 0.3 })
+    expect(MATERIAL_SPECS.ceiling).toMatchObject({
+      color: '#E3E0D9', roughness: 0.95, envMapIntensity: 0.5, emissive: '#E8E5DE', emissiveIntensity: 0.22,
+    })
     expect(MATERIAL_SPECS.oak).toMatchObject({ color: '#B08B5E', roughness: 0.62, envMapIntensity: 0.55 })
     expect(MATERIAL_SPECS.steel).toMatchObject({ color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 })
     expect(MATERIAL_SPECS.brass).toMatchObject({ color: '#A8844A', roughness: 0.32, metalness: 0.85, envMapIntensity: 0.9 })

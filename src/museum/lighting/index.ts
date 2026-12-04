@@ -38,31 +38,52 @@ export interface LightCandidate {
   readonly intensity: number
 }
 
-export const SPOT_HEIGHT = 3.6
+/** Wysokość reflektora nad podłogą — nisko pod sufitem, żeby nie robić plam na tynku (F-15). */
+export const SPOT_HEIGHT = 2.9
 export const SPOT_FRONT_OFFSET = 1.4
 /** Zasięg reflektora (m) i odległość, powyżej której pula go nie bierze. */
-export const SPOT_DISTANCE = 9
+export const SPOT_DISTANCE = 7.5
 export const SPOT_MAX_PICK_DISTANCE = 16
+/** Minimalny prześwit światła punktowego pod sufitem (m) — F-15: mniej plam na tynku. */
+export const SPOT_CEILING_CLEARANCE = 1.35
+
+/** Opuszcza Y reflektora pod sufit, żeby PointLight nie wypalał tynku. */
+export function clampSpotHeight(y: number, ceilingHeight: number): number {
+  const maxY = Math.min(SPOT_HEIGHT, ceilingHeight - SPOT_CEILING_CLEARANCE)
+  return Math.min(y, Math.max(1.8, maxY))
+}
 
 /** Światło przed eksponatem: na osi jego frontu (lokalne +Z obrócone o yaw), pod sufitem. */
 export function exhibitSpotPosition(exhibit: Exhibit, ceilingHeight: number): Vec3 {
   const [x, , z] = exhibit.position
   const front = exhibit.size[2] / 2 + SPOT_FRONT_OFFSET
-  return [x + Math.sin(exhibit.yaw) * front, Math.min(SPOT_HEIGHT, ceilingHeight - 0.4), z + Math.cos(exhibit.yaw) * front]
+  return [x + Math.sin(exhibit.yaw) * front, clampSpotHeight(SPOT_HEIGHT, ceilingHeight), z + Math.cos(exhibit.yaw) * front]
 }
 
 /**
  * Kandydaci: światła `point` z layoutu; w salach, które żadnego nie mają, reflektor przed każdym eksponatem.
  * Światła `ambient` z layoutu pomijamy — światło ogólne to półkula (art direction §2).
+ * F-15: Y layoutu jest opuszczane pod sufit (generator nadal stawia h−0.4).
  */
 export function lightCandidates(layout: Layout): LightCandidate[] {
   const points = layout.lights.filter(l => l.type === 'point')
   const lit = new Set(points.map(l => l.roomId))
-  const out: LightCandidate[] = points.map((l, i) => ({ id: `layout.${i}`, roomId: l.roomId, position: l.position, color: l.color, intensity: l.intensity }))
   const heightOf = (roomId: string) => layout.modules.find(m => m.roomId === roomId)?.height ?? 4.2
+  const out: LightCandidate[] = points.map((l, i) => {
+    const h = heightOf(l.roomId)
+    const [x, y, z] = l.position
+    return {
+      id: `layout.${i}`,
+      roomId: l.roomId,
+      position: [x, clampSpotHeight(y, h), z] as Vec3,
+      color: l.color,
+      // Lekko ciszej przy suficie — mniej jaskrawych plam (F-15).
+      intensity: l.intensity * 0.82,
+    }
+  })
   for (const exhibit of layout.exhibits) {
     if (lit.has(exhibit.roomId)) continue
-    out.push({ id: `exhibit.${exhibit.id}`, roomId: exhibit.roomId, position: exhibitSpotPosition(exhibit, heightOf(exhibit.roomId)), color: LIGHT_SPECS.spot, intensity: 1 })
+    out.push({ id: `exhibit.${exhibit.id}`, roomId: exhibit.roomId, position: exhibitSpotPosition(exhibit, heightOf(exhibit.roomId)), color: LIGHT_SPECS.spot, intensity: 0.85 })
   }
   // Rzeźba atrium ma własny rig §6.2 (AtriumSculpture) — nie dublujemy w puli.
   return out
