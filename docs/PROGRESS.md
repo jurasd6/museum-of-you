@@ -98,6 +98,12 @@
 - **F-13 przyjęte** (`cac6c7d` z `166205b`): guest.refreshNotice widoczny też w trybie Foto (górny pas kadru, DOM-only — nie trafia do eksportu); bez nowych kluczy i18n. Na main vitest **544/544**, e2e slice-flow+mobile **10/10**. **R-03 zamknięte w całości** (W1, W2, D1, D2) — MVP code-complete; pozostała tylko publikacja #21 (czeka na zgodę użytkownika).
 - **Bezpośredni commit użytkownika** (`2226b69`, 19:30): `reducedMotion` nie blokuje już chodzenia po muzeum (wygasza tylko animacje/choreografie). typecheck✓, museumView+app **33/33**; e2e **10/10** objęło zmianę.
 
+## 2026-12-04 — wznowienie po przeglądzie E3-07
+
+- F-19 scalone na `main` (`8bac027`). Cień ma łagodniejszą krawędź, oprawa lampy omija świetlik, a ślad stopy otrzymał piętę i wyraźne przedstopie. Na scaleniu przeszło sprawdzanie typów, 587 testów jednostkowych oraz 15 testów przeglądarkowych obejmujących zwiedzanie, obsługę dotykową, ograniczenie animacji i limity wydajności dla trzech poziomów jakości.
+- W [kadrze startowym demo](reviews/E3-07/02-demo-atrium.png) ciemna tablica zasłania środek rzeźby. World ustala, do którego eksponatu należy tablica, i poprawia jej położenie. Mobile przygotowuje test widoczności z wejścia dla komputera i telefonu. Po poprawce atrium World dopracuje wygląd półek i obiektów w Scale Room według audytu P1/P2.
+- F-20 pozostaje otwarte. Frontend kończy komunikat o uszkodzonym linku przy aktywnej sesji prywatnej. Po integracji tych zmian Reviewer ponownie sprawdzi 21 punktów MVP.
+
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
