@@ -5,7 +5,7 @@ import { futureRevealProgress } from '../../../accessibility/exhibitMotion'
 import { FUTURE_HORIZONS } from '../../../statistics'
 import { MergedBoxes } from '../../../rendering/MergedBoxes'
 import { PlaqueStand } from './Plaque'
-import { box } from './shared'
+import { box, prefersReducedMotion } from './shared'
 import type { ExhibitViewProps } from './types'
 
 function ratePerDayFromExhibit(
@@ -23,7 +23,7 @@ function ratePerDayFromExhibit(
   return Math.max(0, params?.rate.value ?? 0)
 }
 
-/** Pięć filarów horyzontów 1–50 lat; wybrany horyzont z params.years. Przy reducedMotion — pełna wysokość od razu. */
+/** Pięć filarów horyzontów 1–50 lat; wybrany horyzont z params.years. Przy reducedMotion / OS reduce-motion — pełna wysokość od razu. */
 export function FutureScenarioView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
   const params = exhibit.params?.type === 'future-scenario' ? exhibit.params : undefined
   const selectedYears = params?.years ?? 10
@@ -31,6 +31,8 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
   const base = useMemo(() => [box(-w / 2, 0, -d / 2, w / 2, 0.25, d / 2)], [w, d])
   const pillarsRef = useRef<Group>(null)
   const elapsed = useRef(0)
+  // Jak ScaleRoomView / AtriumSculpture: prop ustawień ∪ prefers-reduced-motion (R-02 D1).
+  const reduced = reducedMotion || prefersReducedMotion()
 
   const pillars = useMemo(() => {
     const rate = ratePerDayFromExhibit(exhibit, selectedYears)
@@ -70,7 +72,8 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
 
   useFrame((_, dt) => {
     if (!pillarsRef.current) return
-    if (reducedMotion) {
+    // Na żywo: zmiana OS mid-session bez resetSettings też zatrzymuje narastanie.
+    if (reducedMotion || prefersReducedMotion()) {
       pillarsRef.current.scale.set(1, 1, 1)
       return
     }
@@ -80,10 +83,10 @@ export function FutureScenarioView({ exhibit, label, reducedMotion = false }: Ex
   })
 
   return (
-    <group userData={{ reducedMotion }}>
+    <group userData={{ reducedMotion: reduced }}>
       <MergedBoxes boxes={base} material="plinthDark" castShadow />
       <MergedBoxes boxes={ticks} material="brass" />
-      <group ref={pillarsRef} scale={reducedMotion ? [1, 1, 1] : [1, 0.02, 1]}>
+      <group ref={pillarsRef} scale={reduced ? [1, 1, 1] : [1, 0.02, 1]}>
         {pillars.map(p => (
           <group key={p.years}>
             <MergedBoxes boxes={p.base} material={p.selected ? 'brass' : 'oak'} castShadow />
