@@ -3,6 +3,8 @@
 Silnik zwraca w `Statistic.method` wyłącznie klucz i18n. Teksty dodaje Frontend w `localization/{en,pl}`.
 Wartości liczbowe pokazuje UI z `Statistic.inputs` (klucz, wartość, jednostka). Silnik zwraca wartości dokładne — zaokrągla UI.
 
+Nawyki Quick `pizza` (sztuki/dzień) i `km` (km/dzień) używają tych samych metod co kawa (`habit-total`, `rate-declared`, `year-total`); etykiety `quick.pizza.*` / `quick.km.*` dodaje Frontend (E2-11b).
+
 ## Metody
 
 | Klucz | PL | EN |

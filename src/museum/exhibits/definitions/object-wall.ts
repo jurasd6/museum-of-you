@@ -22,8 +22,10 @@ export const objectKinds: Readonly<Record<string, ObjectKind>> = {
   'coffee.total': { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['count'] },
   'tea.total': { geometry: 'teacup', pitch: [0.10, 0.11], objectsPerUnit: 1, units: ['count'] },
   'water.total': { geometry: 'glass', pitch: [0.09, 0.11], objectsPerUnit: 1, units: ['count'] },
+  'pizza.total': { geometry: 'pizza', pitch: [0.12, 0.10], objectsPerUnit: 1, units: ['count'] },
   'reading-pages.total': { geometry: 'page', pitch: [0.08, 0.11], objectsPerUnit: 1, units: ['page', 'count'] },
   'steps.total': { geometry: 'step', pitch: [0.09, 0.11], objectsPerUnit: 1, units: ['step', 'count'] },
+  'km.total': { geometry: 'kilometre', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['km'] },
 }
 const fallbackKind: ObjectKind = { geometry: 'cup', pitch: [0.10, 0.12], objectsPerUnit: 1, units: ['count'] }
 

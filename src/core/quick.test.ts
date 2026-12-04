@@ -8,7 +8,8 @@ const asOf = '2026-12-03'
 const full: QuickAnswers = {
   age: { min: 25, max: 34 }, sleep: { value: 7.5 }, 'work-study': { value: 8, daysPerWeek: 5 },
   screen: { value: 4.5, duringWorkStudy: true }, coffee: { value: 2, fromAge: 18 }, tea: { value: 1, fromAge: 12 },
-  water: { value: 6, fromAge: 0 }, 'reading-pages': { value: 15, fromAge: 12 }, steps: { value: 7500, fromAge: 10 },
+  water: { value: 6, fromAge: 0 }, pizza: { value: 0.5, fromAge: 16 },
+  'reading-pages': { value: 15, fromAge: 12 }, steps: { value: 7500, fromAge: 10 }, km: { value: 5, fromAge: 12 },
   music: { value: 1.5, inBackground: false }, movement: { value: 3 },
   interests: ['travel', 'books'], travel: 'few-per-year', style: 'modern-gallery',
 }
@@ -16,7 +17,7 @@ const full: QuickAnswers = {
 describe('Quick → ProfileInput v1 → Quick', () => {
   it('zachowuje wszystkie potwierdzone odpowiedzi i jednostki po obiegu JSON', () => {
     const profile = quickAnswersToProfile(full, asOf)
-    expect(profile.activities).toHaveLength(10)
+    expect(profile.activities).toHaveLength(12)
     expect(profile).toMatchObject({
       age: { min: 25, max: 34 }, overlaps: { screenDuringWorkStudy: true, musicInBackground: false },
       interests: full.interests, travel: full.travel, style: full.style,
@@ -86,10 +87,21 @@ describe('Quick → ProfileInput v1 → Quick', () => {
     if (coffee.axis === 'age') coffee.period.breaks.push({ start: 20, end: 21 })
     expect(() => profileToQuickAnswers(profile)).toThrow('quick.edit.unsupportedRecord')
   })
-  it('D-017 zawiera 11 unikatowych sum i dzienną stawkę dla każdej aktywności Quick', () => {
-    expect(SLICE_STATISTIC_IDS).toHaveLength(21)
-    expect(new Set(SLICE_STATISTIC_IDS).size).toBe(21)
+  it('D-017 zawiera unikatowe sumy i dzienną stawkę dla każdej aktywności Quick (w tym pizza i km)', () => {
+    expect(SLICE_STATISTIC_IDS).toHaveLength(25)
+    expect(new Set(SLICE_STATISTIC_IDS).size).toBe(25)
     for (const id of Object.keys(QUICK_ACTIVITIES)) expect(SLICE_STATISTIC_IDS).toContain(`${id}.rate`)
     expect(SLICE_STATISTIC_IDS).toContain('life.days')
+    expect(SLICE_STATISTIC_IDS).toEqual(expect.arrayContaining(['pizza.total', 'pizza.rate', 'km.total', 'km.rate']))
+  })
+  it('pizza i km: count/dzień i km/dzień z fromAge jak inne nawyki', () => {
+    const profile = quickAnswersToProfile({ age: 30, pizza: { value: 1, fromAge: 18 }, km: { value: 8, fromAge: 16 } }, asOf)
+    expect(profile.activities.find(a => a.id === 'pizza')).toMatchObject({
+      activity: 'pizza', frequency: { value: 1, unit: 'count', per: 'day' }, period: { start: 18 },
+    })
+    expect(profile.activities.find(a => a.id === 'km')).toMatchObject({
+      activity: 'km', frequency: { value: 8, unit: 'km', per: 'day' }, period: { start: 16 },
+    })
+    expect(profileToQuickAnswers(profile)).toEqual({ age: 30, pizza: { value: 1, fromAge: 18 }, km: { value: 8, fromAge: 16 } })
   })
 })

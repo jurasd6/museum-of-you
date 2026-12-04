@@ -50,11 +50,14 @@ describe('rejestr widoków ↔ definicje', () => {
 })
 
 describe('układ ściany przedmiotów', () => {
-  const kinds: [string, string][] = [['coffee.total', 'cup'], ['tea.total', 'teacup'], ['water.total', 'glass'], ['reading-pages.total', 'page'], ['steps.total', 'step']]
+  const kinds: [string, string][] = [
+    ['coffee.total', 'cup'], ['tea.total', 'teacup'], ['water.total', 'glass'], ['pizza.total', 'pizza'],
+    ['reading-pages.total', 'page'], ['steps.total', 'step'], ['km.total', 'kilometre'],
+  ]
   const counts = [0, 1, 16, 17, 2000, 2001, 10_037, 20_001, 1_000_000, 70_000_000]
   for (const [id, geometry] of kinds) {
     it.each(counts)(`${id}: ${geometry}, liczba %i — niezmiennik, granice panelu, brak nakładania`, count => {
-      const exhibit = made('object-wall', stat(id, count))
+      const exhibit = made('object-wall', stat(id, count, id.startsWith('km.') ? 'km' : 'count'))
       const layout = objectWallLayout(exhibit)
       const { scale } = layout
       const [w, h] = exhibit.size

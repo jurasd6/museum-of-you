@@ -24,6 +24,22 @@ describe('§9 przykład kawy', () => {
   })
 })
 
+describe('E2-11 pizza i km', () => {
+  it('pizza jak kawa: suma od fromAge, rate, brak year-total przy znanym początku', () => {
+    const s = get({ pizza: { value: 1, fromAge: 18 }, age: 25 }, 'pizza.total')
+    expect(s).toMatchObject({ value: 7 * 365.25, unit: 'count', kind: 'estimate', method: 'stat.method.habit-total', source: 'declared.pizza' })
+    expect(get({ pizza: { value: 1, fromAge: 18 }, age: 25 }, 'pizza.rate')).toMatchObject({ value: 1, unit: 'count', kind: 'fact' })
+    expect(get({ pizza: { value: 1, fromAge: 18 }, age: 25 }, 'pizza.year-total')).toBeUndefined()
+    expect(get({ pizza: { value: 1 } }, 'pizza.year-total')).toMatchObject({ value: 365.25, unit: 'count' })
+  })
+  it('km/dzień: suma w km, scaleCandidates → geometria kilometre, porównanie wymiarowe', () => {
+    const total = get({ km: { value: 10, fromAge: 20 }, age: 30 }, 'km.total')
+    expect(total).toMatchObject({ value: 10 * 10 * 365.25, unit: 'km', kind: 'estimate', method: 'stat.method.habit-total', source: 'declared.km' })
+    expect(get({ km: { value: 10, fromAge: 20 }, age: 30 }, 'km.rate')).toMatchObject({ value: 10, unit: 'km', kind: 'fact' })
+    expect(compareStatistic(total!)).toMatchObject({ unit: 'count', source: expect.stringMatching(/^ref\./) })
+  })
+})
+
 describe('wiek', () => {
   it('przedział → środek przedziału jako ujawnione założenie (estimate)', () => {
     const answers: QuickAnswers = { age: { min: 25, max: 34 }, coffee: { value: 2, fromAge: 18 } }

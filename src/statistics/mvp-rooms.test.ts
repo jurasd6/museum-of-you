@@ -112,4 +112,15 @@ describe('future and scale rooms', () => {
     expect(scaleCandidates({ ...stats, values: [...stats.values].reverse() })).toEqual(list)
     expect(scaleCandidates(data({ age: 30, 'work-study': { value: 8 } }).stats)).toEqual([])
   })
+  it('pizza i km trafiają na ścianę przedmiotów jak kawa', () => {
+    const { stats } = data({ age: 30, pizza: { value: 1, fromAge: 18 }, km: { value: 5, fromAge: 16 }, coffee: { value: 2, fromAge: 18 } })
+    const list = scaleCandidates(stats)
+    expect(list.find(c => c.activity === 'pizza')).toMatchObject({
+      period: 'activity-total', suggestedType: 'pizza', statistic: { id: 'pizza.total', unit: 'count' },
+    })
+    expect(list.find(c => c.activity === 'km')).toMatchObject({
+      period: 'activity-total', suggestedType: 'kilometre', statistic: { id: 'km.total', unit: 'km' },
+    })
+    expect(list.find(c => c.activity === 'coffee')?.suggestedType).toBe('cup')
+  })
 })
