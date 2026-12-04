@@ -34,7 +34,8 @@ export function ObjectStackView({ exhibit, label, quality = 'high' }: ExhibitVie
     box(1.14, 0.22, -1.14, 1.22, 0.28, 1.14),
   ], [])
   const model = getObjectModel(layout.geometry, quality === 'high' ? 'high' : quality)
-  const useBlocks = layout.geometry === 'page' || layout.arrangement === 'volume' || layout.fullModels > 200
+  // Audyt §5: stos z widocznym typem jednostki; bloki tylko przy bardzo dużym count (grzbiety/ryzy).
+  const useBlocks = layout.arrangement === 'volume' && layout.fullModels > 400
   const geo = useBlocks ? blockGeo(layout.blockW, layout.blockH, layout.blockD) : model.geometry
   const material = useBlocks ? (layout.geometry === 'page' ? 'paper' : 'oak') : model.material
   const sampleZ = 1.15
@@ -48,7 +49,7 @@ export function ObjectStackView({ exhibit, label, quality = 'high' }: ExhibitVie
       <mesh
         geometry={model.geometry}
         material={materials[model.material]}
-        position={[1.05, 0.25, sampleZ]}
+        position={[1.05, 0.25 + model.height / 2, sampleZ]}
         castShadow
       />
       {label && <PlaqueStand label={label} position={[1.35, 0, 1.1]} />}

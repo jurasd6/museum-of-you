@@ -49,6 +49,7 @@ describe('rejestr widoków ↔ definicje', () => {
     }
     expect(getObjectModel('nieznana')).toBe(getObjectModel('token'))
     expect(getObjectModel('token').material).toBe('concrete')
+    expect(getObjectModel('nieznana')).not.toBe(getObjectModel('cup'))
   })
 
   it('E2-11-meshes: pizza i kilometre/km — merge BufferGeometry, nie cup', () => {
@@ -239,11 +240,17 @@ describe('E2-09 layouty i Scale Reveal', () => {
     expect(scale.heroZ).toBe(9.5)
     expect(scale.activity).toBe('coffee')
     expect(scale.geometry).toBe('cup')
-    // F-15: steps nie dziedziczy geometry='cup' z eksponatu.
-    const stepsLayout = scaleRoomLayout(exhibit, true, 1)
-    expect(stepsLayout.activity).toBe('steps')
-    expect(stepsLayout.geometry).toBe('step')
-    expect(stepsLayout.geometry).not.toBe('cup')
+    expect(scale.shelves.length).toBeGreaterThan(0)
+    expect(scale.positions[2]).toBeCloseTo(scale.faceZ + scale.shelfDepth * 0.45, 5)
+    // Jedna warstwa głębokości (ściana półek, nie matryca 3D).
+    const zs = new Set<number>()
+    for (let i = 0; i < scale.count; i++) zs.add(scale.positions[3 * i + 2]!)
+    expect(zs.size).toBe(1)
+    // F-15 / E3-03: steps nie dziedziczy geometry='cup' z eksponatu.
+    const steps = scaleRoomLayout(exhibit, true, 1)
+    expect(steps.activity).toBe('steps')
+    expect(steps.geometry).toBe('step')
+    expect(steps.geometry).not.toBe('cup')
     const mid = sampleScaleTransform(100)
     expect(mid.phase).toBe('out')
     expect(sampleScaleTransform(SCALE_TRANSFORM_TOTAL_MS).done).toBe(true)

@@ -26,8 +26,8 @@ export function atriumCenter(layout: Pick<MuseumLayout, 'rooms' | 'modules'>): {
 }
 
 /**
- * Rzeźba Atrium E2-10 / E2-18 (§6): `layout.sculpture`, LOD tris Low≤2k, dual rings ±0.05/−0.03.
- * Low: PointLight fill; Med/High: SpotLight bez shadow. Animacja tylko gdy `!reducedMotion`.
+ * Rzeźba Atrium E3-03 totem (§3.4 / audyt §1): cylindry dąb/beton + pierścienie mosiądz.
+ * LOD tris Low≤2k; Low fill / Med+High spot; animacja pierścieni gdy `!reducedMotion`.
  */
 export function AtriumSculpture({
   layout,
@@ -91,9 +91,7 @@ export function AtriumSculpture({
 
       {plan.pieces.map((p, i) => (
         <mesh key={i} position={[0, p.y + p.height / 2, 0]} rotation={[0, p.yaw, 0]} material={m[p.material]} castShadow receiveShadow>
-          {p.shape === 'box'
-            ? <boxGeometry args={[p.width, p.height, p.width * 0.92]} />
-            : <cylinderGeometry args={[p.width / 2 * 0.92, p.width / 2, p.height, lod.pieceRadial]} />}
+          <cylinderGeometry args={[p.width / 2 * 0.92, p.width / 2, p.height, lod.pieceRadial]} />
         </mesh>
       ))}
 

@@ -15,7 +15,13 @@ import { atriumCenter } from './AtriumSculpture'
 import { mergeBoxes } from './boxes'
 import { createFixtureLayout, fixtureStatistics } from './fixtures/museum-fixture'
 import { DEFAULT_QUALITY, QUALITY_PRESETS } from './quality'
-import { SCULPTURE_MAX_HEIGHT, SCULPTURE_MIN_HEIGHT, SCULPTURE_LEVELS, sculpturePlan } from './sculpture'
+import {
+  SCULPTURE_DEFAULT_HEIGHT,
+  SCULPTURE_DEFAULT_LEVELS,
+  SCULPTURE_MAX_HEIGHT,
+  SCULPTURE_MIN_HEIGHT,
+  sculpturePlan,
+} from './sculpture'
 
 const layout = createFixtureLayout()
 const idle: MovementInput = { forward: 0, strafe: 0, lookYaw: 0, lookPitch: 0, sprint: false, interact: false }
@@ -297,7 +303,12 @@ describe('rzeźba atrium', () => {
     expect(sculpturePlan(1, 1).height).toBeGreaterThanOrEqual(SCULPTURE_MIN_HEIGHT)
     expect(sculpturePlan(1, 500).height).toBe(SCULPTURE_MAX_HEIGHT)
     expect(sculpturePlan(1, 60).height).toBeGreaterThan(sculpturePlan(1, 20).height)
-    expect(sculpturePlan(7, 30).pieces).toHaveLength(SCULPTURE_LEVELS)
+    expect(sculpturePlan(7, undefined).height).toBe(SCULPTURE_DEFAULT_HEIGHT)
+    expect(sculpturePlan(7, undefined).pieces).toHaveLength(SCULPTURE_DEFAULT_LEVELS)
+    expect(sculpturePlan(7, 30).pieces.every(p => p.shape === 'cylinder')).toBe(true)
+    expect(sculpturePlan(7, 30).pieces.every(p => p.material === 'oak' || p.material === 'concrete')).toBe(true)
+    expect(sculpturePlan(7, 30).rings.length).toBeGreaterThanOrEqual(2)
+    expect(sculpturePlan(7, 30).rings.length).toBeLessThanOrEqual(3)
   })
   it('stoi w środku modułu atrium', () => {
     expect(atriumCenter(layout)).toEqual({ x: 12, z: 12 })
