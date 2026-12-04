@@ -302,7 +302,8 @@ export function MuseumView({
     : (playerPosition ?? currentRoom?.entrance ?? layout.spawn)
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
   const scenePaused = overlay !== 'none' || Boolean(activeExhibit) || photoMode
-  const movementPaused = scenePaused || settings.reducedMotion
+  // Ograniczenie animacji nie może blokować chodzenia — wygasza tylko animacje i choreografie.
+  const movementPaused = scenePaused
   const sceneQuality = resolveQuality(settings.graphicsQuality, { touch: touchControls })
 
   useEffect(() => {
