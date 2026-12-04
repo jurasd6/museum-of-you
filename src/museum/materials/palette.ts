@@ -12,6 +12,8 @@ export interface MaterialSpec {
   readonly emissiveIntensity?: number
   readonly transparent?: boolean
   readonly opacity?: number
+  /** E3-12: dwubarwne modele w jednym materiale (kolor wierzchołków × `color`). */
+  readonly vertexColors?: boolean
 }
 
 export const MATERIAL_SPECS = {
@@ -47,6 +49,10 @@ export const MATERIAL_SPECS = {
   waterLow: { color: '#9AC2D6', roughness: 0.35, metalness: 0.05, envMapIntensity: 0.85 },
   paper: { color: '#F7F6F2', roughness: 0.92, metalness: 0, envMapIntensity: 0.2 },
   step: { color: '#3B3F44', roughness: 0.6, metalness: 0.05, envMapIntensity: 0.3 },
+  /** E3-12: odlew gipsowy z ciemną inkrustacją (ślad stopy) — kolory w wierzchołkach. */
+  castRelief: { color: '#FFFFFF', roughness: 0.78, metalness: 0, envMapIntensity: 0.3, vertexColors: true },
+  /** E3-12: zadrukowana kartka (linie tekstu, ośla ucho) — kolory w wierzchołkach. */
+  paperPrinted: { color: '#FFFFFF', roughness: 0.9, metalness: 0, envMapIntensity: 0.2, vertexColors: true },
   screen: { color: '#1C232B', roughness: 0.55, metalness: 0.1, emissive: '#4A7499', emissiveIntensity: 0.08, envMapIntensity: 0.35 },
 } as const satisfies Record<string, MaterialSpec>
 

@@ -116,7 +116,19 @@ export function ScaleRoomView({
     const s = layout.heroSize
     const z = layout.heroZ
     const ph = layout.heroPlinthHeight
-    return [box(-s / 2, 0, z - s / 2, s / 2, ph, z + s / 2)]
+    // E3-12 (audyt §3): cofnięty cokół 6 cm (cień-szczelina przy posadzce) zamiast pełnego czarnego pudła.
+    return [
+      box(-s / 2 + 0.03, 0, z - s / 2 + 0.03, s / 2 - 0.03, 0.06, z + s / 2 - 0.03),
+      box(-s / 2, 0.06, z - s / 2, s / 2, ph, z + s / 2),
+    ]
+  }, [layout.heroSize, layout.heroZ, layout.heroPlinthHeight])
+
+  /** Mosiężna listwa na górnej krawędzi cokołu Hero — odcina eksponat od ciemnej bryły. */
+  const heroTrim = useMemo(() => {
+    const s = layout.heroSize / 2 + 0.006
+    const z = layout.heroZ
+    const ph = layout.heroPlinthHeight
+    return [box(-s, ph - 0.018, z - s, s, ph - 0.004, z + s)]
   }, [layout.heroSize, layout.heroZ, layout.heroPlinthHeight])
 
   const scaleStrip = useMemo(() => {
@@ -215,7 +227,7 @@ export function ScaleRoomView({
           geometry={matrixModel.geometry}
           material={matrixMaterial}
           positions={layout.positions}
-          scale={layout.unitsPerModel >= 100 ? 2.2 : 1}
+          scale={layout.itemScale}
           tint={0.07}
           castShadow
         />
@@ -223,6 +235,7 @@ export function ScaleRoomView({
 
       <group ref={heroRef}>
         <MergedBoxes boxes={hero} material="plinthDark" castShadow />
+        <MergedBoxes boxes={heroTrim} material="brass" />
         <mesh
           geometry={heroModel.geometry}
           material={materials[heroModel.material]}
