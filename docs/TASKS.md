@@ -28,7 +28,7 @@ Pakiety S1–S5 wg `docs/ARCHITECTURE.md` §8. Agenci Claude pracują po kolei (
 | E1-05 | S5 faza A: landing, Quick onboarding (9 kroków, pomijanie), i18n EN/PL, powłoka aplikacji i stan sesji | 10 Frontend | E1-00 (onboarding) | done (scalone f98148a) |
 | E1-06 | S5 faza B: integracja przebiegu odpowiedzi → statystyki → generator → scena → panel eksponatu (MuseumScene w slocie MuseumView) | 5+7+9 World (Frontend zajęty E2-08) | E1-01, E1-03, E1-04, E1-05 | done (scalone merge E1-06, commit 4f6421a) |
 | E1-07 | QA: e2e przejścia slice'a (3 sale, ruch kamery, panel), testy przekrojowe | 16 QA | E1-06 | todo |
-| E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | todo |
+| E1-08 | Niezależne code review slice'a | 17 Reviewer | E1-06 | in-progress (prep, D-028; start Tworzyciel) |
 | E1-09 | Dane skali: polityka zaokrągleń, rozciągłość kolekcji, nowe referencje porównań ze źródłami, `scaleStory` dla tabliczek i Scale Room | 8 Statistics | E1-01 | done (scalone 6e21563) |
 | E1-10 | Przygotowanie integracji: poprawki landingu (bez tekstów deweloperskich), tłumaczenia metod statystyk, panel eksponatu, tekstowy katalog eksponatów | 10 Frontend | E1-05, E1-01 | done (scalone 38275a4) |
 
@@ -48,8 +48,9 @@ Prace przygotowawcze etapu 2 (start wcześniej, żeby agenci nie stali):
 | E2-05 | Generator MVP: 6 sal (future, scale), 17 typów eksponatów z params, rzeźba atrium, cokoły i korytarz godzin w kolizjach, GENERATOR_VERSION 2, DEMO_PROFILE | 4 Generator | E2-04, E2-06 | done (scalone 7f92414) |
 | E2-06 | Specyfikacja wizualna sal i 17 instalacji MVP, choreografia Scale Room, kadry marketingowe → `docs/design/installations-mvp.md` | 2 Designer | E1-03 | done (scalone bd53dd4) |
 | R-01 | Niezależne review scalonych modułów: generator/layout, statistics, storage/sharing (bezpieczeństwo), physics → `docs/reviews/R-01.md` | 17 Reviewer | E1-03, E2-03 | done (scalone f7168be: 0 krytycznych, 7 ważnych, 2 drobne) |
-| E2-07 | Sterowanie dotykowe (joystick, rozglądanie, przyciski) → MovementInput, tryb dostępności bez FPP (nawigacja do sal/eksponatów) | 11 Mobile | E1-02 | done (scalone 4ecdbfc; podpięcie do sceny po E1-06) |
+| E2-07 | Sterowanie dotykowe (joystick, rozglądanie, przyciski) → MovementInput, tryb dostępności bez FPP (nawigacja do sal/eksponatów) | 11 Mobile | E1-02 | done (scalone 4ecdbfc) |
+| E2-07b | Podpięcie MobileControls / touch do MuseumScene po E1-06 | 11 Mobile | E1-06, E2-07 | in-progress (D-028; Orchestrator + start Tworzyciel) |
 | F-01 | Poprawki R-01: W3 (migawka a konfiguracja), W4 (stawka zależna od przybliżonego wieku ≠ fact), W5 (suma deklaracji ≥ calculated), W6 (brak fikcyjnego „czasu pozostałego”), D2 (lata 0–99), W7 część share | 8+13 Statistics | R-01 | done (scalone b073713; zmiana `src/core/schema/installations.ts` za zgodą Orchestratora) |
-| E2-08 | UI zapisu i ponownego otwarcia, lista „Twoje muzea”, usuwanie, eksport/import .museum, dialog udostępniania z podglądem i komunikatem D-014, otwieranie linku gościa, edycja odpowiedzi | 10 Frontend | E2-02, E2-03, F-01 | wstrzymane (`agent/frontend/E2-08`, D-028) |
+| E2-08 | UI zapisu i ponownego otwarcia, lista „Twoje muzea”, usuwanie, eksport/import .museum, dialog udostępniania z podglądem i komunikatem D-014, otwieranie linku gościa, edycja odpowiedzi | 10 Frontend | E2-02, E2-03, F-01, E1-06 | in-progress (`agent/frontend/E2-08`, D-028; start Tworzyciel) |
 | F-02 | Poprawki R-01: W1 (budżet węzłów walidatora), W2 (kolizje odtwarzane z geometrii), D1 (wartości poza bezpiecznym zakresem) — w ramach E2-05 | 4 Generator | R-01 | done (w E2-05, scalone 7f92414) |
 | F-03 | Poprawka R-01: W7 (para ID–jednostka w definicjach eksponatów) — w ramach E1-04 | 5+7+9 World | R-01 | done (w E1-04, scalone d56d741) |
