@@ -12,6 +12,7 @@ import type { Locale } from '../localization'
 import { translate, type TranslationKey } from '../localization'
 import {
   SLICE_ROOMS,
+  buildMvpInputs,
   generateLayout,
   makeConfig,
   seedFromProfile,
@@ -75,7 +76,12 @@ export function buildMuseumSnapshot(params: {
 }): MuseumSnapshot {
   const statistics = calculateStatistics(params.answersProfile)
   const seed = params.seed ?? seedFromProfile(params.answersProfile)
-  const config = makeConfig(statistics, seed, [...SLICE_ROOMS])
+  // Private snapshot: include mvp so Dexie reopen / .museum import keep Time Room installs (R-02 W1 / F-07).
+  // Public share packages stay without mvp via configFromSharePackage.
+  const config = {
+    ...makeConfig(statistics, seed, [...SLICE_ROOMS]),
+    mvp: buildMvpInputs(params.answersProfile, statistics, seed),
+  }
   const trimmedName = params.museumName.trim().slice(0, 160)
   const name = trimmedName || params.fallbackName
 
@@ -108,6 +114,7 @@ export function configFromSharePackage(pkg: SharePackage): MuseumConfig {
   })
 }
 
+/** Regenerates layout from a full MuseumConfig (mvp optional — present for private, absent for public share). */
 export function layoutFromConfig(config: MuseumConfig): MuseumLayout {
   return generateLayout(config)
 }

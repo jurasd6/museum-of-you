@@ -14,7 +14,7 @@ const answers = {
   movement: { value: 1 },
 } as const
 
-it.fails('R-02: zapis/ponowne otwarcie prywatne dołącza mvp (week-168 / wall-of-days / hourglass)', () => {
+it('R-02: zapis/ponowne otwarcie prywatne dołącza mvp (week-168 / wall-of-days / hourglass)', () => {
   const snapshot = buildMuseumSnapshot({
     profileId: 'profile-review-r02',
     museumName: 'Review Museum',
