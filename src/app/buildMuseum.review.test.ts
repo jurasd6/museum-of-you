@@ -13,7 +13,7 @@ const answers = {
   movement: { value: 1 },
 } as const
 
-it.fails('E1-08: prywatny przebieg buildMuseum dołącza projekcje mvp (week-168, wall-of-days, hourglass)', () => {
+it('E1-08: prywatny przebieg buildMuseum dołącza projekcje mvp (week-168, wall-of-days, hourglass)', () => {
   const built = buildMuseum(answers, AS_OF)
   const types = new Set(built.layout.exhibits.map(e => e.type))
   expect(types.has('week-168')).toBe(true)

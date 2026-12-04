@@ -3,6 +3,7 @@ import type { LifeStatistics, MuseumLayout, ProfileInput } from '../core/schema'
 import {
   GenerationError,
   SLICE_ROOMS,
+  buildMvpInputs,
   generateLayout,
   makeConfig,
   seedFromProfile,
@@ -42,7 +43,12 @@ export function buildMuseumFromProfile(profile: ProfileInput, seed?: number): Bu
   try {
     const statistics = calculateStatistics(profile)
     const effectiveSeed = seed ?? seedFromProfile(profile)
-    const layout = generateLayout(makeConfig(statistics, effectiveSeed, [...SLICE_ROOMS]))
+    // Prywatna sesja: projekcje MVP (week-168 / wall-of-days / hourglass / rzeźba) wymagają `config.mvp`.
+    // Share / publiczne snapshoty bez zmian — nadal bez `mvp` (E1-08 W1 / F-04).
+    const layout = generateLayout({
+      ...makeConfig(statistics, effectiveSeed, [...SLICE_ROOMS]),
+      mvp: buildMvpInputs(profile, statistics, effectiveSeed),
+    })
     const issues = validateLayout(layout)
     if (issues.length > 0) throw new BuildMuseumError('validation', issues)
     return { profile, statistics, layout, seed: effectiveSeed }
