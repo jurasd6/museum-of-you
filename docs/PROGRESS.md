@@ -51,6 +51,7 @@
 
 - 2026-12-04 — Wznowiono E1-06 z 0af9311 i E2-05/F-02 z b1ecfc6 w trybie D-028. E2-08 czeka. Po odbiorze integracji sceny następują QA E1-07 i niezależny przegląd E1-08.
 - **E2-05 + F-02 przyjęte i scalone** (7f92414): GENERATOR_VERSION 2, 6 sal MVP, 17 typów z params, poprawki R-01 W1/W2/D1; testy generatora/layout 45/45; ~50 ms/layout w Node. Orchestrator: fixture migawki v2 + nagłówek linku share `#m=0.2.*`. Na main 426/430 testów — 4 oczekiwane do Frontend (i18n nowych eksponatów) i World (rejestr widoków 17 typów). World → E1-06; Frontend → uzupełnienie tłumaczeń przed E2-08.
+- **E1-06 przyjęte i scalone** (merge z `4f6421a`): ankieta (także same skipy) lub demo → statystyki → generator → scena 3D w aplikacji; mapa, Home/atrium, panel eksponatu (E), błędy buildu EN/PL, CTA demo. Orchestrator: typecheck, lint, build, 431/435 vitest (4 znane: i18n + widoki MVP), e2e slice-flow 4/4 + smoke 4/4. Zrzut `docs/handoff/E1-06/app-demo-museum.png`. Bez zapisu/linku (E2-08). Następne: E1-07 QA, E1-08 review, Mobile podpięcie touch, World — placeholdery widoków 17 typów.
 
 ## Pytania do użytkownika
 - (brak)
