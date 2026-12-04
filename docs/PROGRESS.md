@@ -78,6 +78,8 @@
 - **E2-13 przyjęte** (`0a14271`): tryb Foto (F) — HUD off, letterbox, 16:9|4:5|1:1|9:16, FOV, PNG/JPEG, `MuseumSceneApi.setFov`/`captureCanvas`. photo tests 16/16. Zlecone: E2-16 Frontend; E2-17 Mobile; World E2-13w = tylko 7 presetów kamery §6.4 (capture już w E2-13).
 - **R-02 przyjęte** (`52c7cb0`): 0 krytycznych, 3 ważne, 2 drobne. Share/XSS/D-014/Dexie/v2 OK. **W3 zamknięte** (E2-11b i18n). Zlecone: F-07 Frontend (W1 mvp w zapisie), F-08 Architect (W2 quality auto vs coarse). D1/D2 później.
 - **E2-13w przyjęte** (`4bb8c7a`): 7 presetów §6.4 + `capturePhoto`/`applyPhotoShot` w MuseumSceneApi (zmerge z E2-13). photo tests OK. Zlecone F-09 (R-02 D1 Future reducedMotion).
+- **F-09 przyjęte** (`1e79e7b` z `75ba5f6`): FutureScenarioView stoi przy `prefers-reduced-motion` także bez resetu ustawień. Vitest `future-reduced` 3/3. Zlecone E2-18 (jakość grafiki §6).
+- **F-07 przyjęte** (`1ee56e2` z `a8051e0`): prywatny zapis dokłada `mvp` (tydzień 168 / ściana dni / klepsydra); share bez mvp. persistence.review 2/2. Frontend kończy E2-21 (build, bez publikacji). F-10 (D2) po E2-21.
 - **F-08 przyjęte** (`21eb63e`): `detectTouchPrimary` tylko coarse; hybrid laptop → auto=medium; quality 9/9.
 - **E2-17 przyjęte** (`1df758f`): e2e slice-flow+mobile 10/10 — Foto F, reducedMotion+tour, touch HUD/`isMobile`. Orchestrator: 10/10 lokalnie.
 - **E2-16 przyjęte** (`673bd83`): regeneracja z zachowanym seedem/nazwą/settings; editMuseum.session tests. Zlecone E2-21 (build, bez publikacji). Otwarte: F-07 W1 mvp w zapisie.
