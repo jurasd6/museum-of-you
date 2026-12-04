@@ -6,6 +6,7 @@ import { createMuseumSceneLabels } from './museumLabels'
 import { LandingPage } from '../components/LandingPage'
 import { BuildingScreen } from '../components/BuildingScreen'
 import { BuildErrorScreen } from '../components/BuildErrorScreen'
+import { GuestShareConfirmDialog } from '../components/GuestShareConfirmDialog'
 import { MuseumView } from '../components/MuseumView'
 import { QuickOnboardingShell } from '../onboarding/QuickOnboardingShell'
 import { StepFields } from '../onboarding/StepFields'
@@ -49,6 +50,9 @@ export function App() {
   const deleteAllMuseums = useAppStore(state => state.deleteAllMuseums)
   const openImportedFile = useAppStore(state => state.openImportedFile)
   const openShareHash = useAppStore(state => state.openShareHash)
+  const pendingGuestShare = useAppStore(state => state.pendingGuestShare)
+  const confirmPendingGuestShare = useAppStore(state => state.confirmPendingGuestShare)
+  const cancelPendingGuestShare = useAppStore(state => state.cancelPendingGuestShare)
   const clearHashError = useAppStore(state => state.clearHashError)
   const startOwnFromGuest = useAppStore(state => state.startOwnFromGuest)
   const exitToLanding = useAppStore(state => state.exitToLanding)
@@ -97,47 +101,60 @@ export function App() {
     }
   }
 
+  const guestShareConfirm = pendingGuestShare ? (
+    <GuestShareConfirmDialog
+      onConfirm={() => {
+        clearMuseumSession()
+        confirmPendingGuestShare()
+      }}
+      onCancel={() => cancelPendingGuestShare()}
+    />
+  ) : null
+
   if (view === 'landing') {
     const latestSaved = savedMuseums[0]
     const hasSessionOrSaved = Boolean(sessionLayout) || savedMuseums.length > 0
 
     return (
-      <LandingPage
-        onStartOnboarding={() => {
-          resetOnboarding()
-          clearMuseumAll()
-          setView('onboarding')
-        }}
-        onExploreDemo={() => {
-          const demo = exampleProfiles.find(p => p.id === 'example-full')
-          if (!demo) return
-          clearMuseumAll()
-          resetOnboarding()
-          useAppStore.setState({
-            answers: demo.answers,
-            museumName: '',
-            profile: demo.profile,
-            view: 'building',
-          })
-        }}
-        hasSavedMuseum={hasSessionOrSaved}
-        onResumeMuseum={() => {
-          if (sessionLayout) {
-            setView('museum')
-            return
-          }
-          if (latestSaved) {
-            void openSavedMuseum(latestSaved.profileId, latestSaved.id)
-          }
-        }}
-        savedMuseums={savedMuseums}
-        onOpenSavedMuseum={openSavedMuseum}
-        onDeleteSavedMuseum={deleteSavedMuseum}
-        onDeleteAllMuseums={deleteAllMuseums}
-        onImportFile={openImportedFile}
-        hashErrorCode={hashErrorCode}
-        onDismissHashError={clearHashError}
-      />
+      <>
+        {guestShareConfirm}
+        <LandingPage
+          onStartOnboarding={() => {
+            resetOnboarding()
+            clearMuseumAll()
+            setView('onboarding')
+          }}
+          onExploreDemo={() => {
+            const demo = exampleProfiles.find(p => p.id === 'example-full')
+            if (!demo) return
+            clearMuseumAll()
+            resetOnboarding()
+            useAppStore.setState({
+              answers: demo.answers,
+              museumName: '',
+              profile: demo.profile,
+              view: 'building',
+            })
+          }}
+          hasSavedMuseum={hasSessionOrSaved}
+          onResumeMuseum={() => {
+            if (sessionLayout) {
+              setView('museum')
+              return
+            }
+            if (latestSaved) {
+              void openSavedMuseum(latestSaved.profileId, latestSaved.id)
+            }
+          }}
+          savedMuseums={savedMuseums}
+          onOpenSavedMuseum={openSavedMuseum}
+          onDeleteSavedMuseum={deleteSavedMuseum}
+          onDeleteAllMuseums={deleteAllMuseums}
+          onImportFile={openImportedFile}
+          hashErrorCode={hashErrorCode}
+          onDismissHashError={clearHashError}
+        />
+      </>
     )
   }
 
@@ -178,60 +195,72 @@ export function App() {
     }
 
     return (
-      <QuickOnboardingShell
-        step={step}
-        title={t(titleKey)}
-        subtitle={t(subtitleKey)}
-        canProceed={canProceed}
-        onBack={handleBack}
-        onSkip={handleSkip}
-        onNext={handleNext}
-      >
-        <StepFields
+      <>
+        {guestShareConfirm}
+        <QuickOnboardingShell
           step={step}
-          museumName={museumName}
-          answers={answers}
-          onMuseumName={setMuseumName}
-          onAnswers={patchAnswers}
-        />
-      </QuickOnboardingShell>
+          title={t(titleKey)}
+          subtitle={t(subtitleKey)}
+          canProceed={canProceed}
+          onBack={handleBack}
+          onSkip={handleSkip}
+          onNext={handleNext}
+        >
+          <StepFields
+            step={step}
+            museumName={museumName}
+            answers={answers}
+            onMuseumName={setMuseumName}
+            onAnswers={patchAnswers}
+          />
+        </QuickOnboardingShell>
+      </>
     )
   }
 
   if (view === 'building') {
     if (buildError) {
       return (
-        <BuildErrorScreen
-          code={buildError.code}
-          onRetry={() => {
-            if (profile) buildMuseum(profile)
-          }}
+        <>
+          {guestShareConfirm}
+          <BuildErrorScreen
+            code={buildError.code}
+            onRetry={() => {
+              if (profile) buildMuseum(profile)
+            }}
+            onEditAnswers={() => {
+              clearMuseumSession()
+              beginEditAnswers()
+            }}
+          />
+        </>
+      )
+    }
+    return (
+      <>
+        {guestShareConfirm}
+        <BuildingScreen
+          ready={museum !== null}
+          onEnterMuseum={() => setView('museum')}
           onEditAnswers={() => {
             clearMuseumSession()
             beginEditAnswers()
           }}
         />
-      )
-    }
-    return (
-      <BuildingScreen
-        ready={museum !== null}
-        onEnterMuseum={() => setView('museum')}
-        onEditAnswers={() => {
-          clearMuseumSession()
-          beginEditAnswers()
-        }}
-      />
+      </>
     )
   }
 
   if (!sessionLayout) {
     return (
-      <BuildingScreen
-        ready={false}
-        onEnterMuseum={() => setView('building')}
-        onEditAnswers={beginEditAnswers}
-      />
+      <>
+        {guestShareConfirm}
+        <BuildingScreen
+          ready={false}
+          onEnterMuseum={() => setView('building')}
+          onEditAnswers={beginEditAnswers}
+        />
+      </>
     )
   }
 
@@ -241,31 +270,34 @@ export function App() {
       : activeSnapshot?.name ?? (museumName.trim() || undefined)
 
   return (
-    <MuseumView
-      {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
-      layout={sessionLayout}
-      liveScene={sceneLabels}
-      snapshot={activeSnapshot}
-      guestMode={mode === 'guest'}
-      isSavedLocally={isSavedLocally}
-      saveWarningCode={saveWarningCode}
-      settings={{
-        mouseSensitivity: settings.mouseSensitivity,
-        graphicsQuality: settings.graphicsQuality,
-        reducedMotion: settings.reducedMotion,
-      }}
-      onUpdateSettings={handleUpdateSettings}
-      onSaveLocal={() => void persistActiveSnapshot()}
-      onBuildOwn={startOwnFromGuest}
-      onEditAnswers={() => {
-        clearMuseumSession()
-        beginEditAnswers()
-      }}
-      onExitHome={() => {
-        clearMuseumAll()
-        exitToLanding()
-      }}
-      inputMode={inputMode}
-    />
+    <>
+      {guestShareConfirm}
+      <MuseumView
+        {...(trimmedTitle ? { museumTitle: trimmedTitle } : {})}
+        layout={sessionLayout}
+        liveScene={sceneLabels}
+        snapshot={activeSnapshot}
+        guestMode={mode === 'guest'}
+        isSavedLocally={isSavedLocally}
+        saveWarningCode={saveWarningCode}
+        settings={{
+          mouseSensitivity: settings.mouseSensitivity,
+          graphicsQuality: settings.graphicsQuality,
+          reducedMotion: settings.reducedMotion,
+        }}
+        onUpdateSettings={handleUpdateSettings}
+        onSaveLocal={() => void persistActiveSnapshot()}
+        onBuildOwn={startOwnFromGuest}
+        onEditAnswers={() => {
+          clearMuseumSession()
+          beginEditAnswers()
+        }}
+        onExitHome={() => {
+          clearMuseumAll()
+          exitToLanding()
+        }}
+        inputMode={inputMode}
+      />
+    </>
   )
 }
