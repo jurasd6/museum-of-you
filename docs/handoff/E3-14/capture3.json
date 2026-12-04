@@ -1,0 +1,31 @@
+{
+ "sculpture-EN": {
+  "ok": true,
+  "text": "The Museum Sculpture | A sculpture built from your answers — its height follows your age, its layers follow how your week is divided. | Height: your age. Layers: share of sleep, work, screens, movement. Twist and rings: your interests. | THE BIGGEST NUMBERS IN YOUR MUSEUM | Chosen by how many units there are, not by importance. | Steps — ≈ 70,128,000 steps · Estimate | in total, from the start until today or its end (minus breaks). Your daily amount, every day since age 10, minus any breaks. | Data source: Declared: Steps | Reading — ≈ 160,710 pages read · Estimate | in total, from the start until today or its end (minus breaks). Your daily amount, every day since age 12, minus any breaks. | Data source: Declared: Reading | Sleep — ≈ 93,139 hours · Estimate | in total, from the start until today or its end (minus breaks). Estimate: today's sleep applied to your whole life. Infants sleep longer. | Data source: Declared: Average sleep",
+  "errors": []
+ },
+ "sculpture-PL": {
+  "ok": false,
+  "text": null,
+  "errors": []
+ },
+ "mobile": {
+  "hasCtl": 1,
+  "mapOpen": 1,
+  "tele": {
+   "hud": "The Scale Room",
+   "p": {
+    "x": -9.5,
+    "z": 12,
+    "yaw": 1.5707963267948966,
+    "pitch": 0
+   }
+  },
+  "sw": {
+   "w": 388,
+   "cw": 388,
+   "docOverflowX": false
+  },
+  "errors": []
+ }
+}
