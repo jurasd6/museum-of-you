@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { BoxGeometry, type Group } from 'three'
+import {
+  RIG_CANDELA,
+  SC_HERO_FILL,
+  SC_HERO_SPOT,
+  SC_MATRIX_FILL,
+  SC_MATRIX_SPOT_A,
+  SC_MATRIX_SPOT_B,
+  scaleLocalLights,
+} from '../../lighting'
 import { getMaterials } from '../../materials'
 import { Instances } from '../../../rendering/Instances'
 import { MergedBoxes } from '../../../rendering/MergedBoxes'
+import { DEFAULT_QUALITY } from '../../../rendering/quality'
 import { getObjectModel } from './objects'
 import { PlaqueStand } from './Plaque'
 import { scaleRoomLayout } from './scale-layout'
@@ -27,11 +37,16 @@ declare global {
 }
 
 /**
- * Instalacja Scale Room WOW (E2-10): matryca + cokół Hero 9,5 m, wybór nawyku → przemiana 0,9 s,
- * reflektor 3300K na Hero. Choreografia kamery: `sampleScaleReveal` (Play Scale Reveal / Foto F).
- * Przy `reducedMotion` przemiana jest natychmiastowa.
+ * Instalacja Scale Room WOW (E2-10 / E2-18 §6): matryca + cokół Hero 9,5 m,
+ * LOD Low≤45k, światła Low=point / Med=spot+fill / High=spot+matrix.
+ * Choreografia: `scaleRevealAt` / `sampleScaleReveal` (bez zmian).
  */
-export function ScaleRoomView({ exhibit, label, reducedMotion = false }: ExhibitViewProps) {
+export function ScaleRoomView({
+  exhibit,
+  label,
+  reducedMotion = false,
+  quality = DEFAULT_QUALITY,
+}: ExhibitViewProps) {
   const candidates = useMemo(
     () => (exhibit.params?.type === 'scale-room' ? exhibit.params.candidates : undefined),
     [exhibit.params],
@@ -43,8 +58,13 @@ export function ScaleRoomView({ exhibit, label, reducedMotion = false }: Exhibit
   const matrixRef = useRef<Group>(null)
   const heroRef = useRef<Group>(null)
   const reduced = reducedMotion || prefersReducedMotion()
+  const low = quality === 'low'
+  const lightMode = scaleLocalLights(quality)
 
-  const layout = useMemo(() => scaleRoomLayout(exhibit, true, appliedIndex), [exhibit, appliedIndex])
+  const layout = useMemo(
+    () => scaleRoomLayout(exhibit, low, appliedIndex),
+    [exhibit, low, appliedIndex],
+  )
   const [w, h, d] = exhibit.size
 
   const frame = useMemo(() => [
@@ -69,8 +89,12 @@ export function ScaleRoomView({ exhibit, label, reducedMotion = false }: Exhibit
     }
   }, [layout.heroZ])
 
-  const objectModel = layout.materialHint === 'object' ? getObjectModel(layout.geometry) : null
+  // Matryca: LOD sceny; Hero 1:1 zawsze high (§3.15).
+  const matrixModel = layout.materialHint === 'object' ? getObjectModel(layout.geometry, quality) : null
+  const heroModel = layout.materialHint === 'object' ? getObjectModel(layout.geometry, 'high') : null
   const materials = getMaterials()
+  const matrixMaterial =
+    matrixModel?.material === 'water' && quality === 'low' ? 'waterLow' as const : matrixModel?.material
 
   const selectIndex = useCallback((next: number) => {
     const max = Math.max(0, (candidates?.length ?? 1) - 1)
@@ -131,8 +155,12 @@ export function ScaleRoomView({ exhibit, label, reducedMotion = false }: Exhibit
       }
     : undefined
 
+  const heroZ = layout.heroZ
+  const [hx, hy, hz] = SC_HERO_SPOT.positionOffset
+  const [fx, fy, fz] = SC_HERO_FILL.positionOffset
+
   return (
-    <group userData={{ reducedMotion: reduced, scaleReveal: 'use scaleRevealAt / sampleScaleReveal' }}>
+    <group userData={{ reducedMotion: reduced, scaleReveal: 'use scaleRevealAt / sampleScaleReveal', quality }}>
       <MergedBoxes boxes={frame} material="steel" castShadow />
       <MergedBoxes boxes={scaleStrip.rail} material="concrete" />
       <MergedBoxes boxes={scaleStrip.brass} material="brass" />
@@ -142,8 +170,8 @@ export function ScaleRoomView({ exhibit, label, reducedMotion = false }: Exhibit
           <Instances geometry={hourGeo} material="oak" positions={layout.positions} tint={0.08} castShadow />
         ) : (
           <Instances
-            geometry={objectModel!.geometry}
-            material={objectModel!.material}
+            geometry={matrixModel!.geometry}
+            material={matrixMaterial!}
             positions={layout.positions}
             scale={layout.unitsPerModel >= 100 ? 2.2 : 1}
             tint={0.07}
@@ -154,23 +182,83 @@ export function ScaleRoomView({ exhibit, label, reducedMotion = false }: Exhibit
 
       <group ref={heroRef}>
         <MergedBoxes boxes={hero} material="plinthDark" castShadow />
-        {objectModel ? (
+        {heroModel ? (
           <mesh
-            geometry={objectModel.geometry}
-            material={materials[objectModel.material]}
-            position={[0, 1.05, layout.heroZ]}
+            geometry={heroModel.geometry}
+            material={materials[heroModel.material]}
+            position={[0, 1.05, heroZ]}
             castShadow
           />
         ) : (
-          <mesh position={[0, 1.15, layout.heroZ]} material={materials.brass} castShadow>
+          <mesh position={[0, 1.15, heroZ]} material={materials.brass} castShadow>
             <boxGeometry args={[0.18, 0.18, 0.18]} />
           </mesh>
         )}
-        {/* Ciepły akcent 3300K na cokół Hero (installations-mvp §3.15). */}
-        <pointLight position={[0.35, 2.8, layout.heroZ + 1.2]} intensity={14} distance={7} decay={2} color="#FFE6C7" />
+
+        {/* §6.2 lokalny rig Hero / matrycy. */}
+        {lightMode === 'fill' && (
+          <pointLight
+            position={[fx, fy, heroZ + fz]}
+            intensity={SC_HERO_FILL.intensity * RIG_CANDELA}
+            distance={SC_HERO_FILL.distance}
+            decay={2}
+            color={SC_HERO_FILL.color}
+          />
+        )}
+        {(lightMode === 'spot+fill' || lightMode === 'spot+matrix') && (
+          <spotLight
+            position={[hx, hy, heroZ + hz]}
+            angle={SC_HERO_SPOT.angle}
+            penumbra={SC_HERO_SPOT.penumbra}
+            intensity={SC_HERO_SPOT.intensity * RIG_CANDELA}
+            distance={SC_HERO_SPOT.distance}
+            decay={2}
+            color={SC_HERO_SPOT.color}
+            castShadow={false}
+          >
+            <object3D attach="target" position={[0, SC_HERO_SPOT.targetY, heroZ]} />
+          </spotLight>
+        )}
+        {lightMode === 'spot+fill' && (
+          <pointLight
+            position={[...SC_MATRIX_FILL.position]}
+            intensity={SC_MATRIX_FILL.intensity * RIG_CANDELA}
+            distance={SC_MATRIX_FILL.distance}
+            decay={2}
+            color={SC_MATRIX_FILL.color}
+          />
+        )}
+        {lightMode === 'spot+matrix' && (
+          <>
+            <spotLight
+              position={[...SC_MATRIX_SPOT_A.position]}
+              angle={SC_MATRIX_SPOT_A.angle}
+              penumbra={SC_MATRIX_SPOT_A.penumbra}
+              intensity={SC_MATRIX_SPOT_A.intensity * RIG_CANDELA}
+              distance={SC_MATRIX_SPOT_A.distance}
+              decay={2}
+              color={SC_MATRIX_SPOT_A.color}
+              castShadow={false}
+            >
+              <object3D attach="target" position={[...SC_MATRIX_SPOT_A.target]} />
+            </spotLight>
+            <spotLight
+              position={[...SC_MATRIX_SPOT_B.position]}
+              angle={SC_MATRIX_SPOT_B.angle}
+              penumbra={SC_MATRIX_SPOT_B.penumbra}
+              intensity={SC_MATRIX_SPOT_B.intensity * RIG_CANDELA}
+              distance={SC_MATRIX_SPOT_B.distance}
+              decay={2}
+              color={SC_MATRIX_SPOT_B.color}
+              castShadow={false}
+            >
+              <object3D attach="target" position={[...SC_MATRIX_SPOT_B.target]} />
+            </spotLight>
+          </>
+        )}
       </group>
 
-      {plaqueLabel && <PlaqueStand label={plaqueLabel} position={[layout.heroSize / 2 + 0.55, 0, layout.heroZ]} />}
+      {plaqueLabel && <PlaqueStand label={plaqueLabel} position={[layout.heroSize / 2 + 0.55, 0, heroZ]} />}
     </group>
   )
 }

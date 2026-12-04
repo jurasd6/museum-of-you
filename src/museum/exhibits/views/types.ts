@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { Exhibit, Room } from '../../../core/schema'
+import type { Quality } from '../../../rendering/quality'
 
 /**
  * Teksty tabliczki 3D — gotowe stringi od aplikacji (język, formatowanie liczb, etykiety FACT/CALCULATED/ESTIMATE).
@@ -39,5 +40,7 @@ export interface ExhibitViewProps {
   readonly label?: ExhibitLabel | undefined
   /** Ustawienie aplikacji / `prefers-reduced-motion` — wyłącza dekoracyjne animacje (Scale, Future). */
   readonly reducedMotion?: boolean | undefined
+  /** Preset jakości sceny (LOD matrycy / rig świateł §6). */
+  readonly quality?: Quality | undefined
 }
 export type ExhibitView = ComponentType<ExhibitViewProps>

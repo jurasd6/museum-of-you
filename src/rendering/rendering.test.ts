@@ -185,17 +185,16 @@ describe('światło Modern Gallery', () => {
       sun: '#FFF8EE', sunIntensity: 1.1, spot: '#FFE6C7',
     })
   })
-  it('kandydaci: światła point z layoutu; w salach bez nich reflektor przed eksponatem; + spot rzeźby', () => {
+  it('kandydaci: światła point z layoutu; w salach bez nich reflektor przed eksponatem (rzeźba ma własny rig §6.2)', () => {
     const only = { ...layout, lights: layout.lights.filter(l => l.type === 'point' && l.roomId === 'atrium') }
     const candidates = lightCandidates(only)
     expect(candidates.filter(c => c.id.startsWith('layout.'))).toHaveLength(4)
     expect(candidates.filter(c => c.id.startsWith('exhibit.'))).toHaveLength(layout.exhibits.length)
-    expect(candidates.some(c => c.id === 'sculpture.atrium')).toBe(true)
+    expect(candidates.some(c => c.id === 'sculpture.atrium')).toBe(false)
     const full = lightCandidates(layout)
     expect(full.filter(c => c.id.startsWith('layout.')).length).toBe(layout.lights.filter(l => l.type === 'point').length)
-    expect(full.some(c => c.id === 'sculpture.atrium')).toBe(true)
     expect(lightCandidates({ ...layout, lights: layout.lights.filter(l => l.type === 'ambient') }).length)
-      .toBe(layout.exhibits.length + 1) // exhibit spots + sculpture.atrium
+      .toBe(layout.exhibits.length)
   })
   it('reflektor na froncie eksponatu, pod sufitem', () => {
     const e = layout.exhibits[0]!
@@ -237,27 +236,41 @@ describe('presety jakości', () => {
 })
 
 describe('materiały', () => {
-  it('paleta zgodna z art direction §1 i §6.3', () => {
-    expect(MATERIAL_SPECS.wall).toMatchObject({ color: '#EDEBE6', roughness: 0.9, metalness: 0 })
-    expect(MATERIAL_SPECS.floor).toMatchObject({ color: '#CFCBC4', roughness: 0.82, metalness: 0.02 })
+  it('paleta zgodna z installations-mvp §6.1 (PBR + envMapIntensity)', () => {
+    expect(MATERIAL_SPECS.wall).toMatchObject({ color: '#EDEBE6', roughness: 0.9, metalness: 0, envMapIntensity: 0.35 })
+    expect(MATERIAL_SPECS.floor).toMatchObject({ color: '#CFCBC4', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 })
     expect(MATERIAL_SPECS.concrete.color).toBe('#B8B3AA')
-    expect(MATERIAL_SPECS.ceiling).toMatchObject({ color: '#E3E0D9', roughness: 0.95 })
-    expect(MATERIAL_SPECS.oak).toMatchObject({ color: '#B08B5E', roughness: 0.62 })
-    expect(MATERIAL_SPECS.steel).toMatchObject({ color: '#242422', roughness: 0.45, metalness: 0.65 })
-    expect(MATERIAL_SPECS.brass).toMatchObject({ color: '#A8844A', roughness: 0.32, metalness: 0.85 })
-    expect(MATERIAL_SPECS.glass).toMatchObject({ color: '#E8F0F2', roughness: 0.08, transparent: true, opacity: 0.24 })
-    expect(MATERIAL_SPECS.skylight).toMatchObject({ emissive: '#FFFDF7', emissiveIntensity: 0.85 })
-    expect(MATERIAL_SPECS.ceramic.color).toBe('#F2EFE9')
-    expect(MATERIAL_SPECS.water.color).toBe('#9AC2D6')
+    expect(MATERIAL_SPECS.ceiling).toMatchObject({ color: '#E3E0D9', roughness: 0.95, envMapIntensity: 0.3 })
+    expect(MATERIAL_SPECS.oak).toMatchObject({ color: '#B08B5E', roughness: 0.62, envMapIntensity: 0.55 })
+    expect(MATERIAL_SPECS.steel).toMatchObject({ color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 })
+    expect(MATERIAL_SPECS.brass).toMatchObject({ color: '#A8844A', roughness: 0.32, metalness: 0.85, envMapIntensity: 0.9 })
+    expect(MATERIAL_SPECS.glass).toMatchObject({ color: '#E8F0F2', roughness: 0.08, transparent: true, opacity: 0.24, envMapIntensity: 1.1 })
+    expect(MATERIAL_SPECS.skylight).toMatchObject({ emissive: '#FFFDF7', emissiveIntensity: 0.85, envMapIntensity: 0 })
+    expect(MATERIAL_SPECS.ceramic).toMatchObject({ color: '#F2EFE9', roughness: 0.38, envMapIntensity: 0.45 })
+    expect(MATERIAL_SPECS.tea).toMatchObject({ color: '#6E5A3E', roughness: 0.42, envMapIntensity: 0.4 })
+    expect(MATERIAL_SPECS.water).toMatchObject({
+      color: '#9AC2D6',
+      roughness: 0.1,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.55,
+      envMapIntensity: 0.85,
+    })
+    expect(MATERIAL_SPECS.waterLow).toMatchObject({ color: '#9AC2D6', roughness: 0.35, envMapIntensity: 0.85 })
+    expect('transparent' in MATERIAL_SPECS.waterLow).toBe(false)
     expect(MATERIAL_SPECS.screen.color).toBe('#1C232B')
     expect(MATERIAL_SPECS.plaque.color).toBe('#F7F6F2')
   })
-  it('getMaterials zwraca wspólny zestaw, dispose pozwala zbudować od nowa (w node bez tekstur)', () => {
+  it('getMaterials zwraca wspólny zestaw z envMapIntensity, dispose pozwala zbudować od nowa', () => {
     const a = getMaterials()
     expect(getMaterials()).toBe(a)
     expect(a.wall.color.getHexString()).toBe('edebe6')
+    expect(a.wall.envMapIntensity).toBe(0.35)
+    expect(a.brass.envMapIntensity).toBe(0.9)
     expect(a.glass.transparent).toBe(true)
     expect(a.glass.depthWrite).toBe(false)
+    expect(a.water.transparent).toBe(true)
+    expect(a.waterLow.transparent).toBe(false)
     disposeMaterials()
     expect(getMaterials()).not.toBe(a)
     disposeMaterials()
@@ -278,3 +291,4 @@ describe('rzeźba atrium', () => {
     expect(atriumCenter({ rooms: [], modules: [] })).toBeNull()
   })
 })
+

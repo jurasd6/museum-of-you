@@ -1,6 +1,8 @@
 import type { z } from 'zod'
 import { SculptureParametersSchema } from '../core/schema/installations'
 import type { MaterialId } from '../museum/materials/palette'
+import type { Quality } from './quality'
+import { TRIS_CAP } from '../museum/lighting/rig'
 
 type SculptureParameters = z.infer<typeof SculptureParametersSchema>
 
@@ -16,6 +18,82 @@ export const RING_SPIN = 0.05
 export const RING_SPIN_ALT = -0.03
 /** Promień strefy zajętej na podłodze przez rzeźbę wraz z postumentem (kwadrat 3,6 × 3,6 m w kolizjach). */
 export const SCULPTURE_RADIUS = PLINTH_DIAMETER / 2
+
+/**
+ * Segmenty geometrii wg presetu (§6.3 / §3.4) — Low trzyma rzeźbę ≤ 2k tris.
+ */
+export interface SculptureLod {
+  readonly plinthRadial: number
+  readonly plinthTorusTubular: number
+  readonly plinthTorusRadial: number
+  readonly pieceRadial: number
+  readonly ringTubular: number
+  readonly ringRadial: number
+  readonly halo: boolean
+  readonly crown: 'octahedron' | 'box'
+  readonly doubleCrownFrame: boolean
+}
+
+export function sculptureLod(quality: Quality): SculptureLod {
+  if (quality === 'low') {
+    return {
+      plinthRadial: 16,
+      plinthTorusTubular: 6,
+      plinthTorusRadial: 24,
+      pieceRadial: 6,
+      ringTubular: 6,
+      ringRadial: 24,
+      halo: false,
+      crown: 'box',
+      doubleCrownFrame: false,
+    }
+  }
+  if (quality === 'medium') {
+    return {
+      plinthRadial: 24,
+      plinthTorusTubular: 8,
+      plinthTorusRadial: 32,
+      pieceRadial: 8,
+      ringTubular: 8,
+      ringRadial: 32,
+      halo: true,
+      crown: 'octahedron',
+      doubleCrownFrame: false,
+    }
+  }
+  // Bez dodatkowego halo — 3 pierścienie 10×48 + postument mieszczą się w High ≤ 4500 (§6.3).
+  return {
+    plinthRadial: 32,
+    plinthTorusTubular: 8,
+    plinthTorusRadial: 48,
+    pieceRadial: 8,
+    ringTubular: 10,
+    ringRadial: 48,
+    halo: false,
+    crown: 'octahedron',
+    doubleCrownFrame: true,
+  }
+}
+
+/** Szacunek tris bez Three (cylinder h=1 + torus + box/octa) — do capów §6.3. */
+export function estimateSculptureTris(plan: SculpturePlan, quality: Quality): number {
+  const lod = sculptureLod(quality)
+  const cyl = (radial: number) => 4 * radial
+  const torus = (tubular: number, radial: number) => 2 * tubular * radial
+  let tris = cyl(lod.plinthRadial) + torus(lod.plinthTorusTubular, lod.plinthTorusRadial)
+  for (const p of plan.pieces) {
+    tris += p.shape === 'box' ? 12 : cyl(lod.pieceRadial)
+  }
+  tris += plan.rings.length * torus(lod.ringTubular, lod.ringRadial)
+  if (lod.halo) tris += torus(lod.ringTubular, lod.ringRadial)
+  tris += lod.crown === 'box' ? 12 : 8
+  if (lod.doubleCrownFrame) tris += 12
+  return tris
+}
+
+export function sculptureTrisCap(quality: Quality): number {
+  return TRIS_CAP.atriumSculpture[quality]
+}
 
 export interface SculpturePiece {
   readonly shape: 'box' | 'cylinder'

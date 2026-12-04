@@ -1,11 +1,13 @@
 /**
- * Paleta Modern Gallery — wartości z docs/design/art-direction-modern-gallery.md §1 i §6.3.
+ * Paleta Modern Gallery — docs/design/art-direction-modern-gallery.md §1 / §6.3
+ * oraz kontrakt E2-10d `installations-mvp.md` §6.1 (envMapIntensity).
  * Czyste dane (bez Three), żeby test mógł sprawdzić zgodność ze specyfikacją.
  */
 export interface MaterialSpec {
   readonly color: string
   readonly roughness: number
   readonly metalness: number
+  readonly envMapIntensity?: number
   readonly emissive?: string
   readonly emissiveIntensity?: number
   readonly transparent?: boolean
@@ -13,34 +15,36 @@ export interface MaterialSpec {
 }
 
 export const MATERIAL_SPECS = {
-  /** Jasna ściana galeryjna. */
-  wall: { color: '#EDEBE6', roughness: 0.9, metalness: 0 },
-  /** Beton: podłogi sal. */
-  floor: { color: '#CFCBC4', roughness: 0.82, metalness: 0.02 },
-  /** Beton: ściany akcentowe i portale. */
-  concrete: { color: '#B8B3AA', roughness: 0.82, metalness: 0.02 },
-  ceiling: { color: '#E3E0D9', roughness: 0.95, metalness: 0 },
-  oak: { color: '#B08B5E', roughness: 0.62, metalness: 0 },
-  steel: { color: '#242422', roughness: 0.45, metalness: 0.65 },
-  brass: { color: '#A8844A', roughness: 0.32, metalness: 0.85 },
-  glass: { color: '#E8F0F2', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.24 },
-  plinthDark: { color: '#2A2927', roughness: 0.7, metalness: 0.05 },
-  plinthLight: { color: '#E2DFD7', roughness: 0.7, metalness: 0.05 },
-  skylight: { color: '#FFFDF7', roughness: 0.9, metalness: 0, emissive: '#FFFDF7', emissiveIntensity: 0.85 },
+  /** Jasna ściana galeryjna (`gallery-wall`). */
+  wall: { color: '#EDEBE6', roughness: 0.9, metalness: 0, envMapIntensity: 0.35 },
+  /** Beton: podłogi sal (`concrete-floor`). */
+  floor: { color: '#CFCBC4', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 },
+  /** Beton: ściany akcentowe i portale (`concrete-accent`). */
+  concrete: { color: '#B8B3AA', roughness: 0.82, metalness: 0.02, envMapIntensity: 0.35 },
+  ceiling: { color: '#E3E0D9', roughness: 0.95, metalness: 0, envMapIntensity: 0.3 },
+  oak: { color: '#B08B5E', roughness: 0.62, metalness: 0, envMapIntensity: 0.55 },
+  steel: { color: '#242422', roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 },
+  brass: { color: '#A8844A', roughness: 0.32, metalness: 0.85, envMapIntensity: 0.9 },
+  glass: { color: '#E8F0F2', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.24, envMapIntensity: 1.1 },
+  plinthDark: { color: '#2A2927', roughness: 0.7, metalness: 0.05, envMapIntensity: 0.4 },
+  plinthLight: { color: '#E2DFD7', roughness: 0.7, metalness: 0.05, envMapIntensity: 0.35 },
+  skylight: { color: '#FFFDF7', roughness: 0.9, metalness: 0, emissive: '#FFFDF7', emissiveIntensity: 0.85, envMapIntensity: 0 },
   /** Powierzchnia informacyjna tabliczki (tekst rysowany w CanvasTexture). */
-  plaque: { color: '#F7F6F2', roughness: 0.85, metalness: 0 },
-  // Instalacje (§6.3): ceramika, herbata (bursztyn — czytelny na grafitowej tablicy), woda, papier, ślad kroku.
-  ceramic: { color: '#F2EFE9', roughness: 0.35, metalness: 0 },
-  tea: { color: '#C08A3E', roughness: 0.4, metalness: 0 },
-  water: { color: '#9AC2D6', roughness: 0.25, metalness: 0 },
-  paper: { color: '#F7F6F2', roughness: 0.9, metalness: 0 },
-  step: { color: '#3B3F44', roughness: 0.6, metalness: 0.05 },
-  screen: { color: '#1C232B', roughness: 0.55, metalness: 0.1, emissive: '#4A7499', emissiveIntensity: 0.08 },
+  plaque: { color: '#F7F6F2', roughness: 0.85, metalness: 0, envMapIntensity: 0.25 },
+  // Instalacje (§6.1)
+  ceramic: { color: '#F2EFE9', roughness: 0.38, metalness: 0, envMapIntensity: 0.45 },
+  tea: { color: '#6E5A3E', roughness: 0.42, metalness: 0, envMapIntensity: 0.4 },
+  water: { color: '#9AC2D6', roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.55, envMapIntensity: 0.85 },
+  /** Low: nieprzezroczysta woda — tańsze sortowanie (§6.1). */
+  waterLow: { color: '#9AC2D6', roughness: 0.35, metalness: 0.05, envMapIntensity: 0.85 },
+  paper: { color: '#F7F6F2', roughness: 0.92, metalness: 0, envMapIntensity: 0.2 },
+  step: { color: '#3B3F44', roughness: 0.6, metalness: 0.05, envMapIntensity: 0.3 },
+  screen: { color: '#1C232B', roughness: 0.55, metalness: 0.1, emissive: '#4A7499', emissiveIntensity: 0.08, envMapIntensity: 0.35 },
 } as const satisfies Record<string, MaterialSpec>
 
 export type MaterialId = keyof typeof MATERIAL_SPECS
 
-/** Światło (art direction §2). */
+/** Światło (art direction §2 / E2-10d §6.2). */
 export const LIGHT_SPECS = {
   hemisphereSky: '#FFFDF8',
   hemisphereGround: '#C8C2B8',
@@ -49,4 +53,9 @@ export const LIGHT_SPECS = {
   sun: '#FFF8EE',
   sunIntensity: 1.1,
   spot: '#FFE6C7',
+  /** Bias cienia Directional (§6.2). */
+  shadowBias: -0.00015,
+  /** Skylight emissive High / Low. */
+  skylightEmissiveHigh: 0.85,
+  skylightEmissiveLow: 0.55,
 } as const

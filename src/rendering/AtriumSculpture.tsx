@@ -2,8 +2,16 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import type { MuseumLayout } from '../core/schema'
+import {
+  ATR_SCULPT_FILL,
+  ATR_SCULPT_SPOT,
+  RIG_CANDELA,
+  atriumLocalLights,
+} from '../museum/lighting'
 import { getMaterials } from '../museum/materials'
-import { PLINTH_DIAMETER, PLINTH_HEIGHT, sculpturePlan, sculpturePlanFromParams } from './sculpture'
+import type { Quality } from './quality'
+import { DEFAULT_QUALITY } from './quality'
+import { PLINTH_DIAMETER, PLINTH_HEIGHT, sculptureLod, sculpturePlan, sculpturePlanFromParams } from './sculpture'
 
 const systemReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -16,16 +24,17 @@ export function atriumCenter(layout: Pick<MuseumLayout, 'rooms' | 'modules'>): {
 }
 
 /**
- * Rzeźba Atrium E2-10: parametry z `layout.sculpture` (wysokość, warstwy, timeShares, twist),
- * dwa pierścienie mosiężne (±0.05 / −0.03 rad/s), zwieńczenie, spot boczny na refleksy.
- * Przy `reducedMotion` pierścienie stoją w miejscu.
+ * Rzeźba Atrium E2-10 / E2-18 (§6): `layout.sculpture`, LOD tris Low≤2k, dual rings ±0.05/−0.03.
+ * Low: PointLight fill; Med/High: SpotLight bez shadow. Animacja tylko gdy `!reducedMotion`.
  */
 export function AtriumSculpture({
   layout,
   reducedMotion = false,
+  quality = DEFAULT_QUALITY,
 }: {
   readonly layout: MuseumLayout
   readonly reducedMotion?: boolean
+  readonly quality?: Quality
 }) {
   const center = useMemo(() => {
     if (layout.sculpture) {
@@ -42,6 +51,8 @@ export function AtriumSculpture({
     return sculpturePlan(layout.seed, days === undefined ? undefined : days / 365.25)
   }, [layout])
 
+  const lod = useMemo(() => sculptureLod(quality), [quality])
+  const lightMode = atriumLocalLights(quality)
   const ringA = useRef<Group>(null)
   const ringB = useRef<Group>(null)
   const halo = useRef<Group>(null)
@@ -62,19 +73,18 @@ export function AtriumSculpture({
 
   return (
     <group position={[center.x, 0, center.z]}>
-      {/* Postument stożkowy lekko szerszy u dołu — mniej „zabawkowy”. */}
       <mesh position={[0, PLINTH_HEIGHT / 2, 0]} material={m.concrete} castShadow receiveShadow>
-        <cylinderGeometry args={[PLINTH_DIAMETER / 2, PLINTH_DIAMETER / 2 + 0.05, PLINTH_HEIGHT, 48]} />
+        <cylinderGeometry args={[PLINTH_DIAMETER / 2, PLINTH_DIAMETER / 2 + 0.05, PLINTH_HEIGHT, lod.plinthRadial]} />
       </mesh>
       <mesh position={[0, PLINTH_HEIGHT, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.brass}>
-        <torusGeometry args={[PLINTH_DIAMETER / 2 - 0.12, 0.03, 8, 64]} />
+        <torusGeometry args={[PLINTH_DIAMETER / 2 - 0.12, 0.03, lod.plinthTorusTubular, lod.plinthTorusRadial]} />
       </mesh>
 
       {plan.pieces.map((p, i) => (
         <mesh key={i} position={[0, p.y + p.height / 2, 0]} rotation={[0, p.yaw, 0]} material={m[p.material]} castShadow receiveShadow>
           {p.shape === 'box'
             ? <boxGeometry args={[p.width, p.height, p.width * 0.92]} />
-            : <cylinderGeometry args={[p.width / 2 * 0.92, p.width / 2, p.height, 24]} />}
+            : <cylinderGeometry args={[p.width / 2 * 0.92, p.width / 2, p.height, lod.pieceRadial]} />}
         </mesh>
       ))}
 
@@ -83,28 +93,58 @@ export function AtriumSculpture({
         return (
           <group key={i} ref={ref} position={[0, r.y, 0]}>
             <mesh rotation={[Math.PI / 2, 0, 0]} material={m.brass} castShadow>
-              <torusGeometry args={[r.radius, 0.035, 10, 48]} />
+              <torusGeometry args={[r.radius, 0.035, lod.ringTubular, lod.ringRadial]} />
             </mesh>
           </group>
         )
       })}
 
-      <group ref={halo} position={[0, plan.halo.y, 0]}>
-        <mesh rotation={[Math.PI / 2 + plan.halo.tilt, 0, 0]} material={m.brass} castShadow>
-          <torusGeometry args={[plan.halo.radius, 0.032, 8, 56]} />
+      {lod.halo && (
+        <group ref={halo} position={[0, plan.halo.y, 0]}>
+          <mesh rotation={[Math.PI / 2 + plan.halo.tilt, 0, 0]} material={m.brass} castShadow>
+            <torusGeometry args={[plan.halo.radius, 0.032, lod.ringTubular, lod.ringRadial]} />
+          </mesh>
+        </group>
+      )}
+
+      {lod.crown === 'octahedron' ? (
+        <mesh position={[0, plan.crown.y, 0]} material={m.brass} castShadow>
+          <octahedronGeometry args={[plan.crown.size, 0]} />
         </mesh>
-      </group>
+      ) : (
+        <mesh position={[0, plan.crown.y, 0]} material={m.brass} castShadow>
+          <boxGeometry args={[plan.crown.size * 1.3, plan.crown.size * 1.3, plan.crown.size * 1.3]} />
+        </mesh>
+      )}
+      {lod.doubleCrownFrame && (
+        <mesh position={[0, plan.crown.y, 0]} rotation={[0, Math.PI / 4, 0]} material={m.brass} castShadow>
+          <boxGeometry args={[plan.crown.size * 1.6, 0.04, plan.crown.size * 1.6]} />
+        </mesh>
+      )}
 
-      {/* Zwieńczenie — przeplecione ramki mosiężne. */}
-      <mesh position={[0, plan.crown.y, 0]} material={m.brass} castShadow>
-        <octahedronGeometry args={[plan.crown.size, 0]} />
-      </mesh>
-      <mesh position={[0, plan.crown.y, 0]} rotation={[0, Math.PI / 4, 0]} material={m.brass} castShadow>
-        <boxGeometry args={[plan.crown.size * 1.6, 0.04, plan.crown.size * 1.6]} />
-      </mesh>
-
-      {/* Spot boczny 3300K — refleksy na mosiądzu (installations-mvp §3.4). */}
-      <pointLight position={[2.4, plan.height * 0.7, 1.8]} intensity={11} distance={9} decay={2} color="#FFE6C7" />
+      {/* §6.2: atr.sculptFill (Low) albo atr.sculptSpot (Med/High, bez shadow). */}
+      {lightMode === 'fill' ? (
+        <pointLight
+          position={[...ATR_SCULPT_FILL.position]}
+          intensity={ATR_SCULPT_FILL.intensity * RIG_CANDELA}
+          distance={ATR_SCULPT_FILL.distance}
+          decay={2}
+          color={ATR_SCULPT_FILL.color}
+        />
+      ) : (
+        <spotLight
+          position={[...ATR_SCULPT_SPOT.position]}
+          angle={ATR_SCULPT_SPOT.angle}
+          penumbra={ATR_SCULPT_SPOT.penumbra}
+          intensity={ATR_SCULPT_SPOT.intensity * RIG_CANDELA}
+          distance={ATR_SCULPT_SPOT.distance}
+          decay={2}
+          color={ATR_SCULPT_SPOT.color}
+          castShadow={false}
+        >
+          <object3D attach="target" position={[...ATR_SCULPT_SPOT.target]} />
+        </spotLight>
+      )}
     </group>
   )
 }

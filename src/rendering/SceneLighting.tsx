@@ -80,7 +80,7 @@ export function SceneLighting({ layout, preset }: SceneLightingProps) {
         shadow-camera-bottom={-SHADOW_HALF_EXTENT}
         shadow-camera-near={1}
         shadow-camera-far={60}
-        shadow-bias={-0.0004}
+        shadow-bias={LIGHT_SPECS.shadowBias}
         shadow-normalBias={0.05}
       />
       <object3D ref={sunTarget} />

@@ -2,6 +2,20 @@ import type { Exhibit, MuseumLayout } from '../../core/schema'
 import { LIGHT_SPECS } from '../materials/palette'
 
 export { LIGHT_SPECS } from '../materials/palette'
+export {
+  ATR_SCULPT_FILL,
+  ATR_SCULPT_SPOT,
+  GALLERY_KELVIN,
+  RIG_CANDELA,
+  SC_HERO_FILL,
+  SC_HERO_SPOT,
+  SC_MATRIX_FILL,
+  SC_MATRIX_SPOT_A,
+  SC_MATRIX_SPOT_B,
+  TRIS_CAP,
+  atriumLocalLights,
+  scaleLocalLights,
+} from './rig'
 
 type Layout = Pick<MuseumLayout, 'lights' | 'exhibits' | 'modules' | 'rooms'>
 export type Vec3 = readonly [x: number, y: number, z: number]
@@ -44,22 +58,7 @@ export function lightCandidates(layout: Layout): LightCandidate[] {
     if (lit.has(exhibit.roomId)) continue
     out.push({ id: `exhibit.${exhibit.id}`, roomId: exhibit.roomId, position: exhibitSpotPosition(exhibit, heightOf(exhibit.roomId)), color: LIGHT_SPECS.spot, intensity: 1 })
   }
-  // Boczny akcent na rzeźbę atrium — czytelniejsze refleksy mosiądzu (E2-10).
-  const atrium = layout.rooms.find(r => r.kind === 'atrium')
-  if (atrium && !out.some(c => c.id === 'sculpture.atrium')) {
-    const module = layout.modules.find(m => m.roomId === atrium.id)
-    if (module) {
-      const cx = module.bounds.x + module.bounds.width / 2
-      const cz = module.bounds.z + module.bounds.depth / 2
-      out.push({
-        id: 'sculpture.atrium',
-        roomId: atrium.id,
-        position: [cx + 2.2, Math.min(3.8, (module.height ?? 8) * 0.45), cz + 1.6],
-        color: LIGHT_SPECS.spot,
-        intensity: 1.15,
-      })
-    }
-  }
+  // Rzeźba atrium ma własny rig §6.2 (AtriumSculpture) — nie dublujemy w puli.
   return out
 }
 

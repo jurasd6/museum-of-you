@@ -15,12 +15,15 @@ function build(id: MaterialId, spec: MaterialSpec, map?: Texture): MeshStandardM
     color: new Color(spec.color),
     roughness: spec.roughness,
     metalness: spec.metalness,
+    envMapIntensity: spec.envMapIntensity ?? 0.35,
     ...(spec.emissive !== undefined && { emissive: new Color(spec.emissive), emissiveIntensity: spec.emissiveIntensity ?? 1 }),
     ...(spec.transparent && { transparent: true, opacity: spec.opacity ?? 1, depthWrite: false }),
     ...(map && { map }),
   })
   material.name = id
-  if (id === 'paper' || id === 'glass' || id === 'ceramic' || id === 'tea' || id === 'water') material.side = DoubleSide
+  if (id === 'paper' || id === 'glass' || id === 'ceramic' || id === 'tea' || id === 'water' || id === 'waterLow') {
+    material.side = DoubleSide
+  }
   return material
 }
 

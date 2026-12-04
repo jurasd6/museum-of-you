@@ -1,6 +1,7 @@
-import { BoxGeometry, BufferGeometry, ExtrudeGeometry, LatheGeometry, Shape, TorusGeometry, Vector2 } from 'three'
+import { BoxGeometry, BufferGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, TorusGeometry, Vector2 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { MaterialId } from '../../materials/palette'
+import type { Quality } from '../../../rendering/quality'
 
 export interface ObjectModel {
   readonly geometry: BufferGeometry
@@ -9,9 +10,14 @@ export interface ObjectModel {
   readonly height: number
 }
 
-const SEGMENTS = 12
+/** LOD matrycy Scale / object-wall (§3.15): Low ≈ 24 tris (cyl 6, bez ucha). */
+export type ObjectLod = Quality
 
-const lathe = (profile: [number, number][]) => new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), SEGMENTS)
+const SEGMENTS_HIGH = 12
+const SEGMENTS_MED = 8
+
+const lathe = (profile: [number, number][], segments: number) =>
+  new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), segments)
 
 /** Usuwa atrybuty, których nie mają wszystkie części, żeby scalenie się powiodło. */
 function strip(g: BufferGeometry): BufferGeometry {
@@ -26,28 +32,50 @@ function merge(parts: BufferGeometry[]): BufferGeometry {
   return merged
 }
 
+function triangleCount(geometry: BufferGeometry): number {
+  return geometry.index ? geometry.index.count / 3 : geometry.getAttribute('position').count / 3
+}
+
 /** Filiżanka kawy o wysokości 0,08 m: toczone ścianki z wnętrzem i ucho (art direction §6.1). */
-function cup(): ObjectModel {
-  const body = lathe([[0, 0], [0.03, 0], [0.036, 0.004], [0.041, 0.08], [0.0375, 0.08], [0.0325, 0.01], [0, 0.008]])
-  const handle = new TorusGeometry(0.02, 0.005, 4, 8, Math.PI)
+function cup(lod: ObjectLod): ObjectModel {
+  if (lod === 'low') {
+    const body = new CylinderGeometry(0.036, 0.03, 0.08, 6)
+    body.translate(0, 0.04, 0)
+    return { geometry: merge([body]), material: 'ceramic', height: 0.08 }
+  }
+  const segments = lod === 'medium' ? SEGMENTS_MED : SEGMENTS_HIGH
+  const body = lathe([[0, 0], [0.03, 0], [0.036, 0.004], [0.041, 0.08], [0.0375, 0.08], [0.0325, 0.01], [0, 0.008]], segments)
+  const handle = new TorusGeometry(0.02, 0.005, lod === 'medium' ? 4 : 4, lod === 'medium' ? 6 : 8, Math.PI)
   handle.rotateZ(-Math.PI / 2)
   handle.translate(0.036, 0.045, 0)
   return { geometry: merge([body, handle]), material: 'ceramic', height: 0.08 }
 }
 
 /** Filiżanka do herbaty: szersza i niższa, na spodku. */
-function teacup(): ObjectModel {
-  const body = lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.05, 0.05], [0.0465, 0.05], [0.028, 0.012], [0, 0.01]])
-  const saucer = lathe([[0, 0], [0.055, 0], [0.066, 0.008], [0.062, 0.008], [0.05, 0.004], [0, 0.004]])
-  const handle = new TorusGeometry(0.014, 0.004, 4, 6, Math.PI)
+function teacup(lod: ObjectLod): ObjectModel {
+  if (lod === 'low') {
+    const body = new CylinderGeometry(0.046, 0.028, 0.05, 6)
+    body.translate(0, 0.025, 0)
+    return { geometry: merge([body]), material: 'tea', height: 0.05 }
+  }
+  const segments = lod === 'medium' ? SEGMENTS_MED : SEGMENTS_HIGH
+  const body = lathe([[0, 0], [0.026, 0], [0.032, 0.004], [0.05, 0.05], [0.0465, 0.05], [0.028, 0.012], [0, 0.01]], segments)
+  const saucer = lathe([[0, 0], [0.055, 0], [0.066, 0.008], [0.062, 0.008], [0.05, 0.004], [0, 0.004]], segments)
+  const handle = new TorusGeometry(0.014, 0.004, 4, lod === 'medium' ? 6 : 6, Math.PI)
   handle.rotateZ(-Math.PI / 2)
   handle.translate(0.047, 0.03, 0)
   return { geometry: merge([body, saucer, handle]), material: 'tea', height: 0.05 }
 }
 
 /** Szklanka 0,25 l: zwężająca się, z grubym dnem. */
-function glass(): ObjectModel {
-  const body = lathe([[0, 0], [0.028, 0], [0.03, 0.002], [0.038, 0.1], [0.0355, 0.1], [0.027, 0.012], [0, 0.012]])
+function glass(lod: ObjectLod): ObjectModel {
+  if (lod === 'low') {
+    const body = new CylinderGeometry(0.035, 0.028, 0.1, 6)
+    body.translate(0, 0.05, 0)
+    return { geometry: merge([body]), material: 'water', height: 0.1 }
+  }
+  const segments = lod === 'medium' ? SEGMENTS_MED : SEGMENTS_HIGH
+  const body = lathe([[0, 0], [0.028, 0], [0.03, 0.002], [0.038, 0.1], [0.0355, 0.1], [0.027, 0.012], [0, 0.012]], segments)
   return { geometry: merge([body]), material: 'water', height: 0.1 }
 }
 
@@ -102,13 +130,21 @@ function pizza(): ObjectModel {
 function kilometre(): ObjectModel {
   const base = new BoxGeometry(0.055, 0.012, 0.055)
   base.translate(0, 0.006, 0)
-  const shaft = lathe([[0, 0.012], [0.012, 0.012], [0.01, 0.085], [0, 0.085]])
-  const cap = lathe([[0, 0.085], [0.014, 0.085], [0.014, 0.1], [0, 0.1]])
+  const shaft = lathe([[0, 0.012], [0.012, 0.012], [0.01, 0.085], [0, 0.085]], SEGMENTS_HIGH)
+  const cap = lathe([[0, 0.085], [0.014, 0.085], [0.014, 0.1], [0, 0.1]], SEGMENTS_HIGH)
   return { geometry: merge([base, shaft, cap]), material: 'brass', height: 0.1 }
 }
 
-const factories: Readonly<Record<string, () => ObjectModel>> = {
-  cup, teacup, glass, page, step, pizza, kilometre,
+type Factory = (lod: ObjectLod) => ObjectModel
+
+const factories: Readonly<Record<string, Factory>> = {
+  cup,
+  teacup,
+  glass,
+  page: () => page(),
+  step: () => step(),
+  pizza: () => pizza(),
+  kilometre: () => kilometre(),
 }
 /** Alias `km` → `kilometre` (generator / Scale Room mogą podać krótką nazwę). */
 const aliases: Readonly<Record<string, string>> = { km: 'kilometre' }
@@ -116,13 +152,22 @@ const cache = new Map<string, ObjectModel>()
 
 export const objectGeometryIds: readonly string[] = Object.keys(factories)
 
-/** Proceduralny model przedmiotu (znany `geometry` z definicji `object-wall`); nieznany → filiżanka. Wspólny dla scen. */
-export function getObjectModel(geometry: string): ObjectModel {
+/**
+ * Proceduralny model przedmiotu. `lod` steruje segmentami matrycy (§3.15);
+ * Hero Scale Room zawsze woła z `high` niezależnie od presetu sceny.
+ */
+export function getObjectModel(geometry: string, lod: ObjectLod = 'high'): ObjectModel {
   const id = aliases[geometry] ?? (geometry in factories ? geometry : 'cup')
-  let model = cache.get(id)
+  const key = `${id}:${lod}`
+  let model = cache.get(key)
   if (!model) {
-    model = (factories[id] as () => ObjectModel)()
-    cache.set(id, model)
+    model = factories[id]!(lod)
+    cache.set(key, model)
   }
   return model
+}
+
+/** Liczba trójkątów modelu (do capów §6.3). */
+export function objectModelTris(geometry: string, lod: ObjectLod = 'high'): number {
+  return triangleCount(getObjectModel(geometry, lod).geometry)
 }

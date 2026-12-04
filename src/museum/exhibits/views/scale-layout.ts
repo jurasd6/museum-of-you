@@ -60,7 +60,10 @@ export function scaleRoomLayout(exhibit: Exhibit, low = true, candidateIndex = 0
     ? (countValue > 50_000 ? 500 : 100)
     : (objectWallScale(countValue).unitsPerModel)
   let full = Math.floor(countValue / units)
-  const cap = low ? LOW_INSTANCE_CAP : DESKTOP_INSTANCE_CAP
+  // §6 / §3.15: Low object ≤1000, Low hours ≤500; Med/High object ≤2000, hours ≤1000.
+  const cap = low
+    ? (isHour ? Math.min(500, LOW_INSTANCE_CAP) : LOW_INSTANCE_CAP)
+    : (isHour ? Math.min(1000, DESKTOP_INSTANCE_CAP) : DESKTOP_INSTANCE_CAP)
   while (full > cap) {
     units *= 10
     full = Math.floor(countValue / units)
