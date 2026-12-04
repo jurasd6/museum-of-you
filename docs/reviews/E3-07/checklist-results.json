@@ -1,0 +1,23 @@
+[
+  {"id":1,"name":"Landing (§7)","status":"OK","evidence":"docs/reviews/E3-07/01-landing-desktop.png","note":"Hero, privacy, live preview caption"},
+  {"id":2,"name":"Demo Museum","status":"OK","evidence":"docs/reviews/E3-07/02-demo-atrium.png","note":"Live WebGL atrium"},
+  {"id":3,"name":"Quick onboarding (§8)","status":"OK","evidence":"docs/reviews/E3-07/03-quick-private.png","note":"9 kroków → budowa → wejście"},
+  {"id":4,"name":"Generator układu","status":"OK","evidence":"docs/reviews/E3-07/13-map-six-rooms.png","note":"MVP_ROOMS ×6, GENERATOR_VERSION 2"},
+  {"id":5,"name":"Atrium (§15)","status":"OK","evidence":"docs/reviews/E3-07/05-atrium-catalog.png","note":"Katalog atrium overview + scena 02"},
+  {"id":6,"name":"Sala Czasu (§16)","status":"OK","evidence":"docs/reviews/E3-07/room-time.png"},
+  {"id":7,"name":"Sala Nawyków (§18)","status":"OK","evidence":"docs/reviews/E3-07/room-habits.png"},
+  {"id":8,"name":"Sala Cyfrowa (§19)","status":"OK","evidence":"docs/reviews/E3-07/room-digital.png"},
+  {"id":9,"name":"Sala Przyszłości (§27)","status":"OK","evidence":"docs/reviews/E3-07/room-future.png","note":"Disclaimer MATHEMATICAL SCENARIO"},
+  {"id":10,"name":"The Scale Room (§28)","status":"OK","evidence":"docs/reviews/E3-07/room-scale.png"},
+  {"id":11,"name":"≥15 typów eksponatów (§29)","status":"OK","evidence":"vitest generator «17 typów»; demo 22 exhibits live","note":"exhibit-meta.json"},
+  {"id":12,"name":"Sterowanie desktop + mobile (§14)","status":"OK","evidence":"desktop HUD + e2e/slice-flow mobile; mobile-03-habits-reduced.png","note":"390×844 reducedMotion map OK; MobileControls wymaga coarse/hasTouch (pokryte slice-flow)"},
+  {"id":13,"name":"Mapa (§14)","status":"OK","evidence":"docs/reviews/E3-07/13-map-six-rooms.png","note":"Teleport do 6 sal"},
+  {"id":14,"name":"Lokalny zapis (§40)","status":"OK","evidence":"docs/reviews/E3-07/14-saved-museums.png","note":"part2-results seed reload"},
+  {"id":15,"name":"Edycja danych (seed)","status":"OK","evidence":"docs/reviews/E3-07/15-edit-seed.png","note":"seed1=seed2=seed3=1368726205"},
+  {"id":16,"name":"Eksport zdjęcia (§35)","status":"OK","evidence":"docs/reviews/E3-07/16-photo-mode.png","note":"Foto F, FOV, capture"},
+  {"id":17,"name":"Udostępnianie (§39)","status":"OK","evidence":"17-share-d014.png; 17-guest-museum.png","note":"#m=0.2 + D-014 + guest refreshNotice"},
+  {"id":18,"name":"PL + EN (§48)","status":"OK","evidence":"docs/reviews/E3-07/18-landing-pl.png"},
+  {"id":19,"name":"Jakość grafiki (§46)","status":"OK","evidence":"docs/reviews/E3-07/19-quality-presets.png","note":"Low/Med/High/Auto w menu"},
+  {"id":20,"name":"Dostępność minimum (§47)","status":"OK","evidence":"docs/reviews/E3-07/20-text-catalog.png","note":"Katalog + reducedMotion; e2e reduced-motion"},
+  {"id":21,"name":"Statyczny deployment","status":"OK","evidence":"npm run build (bez publikacji)","note":"typecheck+vite build OK; chunk >900kB ostrzeżenie znane"}
+]
