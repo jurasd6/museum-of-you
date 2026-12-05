@@ -10,7 +10,12 @@ import type { ExhibitViewProps } from './types'
 export function MethodKioskView({ exhibit, label }: ExhibitViewProps) {
   const params = exhibit.params?.type === 'method-kiosk' ? exhibit.params : undefined
   const activity = params?.activity ?? exhibit.statistic.id.split('.')[0] ?? 'activity'
-  const body = useMemo(() => [box(-0.7, 0, -0.3, 0.7, 1.15, 0.3)], [])
+  // Dębowy korpus z cofniętym cokołem w jednym wywołaniu rysowania.
+  const body = useMemo(() => [
+    box(-0.7, 0.06, -0.3, 0.7, 1.15, 0.3),
+    box(-0.66, 0, -0.26, 0.66, 0.06, 0.26),
+    box(-0.63, 1.15, -0.26, 0.63, 1.34, 0.06),
+  ], [])
   const materials = getMaterials()
   const [texture, setTexture] = useState<CanvasTexture>()
 
@@ -51,15 +56,17 @@ export function MethodKioskView({ exhibit, label }: ExhibitViewProps) {
 
   return (
     <group>
-      <MergedBoxes boxes={body} material="steel" castShadow />
-      <mesh position={[0, 1.22, 0.05]} rotation={[-Math.PI / 5, 0, 0]} material={materials.oak} castShadow>
-        <boxGeometry args={[1.36, 0.04, 0.72]} />
-      </mesh>
-      {texture && (
-        <mesh position={[0, 1.28, 0.12]} rotation={[-Math.PI / 5, 0, 0]} material={screenMat}>
-          <planeGeometry args={[1.24, 0.64]} />
+      <MergedBoxes boxes={body} material="oak" castShadow />
+      <group position={[0, 1.35, 0.05]} rotation={[Math.PI / 6, 0, 0]}>
+        <mesh material={materials.concrete} castShadow>
+          <boxGeometry args={[1.36, 0.04, 0.72]} />
         </mesh>
-      )}
+        {texture && (
+          <mesh position={[0, 0.021, 0]} rotation={[-Math.PI / 2, 0, 0]} material={screenMat}>
+            <planeGeometry args={[1.24, 0.64]} />
+          </mesh>
+        )}
+      </group>
       {label && <PlaqueStand label={label} position={[0.95, 0, 0.45]} />}
     </group>
   )

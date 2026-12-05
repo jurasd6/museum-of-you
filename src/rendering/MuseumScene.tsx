@@ -29,9 +29,12 @@ import {
 } from './photo'
 import { PlayerContext } from './player-context'
 import { DEFAULT_QUALITY, QUALITY_PRESETS, type Quality } from './quality'
+import { ScaleRevealCamera, type ScaleRevealPlayback } from './ScaleRevealCamera'
+import { TOUCH_FOV, touchSpawnState } from '../camera/touchSpawn'
 import { SceneLighting } from './SceneLighting'
 
 export type { Quality } from './quality'
+export type { ScaleRevealPlayback } from './ScaleRevealCamera'
 export type { ExhibitLabel, ExhibitLabels } from '../museum/exhibits/views'
 export type { CaptureOptions, CaptureResult, CaptureAspect, CaptureMime, PhotoShot, PhotoShotId } from './photo'
 export { PHOTO_SHOTS, PHOTO_SHOT_IDS, getPhotoShot, capturePixelSize, aspectRatio } from './photo'
@@ -102,6 +105,9 @@ export interface MuseumSceneProps {
   readonly mouseSensitivity?: number
   /** FOV kamery w trybie Foto; gdy brak — domyślne 70°. */
   readonly photoFov?: number
+  /** Odtwarzanie Scale Reveal (E3-21): kamera prowadzona choreografią §2.6; null/brak = widok gracza. */
+  readonly scaleReveal?: ScaleRevealPlayback | null
+  readonly onScaleActivityChange?: ((activity: string) => void) | undefined
   /** Dodatkowe obiekty R3F w atrium (nazwa, mapa, drogowskazy) — DOM/HUD zostaje poza canvasem. */
   readonly sceneExtras?: ReactNode
   readonly className?: string
@@ -196,17 +202,19 @@ export function MuseumScene({
   layout, labels, emptyRoomLabel, onInspect, onExit, quality = DEFAULT_QUALITY, paused = false,
   onNearestExhibitChange, onPlayerChange, onPointerLockChange, onReady,
   controlMode = 'desktop', movementInputRef, reducedMotion = false, mouseSensitivity = 1,
-  photoFov, sceneExtras, className, style,
+  photoFov, sceneExtras, scaleReveal, onScaleActivityChange, className, style,
 }: MuseumSceneProps) {
   // Preset wyłącznie z QUALITY_PRESETS — World (E2-10) czyta te same pola cieni / spotLights.
   const preset = QUALITY_PRESETS[quality]
+  const viewFov = controlMode === 'touch' ? TOUCH_FOV : 70
   setTextureQuality(quality) // audyt §2: Low = mapy 256², przed pierwszym getMaterials()
-  const player =useRef<PlayerState>(spawnState(layout))
+  const spawn = useMemo(() => controlMode === 'touch' ? touchSpawnState(layout) : spawnState(layout), [controlMode, layout])
+  const player = useRef<PlayerState>(spawn)
   const api = useMemo(() => ({
-    returnToAtrium: () => { player.current = spawnState(layout) },
+    returnToAtrium: () => { player.current = spawn },
     teleport: (x: number, z: number, yaw?: number) => { player.current = { x, z, yaw: yaw ?? player.current.yaw, pitch: 0 } },
     getPlayer: () => player.current,
-  }), [layout])
+  }), [spawn])
   useEffect(() => () => disposeMaterials(), [])
 
   return (
@@ -217,7 +225,7 @@ export function MuseumScene({
         dpr={[...preset.dpr]}
         // preserveDrawingBuffer: capture Foto (E2-13) czyta ostatnią klatkę z canvas.
         gl={{ antialias: preset.antialias, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
-        camera={{ fov: photoFov ?? 70, near: 0.05, far: 200 }}
+        camera={{ fov: photoFov ?? viewFov, near: 0.05, far: 200 }}
         style={{ touchAction: 'none' }}
       >
         <color attach="background" args={[LIGHT_SPECS.hemisphereGround]} />
@@ -226,7 +234,7 @@ export function MuseumScene({
           <GalleryEnvironment />
           <Architecture layout={layout} quality={quality} reducedMotion={reducedMotion} />
           <AtriumSculpture layout={layout} reducedMotion={reducedMotion} quality={quality} />
-          <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} />
+          <Exhibits layout={layout} exhibits={layout.exhibits} labels={labels} reducedMotion={reducedMotion} quality={quality} onScaleActivityChange={onScaleActivityChange} />
           {/* E3-09: contact shadows osobno od materiałów (E3-08) i tabliczek (E3-10). */}
           <ContactShadows layout={layout} quality={quality} />
           <EmptyRoomNotices layout={layout} label={emptyRoomLabel} />
@@ -253,6 +261,8 @@ export function MuseumScene({
               mouseSensitivity={mouseSensitivity}
             />
           )}
+          {/* Kontroler aktualizuje kamerę z priorytetem -1, a Reveal nadpisuje jej pozę przed renderem. */}
+          {scaleReveal && <ScaleRevealCamera key={scaleReveal.startedAt} layout={layout} playback={scaleReveal} restoreFov={viewFov} />}
           <SceneBridge api={api} layout={layout} onReady={onReady} photoFov={photoFov} />
           </PlaqueQualityContext.Provider>
         </PlayerContext.Provider>

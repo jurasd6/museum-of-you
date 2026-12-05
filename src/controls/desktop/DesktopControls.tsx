@@ -127,7 +127,7 @@ export function DesktopControls(props: DesktopControlsProps) {
       reported.current = next
       latest.current.onPlayerChange?.(next)
     }
-  })
+  }, -1)
 
   return null
 }

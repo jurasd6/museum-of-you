@@ -811,6 +811,8 @@ export const pl: Dictionary = {
   'scale.caption.step3': '{n} {unit}.',
   'scale.caption.step4': '{n} {unit} · 1 model = {u}',
   'scale.caption.reducedHint': 'Pokaż jedną i wszystkie',
+  'scale.reveal.play': 'Odtwórz skalę',
+  'scale.reveal.stop': 'Zatrzymaj odtwarzanie skali',
   'plaque.model.coffee.one': 'jedna filiżanka',
   'plaque.model.tea.one': 'jeden kubek',
   'plaque.model.water.one': 'jedna szklanka',

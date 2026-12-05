@@ -309,7 +309,7 @@ export function Plaque({ label, position = [0, 0, 0], rotationX = 0, quality: qu
   }, [surface, texture])
   return (
     <group ref={groupRef} position={[...position]} rotation={[rotationX, 0, 0]}>
-      <mesh material={getMaterials().steel} castShadow>
+      <mesh material={getMaterials().oak} castShadow>
         <boxGeometry args={[PLAQUE_WIDTH + 0.03, PLAQUE_HEIGHT + 0.03, PLAQUE_DEPTH]} />
       </mesh>
       {surface && (

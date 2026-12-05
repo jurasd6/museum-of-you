@@ -258,8 +258,8 @@ describe('E2-09 layouty i Scale Reveal', () => {
   })
 
   it('wall-of-days buduje kafelki z params.rows', async () => {
-    const { wallOfDaysLayout } = await import('./days-layout')
-    const layout = wallOfDaysLayout({
+    const { daysTextureLayout, drawDays, DAYS_TODAY } = await import('./days-texture')
+    const exhibit: Exhibit = {
       ...made('life-timeline', stat('life.days', 3650, 'day')),
       type: 'wall-of-days',
       size: [8.45, 2.8, 0.2],
@@ -271,8 +271,19 @@ describe('E2-09 layouty i Scale Reveal', () => {
         ],
         partialDay: 0.4,
       },
-    }, true)
-    expect(layout.cellCount).toBeGreaterThan(100)
-    expect(layout.usePlanes).toBe(true)
+    }
+    const layout = daysTextureLayout(exhibit, true)
+    const rectangles: { color: string; width: number }[] = []
+    const canvas = {
+      fillStyle: '',
+      fillRect(_x: number, _y: number, width: number) {
+        rectangles.push({ color: this.fillStyle, width })
+      },
+    }
+    drawDays(canvas as unknown as CanvasRenderingContext2D, exhibit, layout)
+    expect(layout.cells).toBe(730)
+    expect(rectangles).toHaveLength(732) // tło, pełne dni oraz ułamek następnego dnia
+    expect(rectangles.at(-1)?.color).toBe(DAYS_TODAY)
+    expect(rectangles.at(-1)?.width).toBeCloseTo(rectangles.at(-2)!.width * 0.4)
   })
 })
