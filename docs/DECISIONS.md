@@ -94,3 +94,6 @@ EN domyślny (rynek globalny), PL od MVP. Teksty wyłącznie w plikach tłumacze
 
 ## D-030 (2026-12-04) Max 2 agentów naraz
 Komputer użytkownika przeciążony: maks. 2 agentów równolegle (zmiana względem D-028). Kolejka: 1) czarne paski nad drzwiami + usunięcie tabliczek z atrium (World E3-15), 2) opisy wystaw (Frontend E3-18), 3) E3-12 i szlify, 4) Reviewer E3-14. Ciężkie komendy (pełny vitest, e2e, build) tylko przy odbiorze, po jednej naraz; bez dodatkowych serwerów dev; modele bez zmian.
+
+## D-031 (2026-12-05) Równoległa praca zespołu
+Użytkownik zniósł limit liczby pracujących agentów i wymóg wyłączności przy testach oraz budowaniu aplikacji z D-030. Główne modele GPT pozostają zgodne z ustawieniami użytkownika. Tworzyciel zgłosił ustawienie DeepSeek V4.1 Flash Free jako automatycznego modelu zapasowego dla dziesięciu agentów. Najpierw odbieramy poprawki funkcjonalne, następnie dopracowujemy wygląd wszystkich sal, eksponatów, opisów i interfejsu. Publikacja wymaga osobnej zgody.
