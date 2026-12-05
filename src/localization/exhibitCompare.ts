@@ -104,8 +104,8 @@ export function describeExhibitComparison(exhibit: Exhibit, locale: Locale): str
     }
   }
   lines.push(...describeStoryLines(storyOf(exhibit), locale))
-  if (habit === 'steps' || habit === 'reading-pages') {
-    lines.push(translate(locale, 'plaque.compare.noRef'))
-  }
+  // Brak przeliczenia na odległość/wysokość: powód zależy od nawyku (krok → długość kroku, czytanie → format książek).
+  if (habit === 'steps') lines.push(translate(locale, 'plaque.compare.noRef.steps'))
+  else if (habit === 'reading-pages') lines.push(translate(locale, 'plaque.compare.noRef.reading'))
   return lines
 }

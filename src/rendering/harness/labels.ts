@@ -40,8 +40,10 @@ export function harnessLabel(exhibit: Exhibit): ExhibitLabel {
   const legend = scale && scale.unitsPerModel > 1
     ? `1 model = ${number.format(scale.unitsPerModel)} ${known.noun}` + (scale.remainder > 0 ? ` · +${number.format(scale.remainder)} shown apart` : '')
     : undefined
+  const what = resolveMaybeTranslation(exhibit.description, 'en')
   return {
     title: known.title,
+    ...(what && !/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/i.test(what) && { what }),
     value: `${headline.formatted} ${unitLabel}`.trim(),
     kindLabel: KIND[statistic.kind],
     method,

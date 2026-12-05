@@ -7,7 +7,6 @@ import {
   formatStatisticMethod,
   formatStatisticSource,
   formatStatisticUnit,
-  formatUnitLabel,
   collectionValueLabel,
   describeExhibitComparison,
   resolveMaybeTranslation,
@@ -60,6 +59,7 @@ export function ExhibitPanel({
   const description = resolveMaybeTranslation(exhibit.description, locale)
   const headline = formatStatisticHeadline(exhibit.statistic, locale)
   const unitLabel = formatStatisticUnit(exhibit.statistic, headline.rounded, locale, 'full')
+  const futureRateUnit = exhibit.params?.type === 'future-scenario' ? exhibit.params.rate.unit : exhibit.statistic.unit
   const comparison = describeExhibitComparison(exhibit, locale)
   const collectionValue = collectionValueLabel(exhibit, locale)
   const method = formatStatisticMethod(exhibit.statistic, locale)
@@ -128,7 +128,9 @@ export function ExhibitPanel({
               rateMin={exhibit.params.slider.min}
               rateMax={exhibit.params.slider.max}
               rateStep={exhibit.params.slider.step}
-              rateUnitLabel={formatUnitLabel(1, exhibit.params.rate.unit, locale)}
+              rateUnitLabel={(rate: number) =>
+                formatStatisticUnit({ id: exhibit.statistic.id, unit: futureRateUnit }, rate, locale, 'short')
+              }
               onYearsChange={(years: FutureHorizonYears) =>
                 onFutureControlsChange({ ...futureControls, years })
               }
