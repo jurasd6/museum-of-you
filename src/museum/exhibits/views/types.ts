@@ -12,7 +12,9 @@ export interface ExhibitLabel {
   readonly value: string
   /** Krótka etykieta rodzaju, np. „ESTIMATE”. */
   readonly kindLabel: string
-  /** Zwięzła linijka metody. */
+  /** Jedno zdanie „o co chodzi” (opis eksponatu); tabliczka rysuje je blisko, gdy się mieści. */
+  readonly what?: string
+  /** Zwięzła linijka metody („jak policzono”). */
   readonly method: string
   /** Legenda skali, np. „1 model = 10 cups”; tylko dla ścian przedmiotów w trybie groups. */
   readonly scaleLegend?: string

@@ -66,7 +66,7 @@ export function App() {
   const { t, num, locale } = useTranslation()
   const inputMode = useInputMode()
 
-  const sceneLabels = useMemo(() => createMuseumSceneLabels(locale, num), [locale, num])
+  const sceneLabels = useMemo(() => createMuseumSceneLabels(locale, num, inputMode), [locale, num, inputMode])
   // Live scene from museumStore (E1-06) wins; saved/guest/import fall back to activeLayout (E2-08).
   const sessionLayout = museum?.layout ?? activeLayout
 

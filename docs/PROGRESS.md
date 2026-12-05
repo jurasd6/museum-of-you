@@ -113,3 +113,6 @@
 ## Pytania do użytkownika
 - Publikacja #21 (GitHub Pages) nadal wymaga Twojej zgody (build gotowy lokalnie).
 - Uwaga techniczna: w Windows PowerShell 5.1 nie edytować plików `docs/` przez Get-Content/Set-Content (psuje UTF-8) — tylko edytorem/narzędziami plikowymi.
+
+## 2026-12-05 — odbiór E3-20
+Na main przyjęto nowe tabliczki, nazwy sal i odmianę jednostek PL/EN. Sprawdzenie typów, 634 testy jednostkowe, cztery scenariusze demo EN/PL na desktopie i emulowanym telefonie oraz build produkcyjny przeszły. Na niskiej jakości sposób obliczenia jest dostępny w panelu. Kadry i zakres w docs/handoff/E3-20/demo.md. Kolejny odbiór obejmuje scenę E3-21 i wygląd wszystkich sześciu sal.
