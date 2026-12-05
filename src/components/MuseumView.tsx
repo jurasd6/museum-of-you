@@ -1,6 +1,8 @@
 import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import type { PlayerState } from '../camera'
+import { scaleRevealSubject, useScaleReveal } from '../camera/scaleReveal'
+import { TOUCH_FOV } from '../camera/touchSpawn'
 import {
   layoutWithFutureOverrides,
   readFutureControls,
@@ -44,6 +46,7 @@ import { MuseumHud } from './MuseumHud'
 import { MuseumMap } from './MuseumMap'
 import { MuseumMenu } from './MuseumMenu'
 import { PhotoModeOverlay } from './PhotoModeOverlay'
+import { ScaleCaption } from './ScaleCaption'
 import { ShareDialog } from './ShareDialog'
 import { TextCatalog } from './TextCatalog'
 import { applyNavigationTarget, useAccessibleTour, type NavigationTarget } from '../accessibility'
@@ -253,6 +256,7 @@ export function MuseumView({
   const [internalExhibitId, setInternalExhibitId] = useState<string | null>(null)
   const [localRoomId, setLocalRoomId] = useState<string | null>(null)
   const [sceneNearestId, setSceneNearestId] = useState<string | null>(null)
+  const [scaleActivity, setScaleActivity] = useState<string>()
   const [livePlayer, setLivePlayer] = useState<PlayerState | null>(null)
   /** Session-only future-scenario horizons/rates (E2-12); never written to IndexedDB. */
   const [futureOverrides, setFutureOverrides] = useState<
@@ -313,6 +317,9 @@ export function MuseumView({
   }, [effectiveRoomId, layout.rooms])
 
   const currentRoomName = currentRoom ? t(`room.kind.${currentRoom.kind}`) : undefined
+  const scaleExhibit = layout.exhibits.find(e => e.roomId === effectiveRoomId && e.type === 'scale-room' && e.space.pedestalFootprint)
+  const reveal = useScaleReveal(settings.reducedMotion)
+  const revealPlaying = reveal.startedAt !== null
 
   const displayTitle = museumTitle?.trim() || t('app.untitledMuseum')
   const asOf =
@@ -369,8 +376,19 @@ export function MuseumView({
   const effectiveHeading = sessionActive && livePlayer ? livePlayer.yaw : playerHeading
   const scenePaused = overlay !== 'none' || panelOpen || photoMode
   // Ograniczenie animacji nie może blokować chodzenia — wygasza tylko animacje i choreografie.
-  const movementPaused = scenePaused
+  const movementPaused = scenePaused || revealPlaying
   const sceneQuality = resolveQuality(settings.graphicsQuality, { touch: touchControls })
+
+  const toggleReveal = useCallback(() => {
+    if (revealPlaying) {
+      reveal.stop()
+      return
+    }
+    if (!sceneApi.current || !scaleExhibit) return
+    cancelGlideRef.current?.()
+    releasePointerLock()
+    reveal.start()
+  }, [revealPlaying, reveal.start, reveal.stop, scaleExhibit])
 
   useEffect(() => {
     const updateSize = () => {
@@ -394,8 +412,8 @@ export function MuseumView({
 
   const exitPhotoMode = useCallback(() => {
     setPhotoMode(false)
-    sceneApi.current?.setFov(70)
-  }, [])
+    sceneApi.current?.setFov(touchControls ? TOUCH_FOV : PHOTO_FOV_DEFAULT)
+  }, [touchControls])
 
   const handlePhotoCapture = useCallback(async () => {
     const canvas = sceneApi.current?.captureCanvas()
@@ -473,7 +491,9 @@ export function MuseumView({
     (roomId: string) => {
       const dest = travelDestination(layout, roomId)
       if (dest && sceneApi.current) {
-        sceneApi.current.teleport(dest.x, dest.z, dest.yaw)
+        cancelGlideRef.current?.()
+        if (layout.rooms.find(room => room.id === roomId)?.kind === 'atrium') sceneApi.current.returnToAtrium()
+        else sceneApi.current.teleport(dest.x, dest.z, dest.yaw)
         setLocalRoomId(roomId)
       }
       travelTo?.(roomId)
@@ -483,6 +503,7 @@ export function MuseumView({
   )
 
   const handleReturnToAtrium = useCallback(() => {
+    cancelGlideRef.current?.()
     const atrium = layout.rooms.find(r => r.kind === 'atrium') ?? layout.rooms[0]
     if (atrium) setLocalRoomId(atrium.id)
     sceneApi.current?.returnToAtrium()
@@ -514,6 +535,21 @@ export function MuseumView({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditableTarget(event.target)) return
+
+      if (revealPlaying) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          reveal.stop()
+        }
+        return
+      }
+
+      if (event.code === 'KeyV' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+          !scenePaused && scaleExhibit) {
+        event.preventDefault()
+        toggleReveal()
+        return
+      }
 
       if (
         settings.reducedMotion &&
@@ -586,10 +622,18 @@ export function MuseumView({
     openOverlay,
     overlay,
     photoMode,
+    revealPlaying,
+    reveal.stop,
+    scaleExhibit,
+    scenePaused,
     settings.reducedMotion,
+    toggleReveal,
   ])
 
-  const hudVisible = overlay === 'none' && !panelOpen && !photoMode
+  const hudVisible = !scenePaused && !revealPlaying
+  const revealSubject = revealPlaying && scaleExhibit
+    ? scaleRevealSubject(scaleExhibit, sceneQuality === 'low', scaleActivity)
+    : null
 
   return (
     <div
@@ -611,6 +655,10 @@ export function MuseumView({
               reducedMotion={settings.reducedMotion}
               mouseSensitivity={settings.mouseSensitivity}
               sceneExtras={atriumExtras}
+              onScaleActivityChange={setScaleActivity}
+              scaleReveal={reveal.startedAt !== null && scaleExhibit
+                ? { startedAt: reveal.startedAt, reducedMotion: reveal.reducedMotion }
+                : null}
               {...(photoMode ? { photoFov } : {})}
               onInspect={handleSceneInspect}
               onNearestExhibitChange={id => setSceneNearestId(id ?? null)}
@@ -626,6 +674,19 @@ export function MuseumView({
           children ?? <EmptyDevCanvas />
         )}
       </div>
+
+      {sessionActive && webGl && scaleExhibit && !scenePaused && (
+        <button
+          type="button"
+          aria-keyshortcuts={revealPlaying ? 'Escape' : 'V'}
+          data-testid="scale-reveal-toggle"
+          className="absolute top-16 left-1/2 z-30 min-h-[44px] -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-[var(--radius-sm)] bg-[var(--color-hud-bg-glass)] px-4 text-sm font-medium text-[var(--color-hud-text-primary)]"
+          onClick={toggleReveal}
+        >
+          {t(revealPlaying ? 'scale.reveal.stop' : 'scale.reveal.play')}
+        </button>
+      )}
+      {revealSubject && <ScaleCaption step={reveal.step} {...revealSubject} reduced={reveal.reducedMotion} />}
 
       {/* Discreet HUD while exploring */}
       {hudVisible && touchControls && sessionActive && (

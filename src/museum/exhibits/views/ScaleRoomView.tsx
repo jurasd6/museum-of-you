@@ -36,7 +36,7 @@ declare global {
 
 /**
  * Scale Room WOW (E3-03 P0): ściana półek galeryjnych jak object-wall §371,
- * Hero 1:1 na ciemnym cokole 9,5 m przed instalacją, jasna wnęka za półkami.
+ * Hero 1:1 na dębowym cokole 9,5 m przed instalacją, jasna wnęka za półkami.
  * Transformacja przy zmianie nawyku bez zmian choreografii 9,5 s reveal.
  */
 export function ScaleRoomView({
@@ -45,6 +45,7 @@ export function ScaleRoomView({
   labelFor,
   reducedMotion = false,
   quality = DEFAULT_QUALITY,
+  onScaleActivityChange,
 }: ExhibitViewProps) {
   const candidates = useMemo(
     () => (exhibit.params?.type === 'scale-room' ? exhibit.params.candidates : undefined),
@@ -64,6 +65,7 @@ export function ScaleRoomView({
     () => scaleRoomLayout(exhibit, low, appliedIndex),
     [exhibit, low, appliedIndex],
   )
+  useEffect(() => onScaleActivityChange?.(layout.activity), [layout.activity, onScaleActivityChange])
   const [, , d] = exhibit.size
   const { frame, faceZ, shelfDepth, shelfThickness, shelves, remainderBayWidth } = layout
 
@@ -117,14 +119,14 @@ export function ScaleRoomView({
     const s = layout.heroSize
     const z = layout.heroZ
     const ph = layout.heroPlinthHeight
-    // E3-12 (audyt §3): cofnięty cokół 6 cm (cień-szczelina przy posadzce) zamiast pełnego czarnego pudła.
+    // E3-12 (audyt §3): cofnięty cokół 6 cm (cień-szczelina przy posadzce); E3-21: korpus dębowy (faktura) zamiast płaskiej czerni.
     return [
       box(-s / 2 + 0.03, 0, z - s / 2 + 0.03, s / 2 - 0.03, 0.06, z + s / 2 - 0.03),
       box(-s / 2, 0.06, z - s / 2, s / 2, ph, z + s / 2),
     ]
   }, [layout.heroSize, layout.heroZ, layout.heroPlinthHeight])
 
-  /** Mosiężna listwa na górnej krawędzi cokołu Hero — odcina eksponat od ciemnej bryły. */
+  /** Mosiężna listwa na górnej krawędzi cokołu Hero — odcina eksponat od korpusu. */
   const heroTrim = useMemo(() => {
     const s = layout.heroSize / 2 + 0.006
     const z = layout.heroZ
@@ -219,7 +221,7 @@ export function ScaleRoomView({
   }, [label, labelFor, exhibit, layout])
 
   const heroZ = layout.heroZ
-  const heroY = layout.heroPlinthHeight + 0.05
+  const heroY = layout.heroPlinthHeight
   const [hx, hy, hz] = SC_HERO_SPOT.positionOffset
   const [fx, fy, fz] = SC_HERO_FILL.positionOffset
 
@@ -244,13 +246,12 @@ export function ScaleRoomView({
       </group>
 
       <group ref={heroRef}>
-        <MergedBoxes boxes={hero} material="plinthDark" castShadow />
+        <MergedBoxes boxes={hero} material="oak" castShadow />
         <MergedBoxes boxes={heroTrim} material="brass" />
         <mesh
           geometry={heroModel.geometry}
           material={materials[heroModel.material]}
           position={[0, heroY, heroZ]}
-          scale={Math.max(1, 1.05 / Math.max(0.05, heroModel.height))}
           castShadow
         />
 

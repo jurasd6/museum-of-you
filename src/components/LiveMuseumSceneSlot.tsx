@@ -4,7 +4,7 @@ import { EYE_HEIGHT, type PlayerState } from '../camera'
 import type { EmptyRoomLabels, ExhibitLabels } from '../museum/exhibits/views'
 import type { MovementInputRef } from '../controls/mobile'
 import type { InputMode } from '../controls/mobile'
-import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats } from '../rendering/MuseumScene'
+import { MuseumScene, type MuseumSceneApi, type Quality, type RenderStats, type ScaleRevealPlayback } from '../rendering/MuseumScene'
 
 declare global {
   interface Window {
@@ -48,6 +48,8 @@ export interface LiveSceneBindings {
   readonly reducedMotion?: boolean
   readonly mouseSensitivity?: number
   readonly photoFov?: number
+  readonly scaleReveal?: ScaleRevealPlayback | null
+  readonly onScaleActivityChange?: (activity: string) => void
   /** R3F extras (Atrium §15) — outside WebGL capture of Foto. */
   readonly sceneExtras?: ReactNode
 }
@@ -68,6 +70,8 @@ export function LiveMuseumSceneSlot({
   reducedMotion = false,
   mouseSensitivity = 1,
   photoFov,
+  scaleReveal,
+  onScaleActivityChange,
   sceneExtras,
 }: LiveSceneBindings) {
   const api = useRef<MuseumSceneApi | undefined>(undefined)
@@ -129,6 +133,8 @@ export function LiveMuseumSceneSlot({
       controlMode={controlMode}
       reducedMotion={reducedMotion}
       mouseSensitivity={mouseSensitivity}
+      scaleReveal={scaleReveal ?? null}
+      {...(onScaleActivityChange ? { onScaleActivityChange } : {})}
       {...(photoFov !== undefined ? { photoFov } : {})}
       {...(movementInputRef ? { movementInputRef } : {})}
       {...(sceneExtras !== undefined ? { sceneExtras } : {})}

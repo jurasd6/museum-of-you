@@ -807,6 +807,8 @@ export const en = {
   'scale.caption.step3': '{n} {unit}.',
   'scale.caption.step4': '{n} {unit} · 1 model = {u}',
   'scale.caption.reducedHint': 'Show one and all',
+  'scale.reveal.play': 'Play Scale Reveal',
+  'scale.reveal.stop': 'Stop Scale Reveal',
   'plaque.model.coffee.one': 'one cup',
   'plaque.model.tea.one': 'one cup',
   'plaque.model.water.one': 'one glass',

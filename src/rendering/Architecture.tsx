@@ -11,23 +11,38 @@ import type { Quality } from './quality'
 const SKIP_DOWN = ['down'] as const
 const SKIP_UP = ['up'] as const
 
-/** Oprawa reflektora (audyt §3): korpus 0,12 × 0,08 m + pręt 0,03 m do sufitu, w miejscu światła. */
-export function fixtureBoxes(layout: Pick<MuseumLayout, 'lights' | 'exhibits' | 'modules'>, skylights: readonly Box[] = []): Box[] {
-  const heightOf = (roomId: string) => layout.modules.find(m => m.roomId === roomId)?.height ?? 4.2
-  const out: Box[] = []
-  for (const c of lightCandidates(layout as MuseumLayout)) {
-    const [x, y, z] = c.position
-    const top = heightOf(c.roomId)
-    // F-19: pręt nie może przecinać otworu świetlika (widać go na tle nieba) — bez oprawy pod świetlikiem.
-    if (skylights.some(s => x > s.minX - 0.3 && x < s.maxX + 0.3 && z > s.minZ - 0.3 && z < s.maxZ + 0.3)) continue
-    out.push(
-      { minX: x - 0.06, maxX: x + 0.06, minZ: z - 0.06, maxZ: z + 0.06, minY: y - 0.04, maxY: y + 0.04 },
-      { minX: x - 0.015, maxX: x + 0.015, minZ: z - 0.015, maxZ: z + 0.015, minY: y + 0.04, maxY: top },
-    )
-  }
-  return out
-}
+/** Wymiary oprawy sufitowej (m): rozeta, krótki wysięgnik, korpus reflektora, klosz. */
+export const FIXTURE = { canopy: 0.02, stem: 0.22, body: 0.2, half: 0.075, lens: 0.012 } as const
 
+/**
+ * Oprawa reflektora przy suficie nad punktem światła (E3-21, W-3): rozeta + wysięgnik 0,22 m + korpus 0,15 × 0,2 m
+ * + świecący klosz. Wcześniej korpus 0,12 × 0,08 m wisiał na wysokości światła, a cienki pręt biegł przez pół sali.
+ * Światło (pozycja/stożek) bez zmian — oprawa jest tylko widoczną bryłą.
+ */
+export function fixtureBoxes(
+  layout: Parameters<typeof lightCandidates>[0],
+  skylights: readonly Box[] = [],
+): { readonly body: Box[]; readonly lens: Box[] } {
+  const heightOf = (roomId: string) => layout.modules.find(m => m.roomId === roomId)?.height ?? 4.2
+  const body: Box[] = []
+  const lens: Box[] = []
+  const { canopy, stem, half } = FIXTURE
+  for (const c of lightCandidates(layout)) {
+    const [x, , z] = c.position
+    const top = heightOf(c.roomId)
+    // F-19: bez oprawy pod świetlikiem (wysięgnik na tle nieba).
+    if (skylights.some(s => x > s.minX - 0.3 && x < s.maxX + 0.3 && z > s.minZ - 0.3 && z < s.maxZ + 0.3)) continue
+    const stemBottom = top - canopy - stem
+    const bodyBottom = stemBottom - FIXTURE.body
+    body.push(
+      { minX: x - 0.07, maxX: x + 0.07, minZ: z - 0.07, maxZ: z + 0.07, minY: top - canopy, maxY: top },
+      { minX: x - 0.012, maxX: x + 0.012, minZ: z - 0.012, maxZ: z + 0.012, minY: stemBottom, maxY: top - canopy },
+      { minX: x - half, maxX: x + half, minZ: z - half, maxZ: z + half, minY: bodyBottom, maxY: stemBottom },
+    )
+    lens.push({ minX: x - half + 0.015, maxX: x + half - 0.015, minZ: z - half + 0.015, maxZ: z + half - 0.015, minY: bodyBottom - FIXTURE.lens, maxY: bodyBottom })
+  }
+  return { body, lens }
+}
 interface ArchitectureProps {
   readonly layout: MuseumLayout
   /** Wiązka świetlika tylko Med/High i bez reduced-motion (audyt §3). */
@@ -59,8 +74,8 @@ export function Architecture({ layout, quality = 'high', reducedMotion = false }
       <MergedBoxes boxes={boxes.wallsConcrete} material="concrete" uvMeters={FLOOR_TILE_METERS} castShadow />
       <MergedBoxes boxes={boxes.skirting} material="concrete" uvMeters={FLOOR_TILE_METERS} />
       <MergedBoxes boxes={boxes.oak} material="oak" castShadow />
-      <MergedBoxes boxes={[...boxes.steel, ...boxes.steelDetail, ...fixtures]} material="steel" castShadow />
-      <MergedBoxes boxes={boxes.skylights} material="skylight" receiveShadow={false} />
+      <MergedBoxes boxes={[...boxes.steel, ...boxes.steelDetail, ...fixtures.body]} material="steel" castShadow />
+      <MergedBoxes boxes={[...boxes.skylights, ...fixtures.lens]} material="skylight" receiveShadow={false} />
       {beams.map(b => (
         <group key={b.key} position={[b.x, b.y - 1.75, b.z]}>
           {[0, 1].map(i => (

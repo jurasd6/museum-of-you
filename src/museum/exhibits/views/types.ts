@@ -46,5 +46,7 @@ export interface ExhibitViewProps {
   readonly reducedMotion?: boolean | undefined
   /** Preset jakości sceny (LOD matrycy / rig świateł §6). */
   readonly quality?: Quality | undefined
+  /** Aktywny model Scale Room, zsynchronizowany z podpisem Reveal. */
+  readonly onScaleActivityChange?: ((activity: string) => void) | undefined
 }
 export type ExhibitView = ComponentType<ExhibitViewProps>

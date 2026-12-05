@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { EYE_HEIGHT, spawnState, stepPlayer, type PlayerState } from '../../camera'
+import { EYE_HEIGHT, stepPlayer, type PlayerState } from '../../camera'
+import { touchSpawnState } from '../../camera/touchSpawn'
 import type { MuseumLayout } from '../../core/schema'
 import { nearestExhibit } from '../../museum/navigation'
 import { usePlayerRef } from '../../rendering/player-context'
@@ -27,7 +28,7 @@ export function MobileSceneControls(props: MobileSceneControlsProps) {
   const { layout, movement } = props
   const { camera } = useThree()
   const player = usePlayerRef()
-  const spawn = useMemo(() => spawnState(layout), [layout])
+  const spawn = useMemo(() => touchSpawnState(layout), [layout])
   const latest = useRef(props)
   latest.current = props
   const nearest = useRef<string | undefined>(undefined)
@@ -71,7 +72,7 @@ export function MobileSceneControls(props: MobileSceneControlsProps) {
       reported.current = next
       latest.current.onPlayerChange?.(next)
     }
-  })
+  }, -1)
 
   return null
 }

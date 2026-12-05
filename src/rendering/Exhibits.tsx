@@ -13,6 +13,7 @@ interface ExhibitNodeProps {
   readonly labels: ExhibitLabels
   readonly reducedMotion?: boolean
   readonly quality?: Quality
+  readonly onScaleActivityChange?: ((activity: string) => void) | undefined
 }
 
 /** Eksponat w świecie: grupa w `position`, obrócona o `yaw` wokół Y; zawartość rysuje widok typu. Nieznany typ: bez 3D. */
@@ -21,13 +22,16 @@ export const ExhibitNode = memo(function ExhibitNode({
   labels,
   reducedMotion = false,
   quality = DEFAULT_QUALITY,
+  onScaleActivityChange,
 }: ExhibitNodeProps) {
   const View = getExhibitView(exhibit.type)
   const label = useMemo(() => labels(exhibit), [labels, exhibit])
   if (!View) return null
   return (
     <group position={[exhibit.position[0], exhibit.position[1], exhibit.position[2]]} rotation={[0, exhibit.yaw, 0]}>
-      <View exhibit={exhibit} label={label} labelFor={labels} reducedMotion={reducedMotion} quality={quality} />
+      <View exhibit={exhibit} label={label} labelFor={labels} reducedMotion={reducedMotion} quality={quality}
+        onScaleActivityChange={exhibit.type === 'scale-room' ? onScaleActivityChange : undefined}
+      />
     </group>
   )
 })
@@ -42,12 +46,14 @@ export function Exhibits({
   labels,
   reducedMotion = false,
   quality = DEFAULT_QUALITY,
+  onScaleActivityChange,
 }: {
   readonly layout: MuseumLayout
   readonly exhibits: readonly Exhibit[]
   readonly labels: ExhibitLabels
   readonly reducedMotion?: boolean
   readonly quality?: Quality
+  readonly onScaleActivityChange?: ((activity: string) => void) | undefined
 }) {
   const player = usePlayerRef()
   const [visible, setVisible] = useState(() =>
@@ -77,6 +83,7 @@ export function Exhibits({
           labels={labels}
           reducedMotion={reducedMotion}
           quality={quality}
+          onScaleActivityChange={onScaleActivityChange}
         />
       ))}
     </>
