@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import {
   CanvasTexture,
   LinearFilter,
+  LinearMipmapLinearFilter,
   SRGBColorSpace,
   Vector3,
   type Group,
@@ -29,9 +30,10 @@ const LOD_FAR_M = 6
 const LOD_MID_M = 3
 /** Histereza, żeby nie przełączać LOD przy mikro-ruchu. */
 const LOD_HYSTERESIS_M = 0.35
+// Pełna treść musi się odsłonić już na stanowisku odczytu (2,8 m).
+const LOD_NEAR_ENTER_M = 2.85
 
 const INK = '#161615'
-const MUTED = '#37352F'
 const BRASS_DARK = '#6B5122'
 const FONT = {
   title: '"Newsreader Variable", Newsreader, Georgia, serif',
@@ -62,7 +64,7 @@ export function stabilizePlaqueLod(prev: PlaqueLod, distanceM: number): PlaqueLo
   if (prev === 'far' && distanceM > LOD_FAR_M - LOD_HYSTERESIS_M) return 'far'
   if (prev === 'mid') {
     if (distanceM > LOD_FAR_M + LOD_HYSTERESIS_M) return 'far'
-    if (distanceM < LOD_MID_M - LOD_HYSTERESIS_M) return 'near'
+    if (distanceM <= LOD_NEAR_ENTER_M) return 'near'
     return 'mid'
   }
   if (prev === 'near' && distanceM < LOD_MID_M + LOD_HYSTERESIS_M) return 'near'
@@ -124,9 +126,9 @@ export interface DrawPlaqueOptions {
 export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, options: DrawPlaqueOptions): void {
   const { width: W, height: H, lod } = options
   const s = W / 512
-  const pad = Math.round(24 * s)
+  const pad = Math.round(18 * s)
   const inner = W - 2 * pad
-  const gap = Math.round(8 * s)
+  const gap = Math.round(6 * s)
 
   ctx.fillStyle = MATERIAL_SPECS.plaque.color
   ctx.fillRect(0, 0, W, H)
@@ -139,11 +141,11 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
   // Badge fakt / obliczenie / szacunek: wypełniona plakietka, jasny tekst (kontrast, czytelny z daleka).
   let y = pad
   if (label.kindLabel) {
-    const kindPx = Math.max(10, Math.round(19 * s))
+    const kindPx = Math.round(36 * s)
     const text = label.kindLabel.toUpperCase()
     ctx.font = `700 ${kindPx}px ${FONT.ui}`
     const padX = Math.round(10 * s)
-    const pillH = kindPx + Math.round(10 * s)
+    const pillH = kindPx + Math.round(6 * s)
     const pillW = Math.min(inner, Math.ceil(ctx.measureText(text).width) + 2 * padX)
     ctx.fillStyle = INK
     ctx.fillRect(pad, y, pillW, pillH)
@@ -172,10 +174,10 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
   const valueIdeal = lod === 'far' ? Math.round(H * 0.48) : lod === 'mid' ? Math.round(H * 0.4) : Math.round(H * 0.27)
   let need = valueMin + gap
 
-  // Priorytet bloków (poniżej liczby): zdanie „o co chodzi” → „jak policzono” → legenda skali.
-  const whatPx = Math.max(10, Math.round(19 * s))
-  const howPx = Math.max(10, Math.round(16 * s))
-  const legendPx0 = Math.round(16 * s)
+  // Bloki krótkiego opisu, metody i legendy konkurują o miejsce z liczbą.
+  const whatPx = Math.round(28 * s)
+  const howPx = Math.round(26 * s)
+  const legendPx0 = Math.round(20 * s)
   const wrapAt = (text: string, px: number, weight: number, maxLines: number): string[] => {
     ctx.font = `${weight} ${px}px ${FONT.ui}`
     return wrap(ctx, text, inner, maxLines)
@@ -183,13 +185,25 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
   const blockHeight = (lines: number, px: number, lead: number) => Math.round(lines * px * lead) + gap
   const room = () => bottom - y - need
 
+  // Legenda modelu wyjaśnia grupowanie. Zarezerwuj jej miejsce także blisko.
+  let legend: { text: string; px: number } | undefined
+  if (lod !== 'far' && label.scaleLegend) {
+    const px = fit(ctx, label.scaleLegend, FONT.mono, 600, legendPx0, inner, Math.round(14 * s))
+    if (px + gap <= room()) {
+      legend = { text: label.scaleLegend, px }
+      need += px + gap
+    }
+  }
+
   let whatLines: string[] = []
   if (near && label.what) {
-    for (const max of W > 256 ? [3, 2, 1] : [2, 1]) {
-      const lines = wrapAt(label.what, whatPx, 500, max)
-      if (blockHeight(lines.length, whatPx, 1.2) <= room()) {
+    // Przy długim opisie zachowaj przynajmniej jeden wiersz metody na Med/High.
+    const methodSpace = label.method && W > 256 ? blockHeight(1, howPx, 1.15) : 0
+    for (const max of [2, 1]) {
+      const lines = wrapAt(label.what, whatPx, 650, max)
+      if (blockHeight(lines.length, whatPx, 1.15) <= room() - methodSpace) {
         whatLines = lines
-        need += blockHeight(lines.length, whatPx, 1.2)
+        need += blockHeight(lines.length, whatPx, 1.15)
         break
       }
     }
@@ -198,29 +212,20 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
   let howLines: string[] = []
   if (near && label.method && W > 256) {
     for (const max of [2, 1]) {
-      const lines = wrapAt(label.method, howPx, 500, max)
-      if (blockHeight(lines.length, howPx, 1.22) <= room()) {
+      const lines = wrapAt(label.method, howPx, 650, max)
+      if (blockHeight(lines.length, howPx, 1.15) <= room()) {
         howLines = lines
-        need += blockHeight(lines.length, howPx, 1.22)
+        need += blockHeight(lines.length, howPx, 1.15)
         break
       }
     }
   }
-  let legend: { text: string; px: number } | undefined
-  if (lod !== 'far' && label.scaleLegend) {
-    const px = fit(ctx, label.scaleLegend, FONT.mono, 600, legendPx0, inner, Math.max(10, Math.round(12 * s)))
-    if (px + gap <= room()) {
-      legend = { text: label.scaleLegend, px }
-      need += px + gap
-    }
-  }
-
   // Zdanie „o co chodzi” — między tytułem a liczbą.
   if (whatLines.length) {
     ctx.fillStyle = INK
-    ctx.font = `500 ${whatPx}px ${FONT.ui}`
-    whatLines.forEach((line, i) => ctx.fillText(line, pad, y + whatPx + i * Math.round(whatPx * 1.2)))
-    y += blockHeight(whatLines.length, whatPx, 1.2)
+    ctx.font = `650 ${whatPx}px ${FONT.ui}`
+    whatLines.forEach((line, i) => ctx.fillText(line, pad, y + whatPx + i * Math.round(whatPx * 1.15)))
+    y += blockHeight(whatLines.length, whatPx, 1.15)
   }
 
   // Wartość: zawsze; największy rozmiar, który mieści się w pozostałym miejscu i szerokości.
@@ -243,9 +248,9 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
   }
 
   if (howLines.length) {
-    ctx.fillStyle = MUTED
-    ctx.font = `500 ${howPx}px ${FONT.ui}`
-    howLines.forEach((line, i) => ctx.fillText(line, pad, y + howPx + i * Math.round(howPx * 1.22)))
+    ctx.fillStyle = INK
+    ctx.font = `650 ${howPx}px ${FONT.ui}`
+    howLines.forEach((line, i) => ctx.fillText(line, pad, y + howPx + i * Math.round(howPx * 1.15)))
   }
 
   if (near && label.hint) {
@@ -262,8 +267,8 @@ export function drawPlaque(ctx: CanvasRenderingContext2D, label: ExhibitLabel, o
 const fontsFor = (label: ExhibitLabel, s: number): [string, string][] => [
   [`600 ${Math.round(28 * s)}px ${FONT.title}`, label.title],
   [`700 ${Math.round(96 * s)}px ${FONT.mono}`, (label.value || '0') + (label.scaleLegend ?? '')],
-  [`500 ${Math.round(19 * s)}px ${FONT.ui}`, (label.what ?? '') + label.method + label.hint],
-  [`700 ${Math.round(19 * s)}px ${FONT.ui}`, label.kindLabel],
+  [`650 ${Math.round(28 * s)}px ${FONT.ui}`, (label.what ?? '') + label.method + label.hint],
+  [`700 ${Math.round(36 * s)}px ${FONT.ui}`, label.kindLabel],
 ]
 
 /** Tekstura tabliczki; LOD + rozdzielczość z budżetu jakości. */
@@ -280,9 +285,9 @@ function usePlaqueTexture(input: ExhibitLabel, quality: Quality, lod: PlaqueLod)
     canvas.height = height
     const t = new CanvasTexture(canvas)
     t.colorSpace = SRGBColorSpace
-    // Bez mipmap — ostrzejsza liczba z 3–5 m (audyt §7); mipmapy rozmywały Mono.
-    t.generateMipmaps = false
-    t.minFilter = LinearFilter
+    // Większy i grubszy tekst znosi filtrowanie, które zapobiega zanikaniu kresek z 2,8 m.
+    t.generateMipmaps = true
+    t.minFilter = LinearMipmapLinearFilter
     t.magFilter = LinearFilter
     t.anisotropy = quality === 'low' ? 1 : 4
     return t

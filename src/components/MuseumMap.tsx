@@ -241,8 +241,12 @@ export function MuseumMap({
                       dominantBaseline="central"
                       fill="#F7F6F2"
                       fontSize={placement.fontSize}
-                      fontFamily="Inter, system-ui, sans-serif"
+                      fontFamily="Inter Variable, Inter, system-ui, sans-serif"
                       fontWeight={isCurrent ? 600 : 500}
+                      paintOrder="stroke"
+                      stroke="#111"
+                      strokeWidth={placement.fontSize * 0.18}
+                      strokeLinejoin="round"
                     >
                       {label}
                     </text>

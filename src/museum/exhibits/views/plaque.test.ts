@@ -60,6 +60,7 @@ describe('plaque LOD (audyt §7)', () => {
   it('hysteresis avoids flicker at thresholds', () => {
     expect(stabilizePlaqueLod('far', 5.8)).toBe('far')
     expect(stabilizePlaqueLod('far', 5.5)).toBe('mid')
+    expect(stabilizePlaqueLod('mid', 2.8)).toBe('near')
     expect(stabilizePlaqueLod('near', 3.2)).toBe('near')
     expect(stabilizePlaqueLod('near', 3.5)).toBe('mid')
   })
@@ -103,7 +104,6 @@ describe('drawPlaque hierarchy', () => {
 
 describe('E3-20: czytelność tabliczki (W-1)', () => {
   const withWhat: ExhibitLabel = { ...sample, what: 'The wall shows all the cups as models. One at natural size stands in front of it.' }
-  const sizes = (ctx: { font: string }) => ctx
 
   it('Med/High near: zdanie „o co chodzi”, „jak policzono”, badge i liczba są na tabliczce', () => {
     const { ctx, texts } = mockCtx()
@@ -132,19 +132,19 @@ describe('E3-20: czytelność tabliczki (W-1)', () => {
     }
   })
 
-  it('badge i tekst „jak policzono” mają min. 16 px (512) / 10 px (256)', () => {
-    for (const [w, h, minBadge, minHow] of [[512, 320, 18, 15], [256, 160, 10, 10]] as const) {
+  it('obydwie rozdzielczości zachowują względną wielkość odznaki i opisu', () => {
+    for (const [w, h, badgePx, whatPx] of [[512, 320, 36, 28], [256, 160, 18, 14]] as const) {
       const fonts: { px: number; text: string }[] = []
       const { ctx } = mockCtx()
       const ft = ctx.fillText.bind(ctx)
       ctx.fillText = ((text: string) => {
-        fonts.push({ px: Number(/(\d+)px/.exec(sizes(ctx).font)?.[1]), text })
+        fonts.push({ px: Number(/(\d+)px/.exec(ctx.font)?.[1]), text })
         ft(text, 0, 0)
       }) as never
       drawPlaque(ctx, withWhat, { width: w, height: h, lod: 'near' })
-      expect(fonts.find(f => f.text === 'ESTIMATE')!.px).toBeGreaterThanOrEqual(minBadge)
-      const how = fonts.find(f => f.text.includes('Habit'))
-      if (w > 256) expect(how!.px).toBeGreaterThanOrEqual(minHow)
+      expect(fonts.find(f => f.text === 'ESTIMATE')?.px).toBe(badgePx)
+      expect(fonts.find(f => f.text.startsWith('The wall'))?.px).toBe(whatPx)
+      if (w > 256) expect(fonts.find(f => f.text.startsWith('Habit'))?.px).toBe(26)
     }
   })
 
